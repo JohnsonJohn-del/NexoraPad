@@ -9,7 +9,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-09-15 (02:20 IST) — Johnson
+## 2026-09-15 (02:50 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Changed
+* Upgraded Next.js to latest stable (`^16.3.5`) and React to `^19.3.0` (`react`, `react-dom`, `@types/react`, `@types/react-dom`).
+* Configured native ESLint 9 flat configuration in `eslint.config.mjs` referencing `@next/eslint-plugin-next`.
+* Updated `package.json` lint script to `eslint .` and verified build & lint with zero errors.
+
 
 * **Developer:** Johnson
 * **Role:** Intern
