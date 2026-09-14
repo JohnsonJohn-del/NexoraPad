@@ -1,0 +1,134 @@
+# NexoraPad — Current Project State (Source of Truth)
+
+**Last Updated:** September 15, 2026  
+**Document Status:** Current Baseline Snapshot  
+**Active Project:** NexoraPad (D2C Growth OS & Unified Commerce Intelligence SaaS)  
+
+---
+
+## 1. Project Overview
+NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (D2C) brands. It aggregates data across multiple operational silos—e-commerce storefronts (Shopify first), marketing platforms (Meta Ads), payment gateways (Razorpay/Stripe), and logistics partners (couriers/RTO tracking)—to give founders and operators a real-time single source of truth on profitability, advertising ROI, stockout risks, and return leakages.
+
+---
+
+## 2. Current Architecture
+* **Data Model:** Centralized ingestion and normalization engine atop PostgreSQL with tenant isolation (`org_id` / 1 GST per brand).
+* **Application Paradigm:** Next.js Server Components for high-speed dashboard hydration, Server Actions for mutations, Route Handlers for high-throughput webhook ingestion (Shopify HMAC verified).
+* **Database & Security:** Supabase PostgreSQL 17.6 with Row Level Security (RLS) policies enforcing multi-tenant boundaries.
+
+---
+
+## 3. Technology Stack
+
+| Layer | Component | Status |
+| :--- | :--- | :--- |
+| **Frontend Framework** | Next.js 15+ (App Router), React 19, TypeScript | Planning / Scaffold Ready |
+| **Styling & UI** | Tailwind CSS, Lucide Icons, Recharts / Chart.js | Selected |
+| **Database** | PostgreSQL 17.6 (Supabase Managed) | Connected (`slivwfvsnchqdumljppj`) |
+| **Auth** | Supabase Auth (Email/Password, OAuth) | Initialized via MCP |
+| **Client Libraries** | `@supabase/ssr`, `@supabase/supabase-js` | Selected |
+| **Package Manager** | npm / npx | Active |
+
+---
+
+## 4. Application Structure
+* **Governance Layer:** Fully established (`AGENTS.md`, `PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
+* **Source Code Directory (`src/`):** Pending scaffold.
+* **Database Migrations (`supabase/migrations/`):** Schema blueprint ready in [requirements.md](file:///d:/StartUp/NexoraPad/requirements.md).
+
+---
+
+## 5. Implemented Features
+- [x] Multi-team engineering governance framework and AI constitution established.
+- [x] Local developer identity protocol configured (`.developer_identity.json`).
+- [x] Live Supabase MCP integration authenticated and verified (`slivwfvsnchqdumljppj`).
+- [x] Product Requirements Document ([PRD v0.1](file:///d:/StartUp/NexoraPad/Unified%20Commerce%20Intelligence%20SaaS%20%E2%80%94%20Product%20Requirements%20Document%20v0.1.md)) and [Technical Requirements](file:///d:/StartUp/NexoraPad/Technical%20Requirements%20%E2%80%94%20D2C%20Growth%20OS.md) analyzed.
+- [x] Database requirements blueprint and checklist created ([requirements.md](file:///d:/StartUp/NexoraPad/requirements.md)).
+
+---
+
+## 6. In-Progress Features
+- [ ] Initial PostgreSQL schema migration for multi-tenancy, products, orders, ad spend, and logistics.
+- [ ] Next.js 15 application scaffold with TypeScript & Tailwind CSS.
+- [ ] Supabase client/server helper configuration.
+
+---
+
+## 7. Known Issues
+* No critical runtime issues currently detected.
+
+---
+
+## 8. Known Technical Debt
+* Application codebase scaffold pending creation.
+
+---
+
+## 9. Current Priorities
+1. **P0 (Immediate):** Apply initial Supabase schema migrations for organizations, integrations, products, orders, logistics, and metrics.
+2. **P0 (Immediate):** Scaffold Next.js 15 App Router web application with `@supabase/ssr`.
+3. **P1 (Next):** Implement Shopify webhook ingestion endpoint with HMAC signature verification.
+4. **P1 (Next):** Build Executive Dashboard UI with mock/seed data.
+
+---
+
+## 10. Authentication Status
+* **Provider:** Supabase Auth
+* **Modes:** Email/Password (primary), Google OAuth (planned), Magic Link (planned).
+* **State:** Project initialized; auth callback routes pending implementation in Next.js.
+
+---
+
+## 11. Database Status
+* **Host:** `db.slivwfvsnchqdumljppj.supabase.co` (Postgres 17.6)
+* **Status:** `ACTIVE_HEALTHY`
+* **Tables:** Clean slate (`tables: []`), schema blueprint ready to apply.
+
+---
+
+## 12. APIs / Integrations Status
+* **Shopify:** P0 integration specified; webhook handlers & OAuth endpoints in design.
+* **Meta Marketing API:** P1 integration specified; schema ready.
+* **Razorpay / Stripe:** P1 integration specified; schema ready.
+* **Shiprocket / Logistics:** P1 integration specified; schema ready.
+
+---
+
+## 13. Infrastructure & Deployment
+* **Hosting Target:** Vercel (Next.js frontend & serverless functions).
+* **Database & Edge:** Supabase Tokyo (`ap-northeast-1`).
+* **CI / Validation:** GitHub Actions workflow (`.github/workflows/validate.yml`).
+
+---
+
+## 14. Testing & Quality Assurance
+* **Linting / Formatting:** ESLint & Prettier (to be configured in Next.js scaffold).
+* **Type Safety:** TypeScript strict mode.
+* **E2E / Integration Tests:** Playwright / Vitest (planned).
+
+---
+
+## 15. Environment & Setup Checklist
+* `NEXT_PUBLIC_SUPABASE_URL`: `https://slivwfvsnchqdumljppj.supabase.co`
+* `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Configured
+* `SUPABASE_SERVICE_ROLE_KEY`: Required from Supabase dashboard for backend workers.
+
+---
+
+## 16. Important Constraints
+* **GST Identifier Rule:** 1 GST Number = 1 Brand = 1 Customer Account in the MVP.
+* **Source of Truth Rule:** Never alter external platform data directly without webhook confirmation; external platforms remain the source of truth.
+* **Multi-Tenant Security:** All SQL tables must strictly enforce RLS per `org_id`.
+
+---
+
+## 17. Known Risks
+* **Rate Limits:** Shopify REST API leaky bucket and GraphQL cost limits during bulk initial store syncs. (Mitigation: Use cursor-based pagination and queue-based backoff).
+* **Webhook Reliability:** Missing or out-of-order webhook delivery. (Mitigation: Idempotent processing with `external_order_id` deduplication).
+
+---
+
+## 18. Next Recommended Work
+1. Execute Supabase schema migration DDL via Supabase MCP.
+2. Initialize Next.js 15 project structure with Tailwind CSS.
+3. Configure `.env.example` and Supabase helper utilities.

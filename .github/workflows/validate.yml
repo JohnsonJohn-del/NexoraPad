@@ -1,0 +1,52 @@
+name: NexoraPad CI / Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    name: Code & Governance Integrity Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Governance Files Exist
+        run: |
+          echo "Checking essential governance files..."
+          for file in AGENTS.md PROJECT_STATE.md HANDOFF.md CHANGELOG.md DECISIONS.md TODO.md CONTRIBUTORS.md .gitignore; do
+            if [ ! -f "$file" ]; then
+              echo "Error: Mandatory governance file $file is missing!"
+              exit 1
+            fi
+            echo "✓ $file exists"
+          done
+
+      - name: Check for Accidentally Committed Secrets
+        run: |
+          echo "Scanning for sensitive files in git index..."
+          if git ls-files | grep -E '(\.env$|\.env\.local$|\.pem$|\.key$|service-account.*\.json$|\.developer_identity\.json$)'; then
+            echo "CRITICAL: Sensitive or private identity file detected in Git index!"
+            exit 1
+          fi
+          echo "✓ No sensitive files found in Git index."
+
+      - name: Setup Node.js (If package.json exists)
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        if: hashFiles('package.json') != ''
+        run: npm ci
+
+      - name: Run Type Check & Lint
+        if: hashFiles('package.json') != ''
+        run: |
+          npm run lint --if-present
+          npm run build --if-present

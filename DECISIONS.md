@@ -1,0 +1,91 @@
+# NexoraPad — Architectural Decision Records (ADRs)
+
+> [!IMPORTANT]
+> **REVERSE CHRONOLOGICAL ORDERING IS MANDATORY.**  
+> Newest decisions must always appear closest to the **TOP** immediately below this header.  
+> Older decisions move downward. Never append new decisions to the bottom.
+
+---
+
+## ADR-003: Multi-Tenant GST-Centric Data Model Architecture
+* **Decision ID:** `ADR-003`
+* **Date:** 2026-09-15
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+NexoraPad serves D2C brands in India and globally. Indian business entities operate under a Goods and Services Tax (GST) identifier. The system needs a clear multi-tenant bounding model that balances MVP simplicity with future enterprise multi-store capability.
+
+### Decision
+Establish the core tenancy boundary as: `1 GST Number = 1 Brand = 1 Customer Account / Organization`. All multi-tenant tables (`products`, `orders`, `ad_campaigns`, `shipments`, `payment_transactions`, `analytics_snapshots`) will enforce a mandatory `org_id UUID REFERENCES organizations(id)` column with strict Supabase Row Level Security (RLS) policies.
+
+### Reason
+* Prevents data leaks across competing D2C brands.
+* Accurately reflects how Indian D2C accounting, tax reporting, and operational logistics operate.
+* Avoids overengineering enterprise role hierarchies in MVP while keeping foreign key relationships clean.
+
+### Alternatives Considered
+* *Single-tenant database per client:* Too expensive and high operational overhead on Supabase.
+* *User-centric tenancy:* Inadequate because teams have multiple users managing the same brand.
+
+### Consequences
+* All database queries and webhook ingestion pipelines must resolve the active `org_id`.
+* RLS policies must be thoroughly tested for performance with appropriate indexes on `org_id`.
+
+---
+
+## ADR-002: Core Technology Stack (Next.js 15 App Router + Supabase PostgreSQL 17)
+* **Decision ID:** `ADR-002`
+* **Date:** 2026-09-15
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+The application requires high-performance dashboard rendering, real-time metrics streaming, high-throughput webhook ingestion (Shopify order feeds), and rapid UI iteration for a 3-person multi-skill development team.
+
+### Decision
+Adopt **Next.js 15 (App Router, React 19, TypeScript)** paired with **Tailwind CSS** for the frontend/full-stack runtime, and **Supabase (PostgreSQL 17.6)** for database, authentication, and storage.
+
+### Reason
+* Server Components enable instant server-side hydration of analytics dashboards with zero client-side waterfall latency.
+* Route Handlers provide scalable serverless endpoints for Shopify and Meta webhook ingestion.
+* Supabase PostgreSQL 17 provides rock-solid ACID compliance, RLS security, and built-in auth integration.
+
+### Alternatives Considered
+* *Vite Single Page App + Express/Fastify Backend:* Requires maintaining two separate repos/deployments, increasing coordination friction.
+* *Prisma + Custom Postgres:* Supabase provides managed Auth, RLS, Storage, and Realtime out of the box with zero infrastructure overhead.
+
+### Consequences
+* Developers must understand Next.js App Router paradigms (Server vs. Client components).
+* TypeScript strict mode will be enforced on all pull requests.
+
+---
+
+## ADR-001: Multi-Team Engineering Governance & Local Identity Framework
+* **Decision ID:** `ADR-001`
+* **Date:** 2026-09-15
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+NexoraPad is being built by three collaborators (Johnson, Edison, George) using AI-assisted coding. Without strict governance, AI agents risk overwriting each other's work, corrupting Git history, making destructive changes, or losing continuity between sessions.
+
+### Decision
+Implement a structured engineering governance layer including:
+1. `AGENTS.md` as the project constitution.
+2. `PROJECT_STATE.md` as the non-chronological current source of truth.
+3. `HANDOFF.md` and `CHANGELOG.md` with mandatory reverse-chronological ordering.
+4. Local developer identity via `.developer_identity.json` (git-ignored) with a shared team roster in `CONTRIBUTORS.md`.
+5. Branch naming standard: `<developer>/<feature-name>`.
+
+### Reason
+* Eliminates session amnesia across AI coding tools and multiple developers.
+* Guarantees safety gates against destructive operations (force-pushing, hard resets, dropping tables).
+* Prevents developer identity leaks across machines.
+
+### Alternatives Considered
+* *Unstructured chat-based handoffs:* Prone to amnesia and uncommitted work collisions.
+* *Hardcoding author names into global config:* Causes developers to overwrite each other's identity when cloning.
+
+### Consequences
+* Every session must follow the Session Start and Session End protocols defined in `AGENTS.md`.

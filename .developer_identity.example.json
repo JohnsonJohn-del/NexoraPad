@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Template for local developer identity. Copy to .developer_identity.json (which is git-ignored).",
+  "name": "Johnson | Edison | George",
+  "role": "Intern | Owner / CEO",
+  "github": "your-github-username",
+  "email": "your-email@example.com",
+  "notes": "This file is local to your machine and must never be committed to shared git history."
+}
