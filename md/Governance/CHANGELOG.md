@@ -9,6 +9,38 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-15 (03:50 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Added
+* Implemented complete Supabase Auth flow with Email/Password and Google OAuth with PKCE for Next.js App Router (`/signup`, `/login`, `/forgot-password`, `/reset-password`, `/auth/callback`).
+* Built Progressive Indian D2C Business Onboarding (`/onboarding`) with 4 structured stages:
+  1. *Contact Identity* (Full Name, Indian Mobile +91 validation, Role)
+  2. *Brand & Commerce* (Brand Name, Structure, Category benchmarking, Store URL)
+  3. *Tax & Legal Identity* (Segmented toggle between 15-char GSTIN & 10-char PAN with structural validation)
+  4. *Live Database Review* (Reads persisted record from Supabase, masks sensitive IDs, and confirms completion)
+* Created PostgreSQL schema migration (`profiles`, `business_profiles`) with strict Row Level Security (RLS) policies and automatic trigger on `auth.users`.
+* Built full Dual-Theme Design Token Engine supporting live switching between **Commerce Rail** (Shopify Polaris-inspired calm green operational aesthetic) and **Executive Precision** (Indigo & Emerald data-dense analytical SaaS aesthetic) with persistent `ThemeSwitcher`.
+* Built reusable theme-aware UI primitives (`Button`, `Input`, `Select`, `Badge`, `Card`, `PasswordStrengthMeter`, `GoogleAuthButton`).
+* Authored unit tests in `scratch/test-validation.ts` achieving 100% pass rate on Indian Mobile, PAN, and GSTIN algorithms.
+
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Added
+* Created Master Project Context & Knowledge Base in [`md/Antigravity/PROJECT_CONTEXT.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/PROJECT_CONTEXT.md) covering full architectural, business logic, domain boundaries, data models, integration pipelines, and continuous context protocols.
+
+### Changed
+* Updated [`md/Governance/PROJECT_STATE.md`](file:///d:/StartUp/NexoraPad/md/Governance/PROJECT_STATE.md) with latest accurate dependencies, Supabase SSR configuration, and validation utilities.
+* Updated [`md/Governance/HANDOFF.md`](file:///d:/StartUp/NexoraPad/md/Governance/HANDOFF.md) continuity log.
+
+---
+
 ## 2026-09-15 (02:50 IST) — Johnson
 
 * **Developer:** Johnson

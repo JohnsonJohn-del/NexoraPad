@@ -22,37 +22,35 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 
 | Layer | Component | Status |
 | :--- | :--- | :--- |
-| **Frontend Framework** | Next.js 15+ (App Router), React 19, TypeScript | Planning / Scaffold Ready |
-| **Styling & UI** | Tailwind CSS, Lucide Icons, Recharts / Chart.js | Selected |
+| **Frontend Framework** | Next.js 16.3.5 (App Router), React 19.3.0, TypeScript 5 (Strict) | Active & Configured |
+| **Styling & UI** | Tailwind CSS v4 (`@tailwindcss/postcss`), Lucide Icons | Active & Configured |
 | **Database** | PostgreSQL 17.6 (Supabase Managed) | Connected (`slivwfvsnchqdumljppj`) |
-| **Auth** | Supabase Auth (Email/Password, OAuth) | Initialized via MCP |
-| **Client Libraries** | `@supabase/ssr`, `@supabase/supabase-js` | Selected |
-| **Package Manager** | npm / npx | Active |
+| **Auth & SSR** | Supabase Auth, `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.116.0 | Active & Configured |
+| **Package Manager** | npm 11.6.1 / Node v24.11.0 | Active |
 
 ---
 
 ## 4. Application Structure
-* **Frontend Application (`src/app/`):** Next.js App Router with TypeScript strict mode and Tailwind CSS v4 styling.
+* **Frontend Application (`src/app/`):** Next.js App Router with TypeScript strict mode, React 19, and Tailwind CSS v4 design tokens.
 * **Component Primitives (`src/components/`):** Reusable UI (`ui/`), layouts (`layout/`), and shared widgets (`shared/`).
-* **Domain Feature Modules (`src/features/`):** `dashboard/`, `ecommerce/`, `marketing/`, `logistics/`, `payments/`, `analytics/`.
-* **Infrastructure Layer (`src/lib/`):** Supabase SSR browser/server clients, structured logger, and custom error classes.
+* **Validation & Domain Utilities (`src/lib/validation/`):** `auth.ts` (email/password strength), `onboarding.ts` (Indian Mobile, GSTIN, PAN, URL), `utils.ts`.
+* **Infrastructure Layer (`src/lib/supabase/`):** Supabase SSR browser client (`client.ts`) and server client (`server.ts`).
 * **Governance Layer:** Fully established in [`md/Governance/`](file:///d:/StartUp/NexoraPad/md/Governance) (`PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
-* **Documentation Layer:** Centralized in [`md/Antigravity/`](file:///d:/StartUp/NexoraPad/md/Antigravity) including [ARCHITECTURE.md](file:///d:/StartUp/NexoraPad/md/Antigravity/ARCHITECTURE.md).
-* **Database Migrations (`supabase/migrations/`):** Schema blueprint ready in [requirements.md](file:///d:/StartUp/NexoraPad/md/Antigravity/requirements.md).
+* **Documentation Layer:** Centralized in [`md/Antigravity/`](file:///d:/StartUp/NexoraPad/md/Antigravity) including master context [PROJECT_CONTEXT.md](file:///d:/StartUp/NexoraPad/md/Antigravity/PROJECT_CONTEXT.md), [requirements.md](file:///d:/StartUp/NexoraPad/md/Antigravity/requirements.md), and PRDs.
+* **Database Migrations (`supabase/migrations/`):** User profile and onboarding schema in `20260915_auth_onboarding_schema.sql`.
 
 ---
 
 ## 5. Implemented Features
-- [x] Multi-team engineering governance framework and AI constitution established.
+- [x] Multi-team engineering governance framework and AI constitution established (`AGENTS.md`).
 - [x] Simple Markdown directory structure created (`md/Antigravity/`, `md/Governance/`).
+- [x] Master Project Context and continuous knowledge base created ([md/Antigravity/PROJECT_CONTEXT.md](file:///d:/StartUp/NexoraPad/md/Antigravity/PROJECT_CONTEXT.md)).
 - [x] Local developer identity protocol configured (`.developer_identity.json`).
 - [x] Live Supabase MCP integration authenticated and verified (`slivwfvsnchqdumljppj`).
-- [x] Production-ready Next.js web application initialized with React 19, TypeScript strict mode, and Tailwind CSS v4.
-- [x] Enterprise feature-based folder architecture created with domain types and barrel exports.
+- [x] Production Next.js 16 web application configured with React 19, TypeScript strict mode, and Tailwind CSS v4.
 - [x] Supabase client and server SSR singletons configured (`src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`).
-- [x] Operational API health check route implemented (`/api/health`).
-- [x] Core presentational UI primitives created (`Button`, `Card`, `Badge`, `StatCard`).
-- [x] Corporate Architecture Specification authored ([md/Antigravity/ARCHITECTURE.md](file:///d:/StartUp/NexoraPad/md/Antigravity/ARCHITECTURE.md)).
+- [x] Domain validation suite created for Auth and Indian Commerce identifiers (`src/lib/validation/auth.ts`, `src/lib/validation/onboarding.ts`).
+- [x] Database migration DDL authored for user authentication and progressive business onboarding (`supabase/migrations/20260915_auth_onboarding_schema.sql`).
 - [x] Validated production build (`npm run build`) and typecheck (`npx tsc --noEmit`) passing with 0 errors.
 
 ---

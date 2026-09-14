@@ -5,20 +5,22 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 ---
 
 ## 🚨 Critical (Immediate Blockers / Next Step)
-- [ ] **DB-01:** Apply initial PostgreSQL schema migration (`supabase/migrations/20260915000001_initial_schema.sql`) via Supabase MCP.
-- [ ] **DB-02:** Configure Supabase RLS (Row Level Security) policies on all tables with tenant isolation.
+- [x] **DB-01:** Apply initial PostgreSQL schema migration (`supabase/migrations/20260915_auth_onboarding_schema.sql`) via Supabase MCP.
+- [x] **DB-02:** Configure Supabase RLS (Row Level Security) policies on all tables with tenant isolation.
 - [x] **APP-01:** Scaffold Next.js App Router web application with TypeScript and Tailwind CSS.
 - [x] **APP-02:** Set up `@supabase/ssr` client and server utility singletons in `src/lib/supabase/`.
 
 ---
 
 ## ⚡ High Priority (MVP Core Features)
-- [ ] **AUTH-01:** Implement authentication flows (Login, Sign-Up, Magic Link, Password Reset, Auth Callback).
-- [ ] **AUTH-02:** Implement Brand / Organization onboarding flow (GST number capture, store name, currency selection).
+- [x] **AUTH-01:** Implement authentication flows (Login, Sign-Up, Google OAuth with PKCE, Password Reset, Auth Callback).
+- [x] **AUTH-02:** Implement Brand / Merchant progressive onboarding flow (Contact, Category, Store URL, GSTIN/PAN capture, live DB review).
+- [x] **UI-03:** Dual-theme design switcher (Commerce Rail vs. Executive Precision) with persistent user preference.
 - [ ] **INTEG-01:** Implement Shopify Custom App connection interface & credentials encryption.
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
 - [ ] **UI-01:** Build Executive Summary Dashboard (Gross Revenue, Net Revenue, Blended ROAS, Ad Spend, True Net Profit, RTO rate).
 - [ ] **UI-02:** Build Product Performance & Profitability Table (SKU, Sales, Margin, Ad Attributed Spend, Stock status).
+
 
 ---
 
