@@ -68,9 +68,9 @@
 * Verified `git status` reflects all moved files.
 
 ### Git Changes
-* Commits: Pending commit for markdown restructuring.
-* Push status: Pending.
-* Pull request: N/A.
+* Commits: `2c9f0df` (Markdown restructuring into `md/Antigravity` and `md/Governance`)
+* Push status: Ready to push (`git push -u origin main`)
+* Pull request: N/A
 
 ---
 
