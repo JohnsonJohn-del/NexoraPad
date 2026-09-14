@@ -36,5 +36,5 @@ All notable changes to this project will be documented in this file.
 * Installed Supabase agent skills (`supabase`, `supabase-postgres-best-practices`).
 
 ### Git
-* Commit(s): Pending initial commit
-* Push status: Pending
+* Commit(s): `640a6eb`
+* Push status: Ready to push (`git push -u origin main`)
