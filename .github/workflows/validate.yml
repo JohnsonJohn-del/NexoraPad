@@ -16,8 +16,8 @@ jobs:
 
       - name: Verify Governance Files Exist
         run: |
-          echo "Checking essential governance files..."
-          for file in AGENTS.md PROJECT_STATE.md HANDOFF.md CHANGELOG.md DECISIONS.md TODO.md CONTRIBUTORS.md .gitignore; do
+          echo "Checking essential governance files in md/Governance/..."
+          for file in AGENTS.md md/Governance/PROJECT_STATE.md md/Governance/HANDOFF.md md/Governance/CHANGELOG.md md/Governance/DECISIONS.md md/Governance/TODO.md md/Governance/CONTRIBUTORS.md .gitignore; do
             if [ ! -f "$file" ]; then
               echo "Error: Mandatory governance file $file is missing!"
               exit 1

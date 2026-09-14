@@ -32,14 +32,23 @@
 
 ---
 
-## 3. Repository Architecture & Directory Responsibilities
+## 3. Standard Repository Architecture
 
 ```text
 NexoraPad/
 ├── .agents/                 # AI agent skills (Supabase best practices, etc.)
 ├── .github/                 # GitHub configuration & PR templates
-│   ├── workflows/           # CI/CD validation workflows
+│   ├── workflows/           # CI/CD validation workflows (validate.yml)
 │   └── pull_request_template.md
+├── md/                      # CENTRAL MARKDOWN DIRECTORY
+│   ├── Antigravity/         # User-requested markdown (PRDs, specs, plans, research)
+│   └── Governance/          # Project governance documents (6 core files)
+│       ├── PROJECT_STATE.md # Current non-chronological source of truth
+│       ├── HANDOFF.md       # Reverse-chronological session continuity log
+│       ├── CHANGELOG.md     # Reverse-chronological historical change summary
+│       ├── DECISIONS.md     # Architectural Decision Records (ADRs)
+│       ├── TODO.md          # Prioritized work queue & backlog
+│       └── CONTRIBUTORS.md  # Team roster & roles
 ├── src/                     # Application source code (Scaffold target)
 │   ├── app/                 # Next.js App Router (pages, layouts, route handlers)
 │   │   ├── (auth)/          # Authentication routes (login, register, reset)
@@ -58,19 +67,32 @@ NexoraPad/
 │   ├── migrations/          # SQL schema migrations
 │   └── seed.sql             # Development seed data
 ├── AGENTS.md                # [This file] Engineering Constitution
-├── PROJECT_STATE.md         # Current non-chronological source of truth
-├── HANDOFF.md               # Reverse-chronological session continuity log
-├── CHANGELOG.md             # Reverse-chronological historical change summary
-├── DECISIONS.md             # Architectural Decision Records (ADRs)
-├── TODO.md                  # Prioritized work queue & backlog
-├── CONTRIBUTORS.md          # Team roster & roles
-├── requirements.md          # Supabase setup & credentials checklist
 └── .gitignore               # Ignored artifacts & developer-specific configs
 ```
 
 ---
 
-## 4. Multi-Team Developer Identity Protocol
+## 4. Markdown Organization Rules
+
+All project markdown documentation MUST reside in the `md/` directory, split into exactly two subdirectories:
+
+### `md/Antigravity/` (User-Requested Documentation)
+When a user asks to create or edit documentation, architecture specifications, research notes, feature plans, or PRDs:
+* Store them in `md/Antigravity/` (e.g., `md/Antigravity/PRD.md`, `md/Antigravity/API_SPEC.md`, `md/Antigravity/requirements.md`).
+* Do not create arbitrary markdown folders at the repository root.
+
+### `md/Governance/` (Project Governance System)
+Contains the 6 authoritative governance documents:
+1. [PROJECT_STATE.md](file:///d:/StartUp/NexoraPad/md/Governance/PROJECT_STATE.md) — Current state / source of truth.
+2. [HANDOFF.md](file:///d:/StartUp/NexoraPad/md/Governance/HANDOFF.md) — Detailed session continuity log (newest at top).
+3. [CHANGELOG.md](file:///d:/StartUp/NexoraPad/md/Governance/CHANGELOG.md) — Historical change summary (newest at top).
+4. [DECISIONS.md](file:///d:/StartUp/NexoraPad/md/Governance/DECISIONS.md) — Architectural Decision Records (newest at top).
+5. [TODO.md](file:///d:/StartUp/NexoraPad/md/Governance/TODO.md) — Prioritized work queue & backlog.
+6. [CONTRIBUTORS.md](file:///d:/StartUp/NexoraPad/md/Governance/CONTRIBUTORS.md) — Team roster.
+
+---
+
+## 5. Multi-Team Developer Identity Protocol
 
 To prevent developer identities from colliding when Johnson, Edison, or George clone the repository:
 
@@ -89,7 +111,7 @@ To prevent developer identities from colliding when Johnson, Edison, or George c
 
 ---
 
-## 5. Coding & Architectural Conventions
+## 6. Coding & Architectural Conventions
 
 ### TypeScript & Code Standards
 * **Strict Type Safety:** Avoid `any`. Define explicit TypeScript interfaces for all data contracts, database entities, and API payloads.
@@ -109,7 +131,7 @@ To prevent developer identities from colliding when Johnson, Edison, or George c
 
 ---
 
-## 6. Git Workflow & Branching Strategy
+## 7. Git Workflow & Branching Strategy
 
 ### Branching Rules
 * `main` is protected. Never develop unrelated or untested features directly on `main`.
@@ -129,7 +151,7 @@ refactor(db): optimize daily metrics rollup query
 
 ---
 
-## 7. Change-Risk Classification & Safety Gates
+## 8. Change-Risk Classification & Safety Gates
 
 Before applying changes, classify the risk level:
 
@@ -150,7 +172,7 @@ Before applying changes, classify the risk level:
 
 ---
 
-## 8. Absolute Forbidden Autonomous Operations
+## 9. Absolute Forbidden Autonomous Operations
 
 AI agents are strictly forbidden from performing the following without explicit human consent:
 ```text
@@ -164,24 +186,24 @@ AI agents are strictly forbidden from performing the following without explicit 
 
 ---
 
-## 9. Chronological Documentation Ordering Rule
+## 10. Chronological Documentation Ordering Rule
 
 > [!IMPORTANT]
 > **REVERSE CHRONOLOGICAL ORDERING IS MANDATORY.**  
-> In [HANDOFF.md](file:///d:/StartUp/NexoraPad/HANDOFF.md), [CHANGELOG.md](file:///d:/StartUp/NexoraPad/CHANGELOG.md), and [DECISIONS.md](file:///d:/StartUp/NexoraPad/DECISIONS.md), the **newest entry must ALWAYS be placed at the TOP** (immediately following the file header).  
+> In [HANDOFF.md](file:///d:/StartUp/NexoraPad/md/Governance/HANDOFF.md), [CHANGELOG.md](file:///d:/StartUp/NexoraPad/md/Governance/CHANGELOG.md), and [DECISIONS.md](file:///d:/StartUp/NexoraPad/md/Governance/DECISIONS.md), the **newest entry must ALWAYS be placed at the TOP** (immediately following the file header).  
 > Older entries move downward. Never append the newest entry to the bottom of the file.
 
 ---
 
-## 10. Session Start Protocol (Mandatory Checklist)
+## 11. Session Start Protocol (Mandatory Checklist)
 
 At the beginning of every session, the AI agent must:
 1. Identify the current developer from `.developer_identity.json` (or ask if missing).
 2. Read [AGENTS.md](file:///d:/StartUp/NexoraPad/AGENTS.md).
-3. Read [PROJECT_STATE.md](file:///d:/StartUp/NexoraPad/PROJECT_STATE.md).
-4. Read the latest entry at the top of [HANDOFF.md](file:///d:/StartUp/NexoraPad/HANDOFF.md).
-5. Read recent entries in [CHANGELOG.md](file:///d:/StartUp/NexoraPad/CHANGELOG.md) & [DECISIONS.md](file:///d:/StartUp/NexoraPad/DECISIONS.md).
-6. Check [TODO.md](file:///d:/StartUp/NexoraPad/TODO.md) for priorities.
+3. Read [md/Governance/PROJECT_STATE.md](file:///d:/StartUp/NexoraPad/md/Governance/PROJECT_STATE.md).
+4. Read the latest entry at the top of [md/Governance/HANDOFF.md](file:///d:/StartUp/NexoraPad/md/Governance/HANDOFF.md).
+5. Read recent entries in [md/Governance/CHANGELOG.md](file:///d:/StartUp/NexoraPad/md/Governance/CHANGELOG.md) & [md/Governance/DECISIONS.md](file:///d:/StartUp/NexoraPad/md/Governance/DECISIONS.md).
+6. Check [md/Governance/TODO.md](file:///d:/StartUp/NexoraPad/md/Governance/TODO.md) for priorities.
 7. Run `git status` and inspect current branch & recent commits.
 8. Detect any uncommitted work from another developer.
 9. Verify what is currently safe to modify.
@@ -189,29 +211,29 @@ At the beginning of every session, the AI agent must:
 
 ---
 
-## 11. Session End Protocol (Mandatory Checklist)
+## 12. Session End Protocol (Mandatory Checklist)
 
 A session is **NOT COMPLETE** until the repository accurately reflects the work done:
 1. **Review:** Inspect `git status` and `git diff` for all changes.
 2. **Validate:** Run tests, linting, and type checks.
 3. **Security Audit:** Confirm no credentials or `.env` secrets are staged.
-4. **Update HANDOFF.md:** Add a detailed session continuity entry at the **TOP**.
-5. **Update CHANGELOG.md:** Add concise bullet points at the **TOP**.
-6. **Update PROJECT_STATE.md:** Update current truth for modified systems.
-7. **Update DECISIONS.md:** Record any architectural or product decisions made.
-8. **Update TODO.md:** Mark finished items, log new backlog items or blockers.
-9. **Update CONTRIBUTORS.md:** If new contributor details were verified.
+4. **Update md/Governance/HANDOFF.md:** Add a detailed session continuity entry at the **TOP**.
+5. **Update md/Governance/CHANGELOG.md:** Add concise bullet points at the **TOP**.
+6. **Update md/Governance/PROJECT_STATE.md:** Update current truth for modified systems.
+7. **Update md/Governance/DECISIONS.md:** Record any architectural or product decisions made.
+8. **Update md/Governance/TODO.md:** Mark finished items, log new backlog items or blockers.
+9. **Update md/Governance/CONTRIBUTORS.md:** If new contributor details were verified.
 10. **Git Commit & Push:** Commit with clear Conventional Commit message and push if authorized.
 11. **Final Summary:** Deliver clean completion report with next steps.
 
 ---
 
-## 12. Definition of Done (DoD)
+## 13. Definition of Done (DoD)
 
 A task is considered **Done** only when:
 * [ ] Code adheres to TypeScript strict mode with zero linter errors.
 * [ ] All new functions/endpoints have proper error handling and edge case validation.
 * [ ] Tenant isolation & RLS policies are enforced on all database interactions.
-* [ ] All governance files (`HANDOFF.md`, `CHANGELOG.md`, `PROJECT_STATE.md`, `TODO.md`) are updated.
+* [ ] All governance files in `md/Governance/` are updated.
 * [ ] Changes are validated locally.
 * [ ] Code is cleanly committed with no leftover debug/temporary files.

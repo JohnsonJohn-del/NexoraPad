@@ -32,18 +32,20 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 ---
 
 ## 4. Application Structure
-* **Governance Layer:** Fully established (`AGENTS.md`, `PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
+* **Governance Layer:** Fully established in [`md/Governance/`](file:///d:/StartUp/NexoraPad/md/Governance) (`PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
+* **Documentation Layer:** Centralized in [`md/Antigravity/`](file:///d:/StartUp/NexoraPad/md/Antigravity).
 * **Source Code Directory (`src/`):** Pending scaffold.
-* **Database Migrations (`supabase/migrations/`):** Schema blueprint ready in [requirements.md](file:///d:/StartUp/NexoraPad/requirements.md).
+* **Database Migrations (`supabase/migrations/`):** Schema blueprint ready in [requirements.md](file:///d:/StartUp/NexoraPad/md/Antigravity/requirements.md).
 
 ---
 
 ## 5. Implemented Features
 - [x] Multi-team engineering governance framework and AI constitution established.
+- [x] Simple Markdown directory structure created (`md/Antigravity/`, `md/Governance/`).
 - [x] Local developer identity protocol configured (`.developer_identity.json`).
 - [x] Live Supabase MCP integration authenticated and verified (`slivwfvsnchqdumljppj`).
-- [x] Product Requirements Document ([PRD v0.1](file:///d:/StartUp/NexoraPad/Unified%20Commerce%20Intelligence%20SaaS%20%E2%80%94%20Product%20Requirements%20Document%20v0.1.md)) and [Technical Requirements](file:///d:/StartUp/NexoraPad/Technical%20Requirements%20%E2%80%94%20D2C%20Growth%20OS.md) analyzed.
-- [x] Database requirements blueprint and checklist created ([requirements.md](file:///d:/StartUp/NexoraPad/requirements.md)).
+- [x] Product Requirements Document ([PRD v0.1](file:///d:/StartUp/NexoraPad/md/Antigravity/Unified%20Commerce%20Intelligence%20SaaS%20%E2%80%94%20Product%20Requirements%20Document%20v0.1.md)) and [Technical Requirements](file:///d:/StartUp/NexoraPad/md/Antigravity/Technical%20Requirements%20%E2%80%94%20D2C%20Growth%20OS.md) organized in `md/Antigravity/`.
+- [x] Database requirements blueprint and checklist created ([requirements.md](file:///d:/StartUp/NexoraPad/md/Antigravity/requirements.md)).
 
 ---
 

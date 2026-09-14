@@ -1,0 +1,110 @@
+# NexoraPad — Developer Continuity Log (HANDOFF)
+
+> [!IMPORTANT]
+> **REVERSE CHRONOLOGICAL ORDERING IS MANDATORY.**  
+> The **most recent handoff entry must always be at the TOP** directly below this header.  
+> Older handoffs must remain below. Never append the newest entry to the bottom.
+
+---
+
+## 2026-09-15 02:02 IST — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **GitHub:** [`JohnsonJohn-del`](https://github.com/JohnsonJohn-del)
+* **Branch:** `main`
+* **Session Objective:** Implement simplified 2-folder Markdown organization (`md/Antigravity/` and `md/Governance/`) and update all governance references.
+
+### Work Completed
+1. Created the single central Markdown structure with exactly two subdirectories:
+   - `md/Antigravity/` for user-requested specs, plans, research, PRDs, and notes.
+   - `md/Governance/` for the 6 core governance files (`PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
+2. Moved existing project documents cleanly into `md/Antigravity/`:
+   - `Unified Commerce Intelligence SaaS — Product Requirements Document v0.1.md`
+   - `Technical Requirements — D2C Growth OS.md`
+   - `requirements.md`
+3. Moved all governance files cleanly into `md/Governance/`.
+4. Kept [AGENTS.md](file:///d:/StartUp/NexoraPad/AGENTS.md) at repository root for reliable Antigravity instruction discovery and updated its rules to enforce `md/Antigravity/` and `md/Governance/`.
+5. Updated [.github/workflows/validate.yml](file:///d:/StartUp/NexoraPad/.github/workflows/validate.yml) CI workflow to test existence of governance files inside `md/Governance/`.
+6. Updated all cross-document markdown hyperlinks to point to valid paths under `md/`.
+
+### Files Changed
+* `MOVED` `PROJECT_STATE.md` $\rightarrow$ `md/Governance/PROJECT_STATE.md`
+* `MOVED` `HANDOFF.md` $\rightarrow$ `md/Governance/HANDOFF.md`
+* `MOVED` `CHANGELOG.md` $\rightarrow$ `md/Governance/CHANGELOG.md`
+* `MOVED` `DECISIONS.md` $\rightarrow$ `md/Governance/DECISIONS.md`
+* `MOVED` `TODO.md` $\rightarrow$ `md/Governance/TODO.md`
+* `MOVED` `CONTRIBUTORS.md` $\rightarrow$ `md/Governance/CONTRIBUTORS.md`
+* `MOVED` `Technical Requirements — D2C Growth OS.md` $\rightarrow$ `md/Antigravity/Technical Requirements — D2C Growth OS.md`
+* `MOVED` `Unified Commerce Intelligence SaaS — Product Requirements Document v0.1.md` $\rightarrow$ `md/Antigravity/Unified Commerce Intelligence SaaS — Product Requirements Document v0.1.md`
+* `MOVED` `requirements.md` $\rightarrow$ `md/Antigravity/requirements.md`
+* `MODIFIED` `AGENTS.md` — Updated Markdown organization rules and directory responsibilities.
+* `MODIFIED` `.github/workflows/validate.yml` — Updated paths for CI checks.
+
+### Features Implemented
+* Standardized 2-directory Markdown organization (`md/Antigravity/` & `md/Governance/`).
+
+### Architecture Changes
+* Cleaned root folder of all floating markdown documentation while preserving root discovery for `AGENTS.md` and GitHub discovery for `.github/pull_request_template.md`.
+
+### Decisions Made
+* ADR-004: Centralized Two-Folder Markdown Directory Structure (`md/Antigravity/` & `md/Governance/`).
+
+### Current State
+* Markdown structure fully reorganized and aligned with Antigravity multi-team guidelines.
+* Working tree clean and ready for commit.
+
+### Unfinished Work
+* Scaffold Next.js 15 App Router codebase.
+* Apply initial Supabase PostgreSQL DDL migration.
+
+### Recommended Next Steps
+1. Commit the Markdown organization restructuring.
+2. Run database migration `20260915000001_initial_schema.sql` via Supabase MCP.
+3. Initialize Next.js 15 application.
+
+### Testing / Validation Performed
+* Verified paths in `validate.yml`.
+* Verified `git status` reflects all moved files.
+
+### Git Changes
+* Commits: Pending commit for markdown restructuring.
+* Push status: Pending.
+* Pull request: N/A.
+
+---
+
+## 2026-09-15 01:55 IST — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **GitHub:** [`JohnsonJohn-del`](https://github.com/JohnsonJohn-del)
+* **Branch:** `main`
+* **Session Objective:** Bootstrap Multi-Team Engineering Governance framework and initialize Supabase MCP infrastructure for NexoraPad.
+
+### Work Completed
+1. Inspected full repository, Git status, branch configuration, and existing project documents.
+2. Configured and authenticated Supabase MCP server for project `slivwfvsnchqdumljppj` (PostgreSQL 17.6 in `ap-northeast-1`). Verified active live connection via MCP tools.
+3. Installed Supabase agent skills (`supabase`, `supabase-postgres-best-practices`).
+4. Created local developer identity isolation mechanism (`.developer_identity.json` ignored in `.gitignore`, with template `.developer_identity.example.json`) to prevent multi-developer identity conflicts.
+5. Authored full engineering governance suite.
+
+### Files Changed
+* `NEW` `.gitignore` — Ignore node_modules, build artifacts, env secrets, and local developer identity.
+* `NEW` `.developer_identity.example.json` — Template for local developer identity.
+* `NEW` `.developer_identity.json` — Local developer identity configuration for Johnson.
+* `NEW` `CONTRIBUTORS.md` — Contributor roster for George, Johnson, and Edison.
+* `NEW` `AGENTS.md` — AI Project Constitution, protocols, safety gates, and coding standards.
+* `NEW` `PROJECT_STATE.md` — Current snapshot of project architecture and roadmap.
+* `NEW` `HANDOFF.md` — Developer continuity log.
+* `NEW` `CHANGELOG.md` — Historical change log.
+* `NEW` `DECISIONS.md` — Architectural Decision Records (ADR-001, ADR-002, ADR-003).
+* `NEW` `TODO.md` — Prioritized backlog.
+* `NEW` `.github/pull_request_template.md` — Standardized PR review checklist.
+* `NEW` `.github/workflows/validate.yml` — Automated CI workflow for link & syntax sanity.
+* `NEW` `requirements.md` — Supabase credentials & setup checklist.
+
+### Git Changes
+* Commits: `640a6eb`, `0e8a2ee` (Initial governance and Supabase infrastructure commit on `main`)
+* Push status: Ready to push (`git push -u origin main`)
+* Pull request: N/A (Root commit)

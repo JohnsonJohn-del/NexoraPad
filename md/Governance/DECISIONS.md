@@ -7,6 +7,31 @@
 
 ---
 
+## ADR-004: Centralized Two-Folder Markdown Directory Structure
+* **Decision ID:** `ADR-004`
+* **Date:** 2026-09-15
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+Markdown files (governance logs, product specifications, research notes, technical requirements, PRDs) were scattered at the root of the repository. A clean, predictable organization is required to prevent clutter and allow future AI agents to immediately locate relevant documents.
+
+### Decision
+Establish exactly one central markdown directory (`md/`) containing only two subfolders:
+1. `md/Antigravity/` for all user-requested documentation (architecture docs, tech specs, PRDs, research notes, feature plans).
+2. `md/Governance/` for the 6 core governance files (`PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
+`AGENTS.md` remains at the repository root for root-level AI agent discovery.
+
+### Reason
+* Eliminates repository root clutter.
+* Gives AI agents a deterministic rule: user-created docs $\rightarrow$ `md/Antigravity/`; governance updates $\rightarrow$ `md/Governance/`.
+* Simplifies CI/CD validation.
+
+### Consequences
+* All markdown links in documentation must reference paths under `md/Antigravity/` and `md/Governance/`.
+
+---
+
 ## ADR-003: Multi-Tenant GST-Centric Data Model Architecture
 * **Decision ID:** `ADR-003`
 * **Date:** 2026-09-15

@@ -23,7 +23,7 @@
 
 ## 2. Supabase Data Architecture Blueprint
 
-Based on the [PRD v0.1](file:///d:/StartUp/NexoraPad/Unified%20Commerce%20Intelligence%20SaaS%20%E2%80%94%20Product%20Requirements%20Document%20v0.1.md) and [Technical Requirements](file:///d:/StartUp/NexoraPad/Technical%20Requirements%20%E2%80%94%20D2C%20Growth%20OS.md), the database schema will be structured into the following domains:
+Based on the [PRD v0.1](file:///d:/StartUp/NexoraPad/md/Antigravity/Unified%20Commerce%20Intelligence%20SaaS%20%E2%80%94%20Product%20Requirements%20Document%20v0.1.md) and [Technical Requirements](file:///d:/StartUp/NexoraPad/md/Antigravity/Technical%20Requirements%20%E2%80%94%20D2C%20Growth%20OS.md), the database schema will be structured into the following domains:
 
 ```text
                                ┌─────────────────────────┐
