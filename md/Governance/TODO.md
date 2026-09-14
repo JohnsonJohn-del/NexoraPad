@@ -7,8 +7,8 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 ## 🚨 Critical (Immediate Blockers / Next Step)
 - [ ] **DB-01:** Apply initial PostgreSQL schema migration (`supabase/migrations/20260915000001_initial_schema.sql`) via Supabase MCP.
 - [ ] **DB-02:** Configure Supabase RLS (Row Level Security) policies on all tables with tenant isolation.
-- [ ] **APP-01:** Scaffold Next.js 15 App Router web application with TypeScript and Tailwind CSS.
-- [ ] **APP-02:** Set up `@supabase/ssr` client and server utility singletons in `src/lib/supabase/`.
+- [x] **APP-01:** Scaffold Next.js App Router web application with TypeScript and Tailwind CSS.
+- [x] **APP-02:** Set up `@supabase/ssr` client and server utility singletons in `src/lib/supabase/`.
 
 ---
 

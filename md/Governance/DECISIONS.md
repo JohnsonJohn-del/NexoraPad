@@ -7,6 +7,35 @@
 
 ---
 
+## ADR-005: Corporate Enterprise Directory & Feature-Based Architecture
+* **Decision ID:** `ADR-005`
+* **Date:** 2026-09-15
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+To support long-term scaling into a comprehensive D2C Growth OS with multiple integrations (Shopify, Meta Ads, Razorpay, Shiprocket) and multiple developers without architectural drift, an enterprise-grade file architecture is required from day one.
+
+### Decision
+Structure the Next.js application using a **feature-oriented architecture**:
+* `src/app/`: Thin routing layer containing pages, layouts, and route handlers.
+* `src/components/`: Presentational primitives (`ui/`), layouts (`layout/`), and reusable widgets (`shared/`).
+* `src/features/`: Domain-specific business logic, types, hooks, and components (`dashboard/`, `ecommerce/`, `marketing/`, `logistics/`, `payments/`, `analytics/`).
+* `src/lib/`: Low-level infrastructure, logger, custom error hierarchy, and Supabase client/server singletons.
+* `src/config/`: Centralized application constants, metadata, and navigation configs.
+* `src/types/`: Shared application-wide contracts.
+
+### Reason
+* Prevents sprawling monolithic folders and circular dependency risks.
+* Makes newly added features discoverable and testable in isolation.
+* Keeps Next.js routes thin and decoupled from third-party vendor SDKs.
+
+### Consequences
+* Developers must place domain-specific logic in `src/features/<domain>/` rather than dumping files into global folders.
+* Imports must respect unidirectional flow: UI $\rightarrow$ Features $\rightarrow$ Infrastructure $\rightarrow$ Types/Config.
+
+---
+
 ## ADR-004: Centralized Two-Folder Markdown Directory Structure
 * **Decision ID:** `ADR-004`
 * **Date:** 2026-09-15
