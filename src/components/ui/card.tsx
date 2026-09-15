@@ -22,7 +22,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-[var(--radius-lg)] p-6 md:p-8 transition-all',
+        'rounded-[var(--radius-lg)] p-6 md:p-8 transition-colors transition-shadow',
         elevationStyles[elevation],
         className
       )}

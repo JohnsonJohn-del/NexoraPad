@@ -83,6 +83,8 @@ export default function ForgotPasswordPage() {
             type="email"
             placeholder="name@brand.com"
             value={email}
+            autoFocus
+            autoComplete="email"
             onChange={(e) => {
               setEmail(e.target.value);
               if (error) setError(null);

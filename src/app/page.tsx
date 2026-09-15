@@ -100,6 +100,16 @@ export default function HomePage() {
     checkUserSession();
   }, [checkUserSession]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && showDeleteModal && !isDeleting) {
+        setShowDeleteModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showDeleteModal, isDeleting]);
+
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
@@ -177,7 +187,7 @@ export default function HomePage() {
           <ThemeSwitcher />
         </header>
 
-        <main className="w-full max-w-xl mx-auto my-auto text-center space-y-6">
+        <main id="main-content" className="w-full max-w-xl mx-auto my-auto text-center space-y-6">
           <Badge variant="info" size="md" className="mx-auto">
             <Sparkles className="w-3.5 h-3.5 text-[var(--primary)] mr-1" />
             <span>Unified Commerce Intelligence OS</span>
@@ -242,9 +252,7 @@ export default function HomePage() {
             Sign Out
           </Button>
         </div>
-      </header>
-
-      <main className="w-full max-w-2xl mx-auto my-auto py-6">
+      </header>      <main id="main-content" className="w-full max-w-2xl mx-auto my-auto py-6">
         {errorMessage && (
           <div className="mb-4 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2 text-xs text-[var(--status-error-text)]">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -303,7 +311,7 @@ export default function HomePage() {
                 </span>
                 {workspace.storeUrl && (
                   <span className="text-xs text-[var(--primary)] flex items-center gap-1 mt-1 font-medium">
-                    <Globe className="w-3 h-3" />
+                    <Globe className="w-3.5 h-3.5" />
                     {workspace.storeUrl}
                   </span>
                 )}
@@ -324,7 +332,7 @@ export default function HomePage() {
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
+              <div className="flex items-center gap-1.5 text-xs text-[var(--status-success-text)] font-medium">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Encrypted</span>
               </div>

@@ -147,6 +147,8 @@ export default function SignUpPage() {
               type="text"
               placeholder="e.g. George Kennedy"
               value={fullName}
+              autoFocus
+              autoComplete="name"
               onChange={(e) => {
                 setFullName(e.target.value);
                 if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: '' }));
@@ -161,6 +163,7 @@ export default function SignUpPage() {
               type="email"
               placeholder="name@brand.com"
               value={email}
+              autoComplete="email"
               onChange={(e) => {
                 setEmail(e.target.value);
                 if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
@@ -176,6 +179,7 @@ export default function SignUpPage() {
                 type="password"
                 placeholder="Create a strong password"
                 value={password}
+                autoComplete="new-password"
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
@@ -192,6 +196,7 @@ export default function SignUpPage() {
               type="password"
               placeholder="Re-enter your password"
               value={confirmPassword}
+              autoComplete="new-password"
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
                 if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: '' }));

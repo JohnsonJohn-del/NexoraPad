@@ -9,6 +9,28 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-15 (14:58 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Added
+* Added `@media (prefers-reduced-motion: reduce)` accessibility rules in `globals.css`.
+* Added accessible Skip-to-main-content link in `layout.tsx` targeting `<main id="main-content">` across all views.
+* Added custom theme-aware `not-found.tsx` and client-side `error.tsx` Error Boundary pages.
+* Extracted reusable, accessible `GoogleIcon` component in `src/components/auth/google-icon.tsx`.
+* Centralized Supabase credentials and fallback configuration in `src/lib/supabase/config.ts`.
+* Created component barrel exports for `src/components/ui/index.ts`, `src/components/auth/index.ts`, and `src/components/onboarding/index.ts`.
+
+### Changed
+* Redesigned and refined UI/UX based on comprehensive audit review of 26 reports in `md/Skill-Audits/`.
+* Purged hardcoded Tailwind colors (`emerald-600`, `red-500`, etc.) and replaced with semantic CSS variables (`var(--status-success-text)`, `var(--status-error-text)`, etc.) ensuring 100% theme harmony across Commerce Rail and Executive Precision.
+* Standardized button and input transitions to targeted properties with tactile `active:scale-[0.98]` press feedback.
+* Added `Escape` key listeners for dismissible delete confirmation dialogs in `HomePage` and `StepReview`.
+* Added `autoFocus` on initial form fields and proper `autoComplete` attributes across all authentication pages.
+* Added `aria-live="polite"` regions and `progressbar` semantics to `PasswordStrengthMeter`.
+
 ## 2026-09-15 (10:44 IST) — Johnson
 
 * **Developer:** Johnson

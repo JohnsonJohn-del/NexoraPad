@@ -61,11 +61,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
             className={cn(
-              'w-full h-10 px-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-all placeholder:text-[var(--text-disabled)]',
+              'w-full h-10 px-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-colors transition-shadow placeholder:text-[var(--text-disabled)]',
               'focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)]',
               'disabled:bg-[var(--bg-canvas)] disabled:text-[var(--text-disabled)] disabled:cursor-not-allowed',
               error
-                ? 'border-[var(--status-error-text)] focus:ring-red-200 focus:border-[var(--status-error-text)] pr-10'
+                ? 'border-[var(--status-error-text)] focus:ring-[var(--status-error-border)] focus:border-[var(--status-error-text)] pr-10'
                 : success
                 ? 'border-[var(--status-success-text)] pr-10'
                 : 'border-[var(--border-strong)]',

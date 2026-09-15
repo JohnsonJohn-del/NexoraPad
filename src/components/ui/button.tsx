@@ -44,7 +44,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] font-medium focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
       destructive:
-        'bg-[var(--status-error-text)] text-white hover:opacity-90 active:opacity-100 font-medium focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:outline-none',
+        'bg-[var(--status-error-text)] text-white hover:opacity-90 active:opacity-100 font-medium focus-visible:ring-2 focus-visible:ring-[var(--status-error-border)] focus-visible:outline-none',
     };
 
     return (
@@ -53,7 +53,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={disabled || isLoading}
         className={cn(
-          'inline-flex items-center justify-center transition-all select-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer',
+          'inline-flex items-center justify-center transition-colors transition-shadow active:scale-[0.98] select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer',
           sizeClasses[size],
           variantClasses[variant],
           className
@@ -61,7 +61,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {isLoading ? (
-          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+          <Loader2 className="w-4 h-4 animate-spin shrink-0" role="status" aria-label="Loading" />
         ) : (
           leftIcon && <span className="shrink-0">{leftIcon}</span>
         )}

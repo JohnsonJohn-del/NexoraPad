@@ -53,7 +53,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             aria-invalid={Boolean(error)}
             className={cn(
-              'w-full h-10 px-3.5 pr-10 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-all appearance-none cursor-pointer',
+              'w-full h-10 px-3.5 pr-10 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-colors transition-shadow appearance-none cursor-pointer',
               'focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)]',
               'disabled:bg-[var(--bg-canvas)] disabled:text-[var(--text-disabled)] disabled:cursor-not-allowed',
               error ? 'border-[var(--status-error-text)]' : 'border-[var(--border-strong)]',

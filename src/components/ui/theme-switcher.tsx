@@ -21,9 +21,9 @@ export function ThemeSwitcher({ className }: { className?: string }) {
         type="button"
         onClick={() => setTheme('commerce-rail')}
         className={cn(
-          'flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-full)] text-xs font-medium transition-all cursor-pointer',
+          'flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-full)] text-xs font-medium transition-colors transition-shadow cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
           theme === 'commerce-rail'
-            ? 'bg-[#008060] text-white shadow-xs'
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
         )}
         aria-pressed={theme === 'commerce-rail'}
@@ -36,9 +36,9 @@ export function ThemeSwitcher({ className }: { className?: string }) {
         type="button"
         onClick={() => setTheme('executive-precision')}
         className={cn(
-          'flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-full)] text-xs font-medium transition-all cursor-pointer',
+          'flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-full)] text-xs font-medium transition-colors transition-shadow cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
           theme === 'executive-precision'
-            ? 'bg-[#4F46E5] text-white shadow-xs'
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
         )}
         aria-pressed={theme === 'executive-precision'}

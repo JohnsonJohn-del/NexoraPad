@@ -86,7 +86,7 @@ export function StepIdentity({
             type="button"
             onClick={() => handleIdTypeChange('GSTIN')}
             className={cn(
-              'flex flex-col p-3.5 rounded-[var(--radius-md)] border text-left transition-all cursor-pointer select-none',
+              'flex flex-col p-3.5 rounded-[var(--radius-md)] border text-left transition-colors transition-shadow cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
               idType === 'GSTIN'
                 ? 'border-[var(--primary)] bg-[var(--primary-tint)] ring-2 ring-[var(--primary-ring)]'
                 : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)]'
@@ -109,7 +109,7 @@ export function StepIdentity({
             type="button"
             onClick={() => handleIdTypeChange('PAN')}
             className={cn(
-              'flex flex-col p-3.5 rounded-[var(--radius-md)] border text-left transition-all cursor-pointer select-none',
+              'flex flex-col p-3.5 rounded-[var(--radius-md)] border text-left transition-colors transition-shadow cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
               idType === 'PAN'
                 ? 'border-[var(--primary)] bg-[var(--primary-tint)] ring-2 ring-[var(--primary-ring)]'
                 : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)]'
@@ -132,31 +132,28 @@ export function StepIdentity({
 
       {/* Identifier Input */}
       <div className="space-y-1.5">
-        <label
-          htmlFor="tax-id-input"
-          className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-        >
+        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           {idType === 'GSTIN' ? 'Goods & Services Tax Identification Number (GSTIN)' : 'Permanent Account Number (PAN)'}{' '}
           <span className="text-[var(--status-error-text)]">*</span>
         </label>
 
         <div className="relative flex items-center">
-          <div className="absolute left-3 flex items-center text-[var(--text-muted)] pointer-events-none">
-            <FileText className="w-4 h-4" />
-          </div>
           <input
-            id="tax-id-input"
             type="text"
-            maxLength={idType === 'GSTIN' ? 15 : 10}
-            placeholder={idType === 'GSTIN' ? '27AAPFU0939F1ZV' : 'ABCDE1234F'}
             value={idNumber}
             onChange={handleIdNumberChange}
+            placeholder={idType === 'GSTIN' ? '27AAPFU0939F1ZV' : 'AAPFU0939F'}
+            maxLength={idType === 'GSTIN' ? 15 : 10}
             aria-invalid={Boolean(error)}
             className={cn(
-              'w-full h-11 pl-10 pr-4 text-sm font-mono tracking-wider uppercase bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-all placeholder:text-[var(--text-disabled)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)]',
+              'w-full h-11 px-3.5 text-sm font-mono tracking-wider uppercase bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-colors transition-shadow placeholder:text-[var(--text-disabled)] placeholder:font-sans placeholder:tracking-normal',
+              'focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)]',
               error ? 'border-[var(--status-error-text)]' : 'border-[var(--border-strong)]'
             )}
           />
+          <div className="absolute right-3 pointer-events-none text-[var(--text-muted)]">
+            <FileText className="w-4 h-4" />
+          </div>
         </div>
 
         {error && (
@@ -169,7 +166,7 @@ export function StepIdentity({
 
       {/* Security notice */}
       <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] flex items-start gap-2.5">
-        <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+        <ShieldCheck className="w-4 h-4 text-[var(--status-success-text)] shrink-0 mt-0.5" />
         <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
           Your tax identifier is encrypted at rest and never exposed in client logs or public APIs. It is strictly used for compliant Indian commerce analytics and reconciled invoicing.
         </p>

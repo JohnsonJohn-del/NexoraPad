@@ -95,6 +95,8 @@ export default function ResetPasswordPage() {
               type="password"
               placeholder="Enter new password"
               value={password}
+              autoFocus
+              autoComplete="new-password"
               onChange={(e) => {
                 setPassword(e.target.value);
                 if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
@@ -111,6 +113,7 @@ export default function ResetPasswordPage() {
             type="password"
             placeholder="Re-enter new password"
             value={confirmPassword}
+            autoComplete="new-password"
             onChange={(e) => {
               setConfirmPassword(e.target.value);
               if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: '' }));

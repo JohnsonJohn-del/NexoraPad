@@ -399,7 +399,7 @@ export default function OnboardingPage() {
       </header>
 
       {/* Main Form Center */}
-      <main className="w-full max-w-2xl mx-auto my-auto py-4">
+      <main id="main-content" className="w-full max-w-2xl mx-auto my-auto py-4">
         {errorMessage && (
           <div className="mb-6 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2 text-xs text-[var(--status-error-text)]">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

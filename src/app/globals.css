@@ -66,7 +66,7 @@
     --primary-active: #005C44;
     --primary-foreground: #FFFFFF;
     --primary-tint: #F1F8F5;
-    --primary-ring: #2C6ECB;
+    --primary-ring: rgba(0, 128, 96, 0.25);
     
     --growth-accent: #008060;
     --growth-hover: #006E52;
@@ -103,4 +103,15 @@
 
 .tabular-numbers {
   font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

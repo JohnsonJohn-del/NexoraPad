@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { maskIdentifier, formatIndianPhone } from '@/lib/utils';
@@ -44,6 +44,16 @@ export function StepReview({
   isDeleting?: boolean;
 }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && showDeleteConfirm && !isDeleting) {
+        setShowDeleteConfirm(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showDeleteConfirm, isDeleting]);
 
   return (
     <div className="space-y-6">
@@ -159,7 +169,7 @@ export function StepReview({
                 {maskIdentifier(persistedData.idNumber)}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
+            <div className="flex items-center gap-1.5 text-xs text-[var(--status-success-text)] font-medium">
               <ShieldCheck className="w-4 h-4" />
               <span>Masked & Protected</span>
             </div>

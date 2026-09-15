@@ -39,7 +39,7 @@ export function AuthCard({
       </header>
 
       {/* Main Form Center */}
-      <main className="w-full max-w-md mx-auto my-auto py-6">
+      <main id="main-content" className="w-full max-w-md mx-auto my-auto py-6">
         <Card className="w-full border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <div className="space-y-1.5 mb-6 text-center">
             <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
@@ -57,7 +57,7 @@ export function AuthCard({
       {/* Trust & Security Footer */}
       <footer className="w-full max-w-md mx-auto pt-6 text-center">
         <div className="flex items-center justify-center gap-1.5 text-xs text-[var(--text-muted)]">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[var(--status-success-text)] shrink-0" />
           <span>256-bit encrypted • Supabase Auth & RLS isolated</span>
         </div>
       </footer>
