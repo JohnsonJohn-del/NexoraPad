@@ -9,6 +9,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-15 (15:02 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Changed
+* Updated `.gitignore` to ignore temporary audit files and CLI scratch directories (`md/Skill-Audits/`, `md/Antigravity/OpenCode/`).
+* Untracked generated audit files from git cache while preserving project governance files (`md/Governance/`) and core documentation.
+
 ## 2026-09-15 (14:58 IST) — Johnson
 
 * **Developer:** Johnson

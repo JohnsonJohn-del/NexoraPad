@@ -70,3 +70,8 @@ scratch/
 tmp/
 temp/
 *.tmp
+
+# Temporary & Generated Audits / CLI Scratch
+md/Skill-Audits/
+md/Antigravity/OpenCode/
+

@@ -7,6 +7,20 @@
 
 ---
 
+## 2026-09-15 15:02 IST — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **GitHub:** [`JohnsonJohn-del`](https://github.com/JohnsonJohn-del)
+* **Branch:** `main`
+* **Session Objective:** Audit file architecture and configure Git to ignore temporary skill audits while preserving core repository governance and documentation.
+
+### Work Completed
+1. **File Architecture Audit:** Audited all markdown directories. Identified `md/Skill-Audits/` (26 temporary skill analysis files) and `md/Antigravity/OpenCode/` (CLI scratchpad) as non-essential for git tracking.
+2. **Ignored Non-Essential Markdown Folders:** Updated `.gitignore` with `md/Skill-Audits/` and `md/Antigravity/OpenCode/`.
+3. **Preserved Core Governance & Specs:** Retained `md/Governance/` (6 core governance files: `PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`) and user-facing specifications in `md/Antigravity/`.
+4. **Git Cache Untracking:** Ran `git rm -r --cached` on the ignored directories so they remain on the local filesystem for local reference without cluttering remote Git history.
+
 ## 2026-09-15 14:58 IST — Johnson
 
 * **Developer:** Johnson
