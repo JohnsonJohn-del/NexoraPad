@@ -21,6 +21,9 @@ import {
   ArrowRight,
   Loader2,
   Sparkles,
+  Trash2,
+  AlertTriangle,
+  AlertCircle,
 } from 'lucide-react';
 
 interface UserWorkspaceSummary {
@@ -40,11 +43,15 @@ export default function HomePage() {
   const router = useRouter();
   const { theme } = useTheme();
   const [loading, setLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<UserWorkspaceSummary | null>(null);
 
   const checkUserSession = useCallback(async () => {
     try {
       setLoading(true);
+      setErrorMessage(null);
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
 
@@ -98,6 +105,48 @@ export default function HomePage() {
     await supabase.auth.signOut();
     setWorkspace(null);
     router.push('/login');
+  };
+
+  const handleDeleteAllUserData = async () => {
+    setIsDeleting(true);
+    setErrorMessage(null);
+
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (!user) {
+        router.push('/login');
+        return;
+      }
+
+      // 1. Delete business_profiles row
+      await supabase
+        .from('business_profiles')
+        .delete()
+        .eq('user_id', user.id);
+
+      // 2. Reset profiles row
+      await supabase
+        .from('profiles')
+        .update({
+          phone: null,
+          role_title: null,
+          current_step: 1,
+          onboarding_status: 'in_progress',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', user.id);
+
+      setWorkspace(null);
+      setShowDeleteModal(false);
+      router.push('/onboarding');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to delete data. Please try again.';
+      setErrorMessage(msg);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   if (loading) {
@@ -196,6 +245,13 @@ export default function HomePage() {
       </header>
 
       <main className="w-full max-w-2xl mx-auto my-auto py-6">
+        {errorMessage && (
+          <div className="mb-4 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2 text-xs text-[var(--status-error-text)]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
         <Card className="w-full border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-6">
           <div className="flex items-start justify-between">
             <div>
@@ -275,14 +331,66 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="pt-2 flex justify-between items-center text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)]">
+          {/* Delete Data Confirmation Box */}
+          {showDeleteModal ? (
+            <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--status-error-bg)] border-2 border-[var(--status-error-border)] space-y-3">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-5 h-5 text-[var(--status-error-text)] shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <h4 className="text-sm font-bold text-[var(--status-error-text)]">
+                    Delete All Workspace & Personal Data?
+                  </h4>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    This will permanently delete all business details, tax numbers, contact details, and onboarding state associated with your user from Supabase.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--status-error-border)]">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowDeleteModal(false)}
+                  disabled={isDeleting}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  isLoading={isDeleting}
+                  onClick={handleDeleteAllUserData}
+                  leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                >
+                  Yes, Delete All My Data
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="pt-2 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)]">
             <span>Toggle theme above to test both Commerce Rail & Executive Precision</span>
-            <Link
-              href="/onboarding"
-              className="font-medium text-[var(--primary)] hover:underline"
-            >
-              Revisit Onboarding Flow
-            </Link>
+            
+            <div className="flex items-center gap-4">
+              <Link
+                href="/onboarding"
+                className="font-medium text-[var(--primary)] hover:underline"
+              >
+                Revisit Onboarding
+              </Link>
+
+              {!showDeleteModal && (
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteModal(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-error-text)] hover:underline cursor-pointer transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete All My Data</span>
+                </button>
+              )}
+            </div>
           </div>
         </Card>
       </main>

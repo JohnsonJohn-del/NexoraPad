@@ -1,10 +1,21 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { maskIdentifier, formatIndianPhone } from '@/lib/utils';
-import { CheckCircle2, Building2, User, FileText, Globe, ArrowRight, ShieldCheck, Database } from 'lucide-react';
+import {
+  CheckCircle2,
+  Building2,
+  User,
+  FileText,
+  Globe,
+  ArrowRight,
+  ShieldCheck,
+  Database,
+  Trash2,
+  AlertTriangle,
+} from 'lucide-react';
 
 export interface PersistedProfileReview {
   fullName: string;
@@ -22,12 +33,18 @@ export interface PersistedProfileReview {
 export function StepReview({
   persistedData,
   onComplete,
+  onDeleteData,
   isLoading,
+  isDeleting,
 }: {
   persistedData: PersistedProfileReview;
   onComplete: () => void;
+  onDeleteData: () => void;
   isLoading: boolean;
+  isDeleting?: boolean;
 }) {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
   return (
     <div className="space-y-6">
       {/* Top Success Banner */}
@@ -150,11 +167,62 @@ export function StepReview({
         </div>
       </div>
 
-      {/* Confirmation & CTA */}
+      {/* Delete Confirmation Warning Box */}
+      {showDeleteConfirm ? (
+        <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--status-error-bg)] border-2 border-[var(--status-error-border)] space-y-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-[var(--status-error-text)] shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h4 className="text-sm font-bold text-[var(--status-error-text)]">
+                Permanently Delete All Your Data?
+              </h4>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                This action will permanently delete all business details, tax numbers, contact information, and onboarding records associated with your account from the Supabase database. This action cannot be undone.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--status-error-border)]">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDeleteConfirm(false)}
+              disabled={isDeleting}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              isLoading={isDeleting}
+              onClick={onDeleteData}
+              leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+            >
+              Yes, Delete All My Data
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Confirmation & CTA with Delete Option */}
       <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--border-subtle)]">
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-          <Database className="w-4 h-4 text-[var(--primary)] shrink-0" />
-          <span>Synced with Supabase PostgreSQL (Postgres 17)</span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+            <Database className="w-4 h-4 text-[var(--primary)] shrink-0" />
+            <span className="hidden sm:inline">Synced with Supabase</span>
+          </div>
+
+          {!showDeleteConfirm && (
+            <button
+              type="button"
+              onClick={() => setShowDeleteConfirm(true)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-error-text)] hover:underline cursor-pointer transition-colors p-1"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete My Data</span>
+            </button>
+          )}
         </div>
 
         <Button

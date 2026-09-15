@@ -9,7 +9,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-09-15 (03:50 IST) — Johnson
+## 2026-09-15 (10:38 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Added
+* Implemented user data deletion & purge capability on both the Onboarding Review screen (`StepReview`) and completed workspace home view (`HomePage`).
+* Added `DELETE` Row Level Security (RLS) policies on `profiles` and `business_profiles` allowing authenticated users to permanently wipe their business profile and reset their profile data back to Step 1.
+* Added user confirmation warning dialog with cancellation controls before executing destructive data deletion.
+
 
 * **Developer:** Johnson
 * **Role:** Intern

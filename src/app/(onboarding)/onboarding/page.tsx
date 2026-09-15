@@ -10,7 +10,7 @@ import { StepContact, ContactData } from '@/components/onboarding/step-contact';
 import { StepBusiness, BusinessData } from '@/components/onboarding/step-business';
 import { StepIdentity, IdentityData } from '@/components/onboarding/step-identity';
 import { StepReview, PersistedProfileReview } from '@/components/onboarding/step-review';
-import { Loader2, LogOut, AlertCircle } from 'lucide-react';
+import { Loader2, LogOut, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useTheme } from '@/components/providers/theme-provider';
 
 const STEPS: Step[] = [
@@ -26,7 +26,9 @@ export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
   const [contactData, setContactData] = useState<Partial<ContactData>>({});
   const [businessData, setBusinessData] = useState<Partial<BusinessData>>({});
@@ -127,6 +129,7 @@ export default function OnboardingPage() {
     setContactData(data);
     setActionLoading(true);
     setErrorMessage(null);
+    setSuccessBanner(null);
 
     try {
       const supabase = createClient();
@@ -159,6 +162,7 @@ export default function OnboardingPage() {
     setBusinessData(data);
     setActionLoading(true);
     setErrorMessage(null);
+    setSuccessBanner(null);
 
     try {
       const supabase = createClient();
@@ -187,6 +191,7 @@ export default function OnboardingPage() {
     setIdentityData(data);
     setActionLoading(true);
     setErrorMessage(null);
+    setSuccessBanner(null);
 
     try {
       const supabase = createClient();
@@ -293,6 +298,58 @@ export default function OnboardingPage() {
     }
   };
 
+  // Delete all user and business data permanently
+  const handleDeleteAllData = async () => {
+    setIsDeleting(true);
+    setErrorMessage(null);
+
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (!user) {
+        router.push('/login');
+        return;
+      }
+
+      // 1. Delete from business_profiles
+      await supabase
+        .from('business_profiles')
+        .delete()
+        .eq('user_id', user.id);
+
+      // 2. Reset profiles record
+      await supabase
+        .from('profiles')
+        .update({
+          phone: null,
+          role_title: null,
+          current_step: 1,
+          onboarding_status: 'in_progress',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', user.id);
+
+      // 3. Clear local state
+      setBusinessData({});
+      setIdentityData({ idType: 'GSTIN', idNumber: '' });
+      setPersistedReview(null);
+      setContactData((prev) => ({
+        fullName: prev.fullName || user.user_metadata?.full_name || '',
+        phone: '',
+        roleTitle: 'Founder / CEO',
+      }));
+
+      setCurrentStep(1);
+      setSuccessBanner('All business and profile data has been permanently deleted from the database. You can start fresh.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to delete data. Please try again.';
+      setErrorMessage(msg);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
@@ -350,6 +407,13 @@ export default function OnboardingPage() {
           </div>
         )}
 
+        {successBanner && (
+          <div className="mb-6 p-3 rounded-[var(--radius-md)] bg-[var(--status-success-bg)] border border-[var(--status-success-border)] flex items-start gap-2 text-xs text-[var(--status-success-text)]">
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{successBanner}</span>
+          </div>
+        )}
+
         <StepIndicator steps={STEPS} currentStep={currentStep} />
 
         <Card className="w-full border-[var(--border-subtle)] bg-[var(--bg-surface)]">
@@ -383,7 +447,9 @@ export default function OnboardingPage() {
             <StepReview
               persistedData={persistedReview}
               onComplete={handleFinishOnboarding}
+              onDeleteData={handleDeleteAllData}
               isLoading={actionLoading}
+              isDeleting={isDeleting}
             />
           )}
         </Card>

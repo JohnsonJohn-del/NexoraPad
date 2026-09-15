@@ -43,6 +43,10 @@ CREATE POLICY "Users can update own profile" ON public.profiles
 CREATE POLICY "Users can insert own profile" ON public.profiles
   FOR INSERT WITH CHECK (auth.uid() = id);
 
+CREATE POLICY "Users can delete own profile" ON public.profiles
+  FOR DELETE USING (auth.uid() = id);
+
+
 -- 5. Policies for business_profiles
 CREATE POLICY "Users can view own business profile" ON public.business_profiles
   FOR SELECT USING (auth.uid() = user_id);
