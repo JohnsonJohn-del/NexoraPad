@@ -207,17 +207,12 @@ export function StepReview({
 
       {/* Confirmation & CTA with Delete Option */}
       <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--border-subtle)]">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-            <Database className="w-4 h-4 text-[var(--primary)] shrink-0" />
-            <span className="hidden sm:inline">Synced with Supabase</span>
-          </div>
-
+        <div>
           {!showDeleteConfirm && (
             <button
               type="button"
               onClick={() => setShowDeleteConfirm(true)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-error-text)] hover:underline cursor-pointer transition-colors p-1"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--status-error-text)] hover:underline cursor-pointer transition-colors p-1"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete My Data</span>

@@ -137,7 +137,6 @@ export function StepBusiness({
             if (errors.storeUrl) setErrors((prev) => ({ ...prev, storeUrl: '' }));
           }}
           error={errors.storeUrl}
-          helperText="Optional — used to discover storefront API connectors in subsequent steps."
           leftIcon={<Globe className="w-4 h-4" />}
         />
       </div>

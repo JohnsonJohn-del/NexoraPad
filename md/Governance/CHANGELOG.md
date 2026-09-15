@@ -9,7 +9,15 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-09-15 (10:38 IST) — Johnson
+## 2026-09-15 (10:44 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Changed
+* Cleaned up onboarding microcopy: removed verbose example format helper sentences, raw API explanatory notes, and "Synced with Supabase" database labels to deliver a minimalist, high-trust user interface.
+
 
 * **Developer:** Johnson
 * **Role:** Intern

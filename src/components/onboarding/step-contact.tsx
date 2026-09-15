@@ -118,14 +118,9 @@ export function StepContact({
               }`}
             />
           </div>
-          {errors.phone ? (
+          {errors.phone && (
             <p className="text-xs text-[var(--status-error-text)] font-medium mt-1">
               {errors.phone}
-            </p>
-          ) : (
-            <p className="text-[11px] text-[var(--text-muted)] mt-1 flex items-center gap-1">
-              <Shield className="w-3 h-3 text-emerald-600 shrink-0" />
-              <span>Used strictly for urgent WhatsApp/SMS delivery stockout and RTO surge alerts.</span>
             </p>
           )}
         </div>

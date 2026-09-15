@@ -159,16 +159,10 @@ export function StepIdentity({
           />
         </div>
 
-        {error ? (
+        {error && (
           <p role="alert" className="text-xs font-medium text-[var(--status-error-text)] flex items-center gap-1 mt-1">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
             <span>{error}</span>
-          </p>
-        ) : (
-          <p className="text-[11px] text-[var(--text-muted)] mt-1">
-            {idType === 'GSTIN'
-              ? 'Example format: 27 (State) + AAPFU0939F (PAN) + 1 + Z + V'
-              : 'Example format: ABCDE (5 letters) + 1234 (4 digits) + F (1 letter)'}
           </p>
         )}
       </div>
