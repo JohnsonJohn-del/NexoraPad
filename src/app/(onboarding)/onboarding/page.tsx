@@ -4,14 +4,12 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Card } from '@/components/ui/card';
-import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import { StepIndicator, Step } from '@/components/onboarding/step-indicator';
 import { StepContact, ContactData } from '@/components/onboarding/step-contact';
 import { StepBusiness, BusinessData } from '@/components/onboarding/step-business';
 import { StepIdentity, IdentityData } from '@/components/onboarding/step-identity';
 import { StepReview, PersistedProfileReview } from '@/components/onboarding/step-review';
 import { Loader2, LogOut, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { useTheme } from '@/components/providers/theme-provider';
 
 const STEPS: Step[] = [
   { id: 1, title: 'Contact', description: 'Personal identity' },
@@ -22,7 +20,6 @@ const STEPS: Step[] = [
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { theme } = useTheme();
   const [currentStep, setCurrentStep] = useState(1);
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -48,19 +45,38 @@ export default function OnboardingPage() {
         return;
       }
 
-      // Fetch profile
-      const { data: profile } = await supabase
+      // Fetch profile safely
+      let { data: profile } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
-        .single();
+        .maybeSingle();
+
+      if (!profile) {
+        // Auto-provision profile row if not yet created by database trigger
+        const { data: newProfile } = await supabase
+          .from('profiles')
+          .upsert(
+            {
+              id: user.id,
+              email: user.email || '',
+              full_name: user.user_metadata?.full_name || user.user_metadata?.name || '',
+              onboarding_status: 'in_progress',
+              current_step: 1,
+            },
+            { onConflict: 'id' }
+          )
+          .select()
+          .maybeSingle();
+        profile = newProfile;
+      }
 
       // Fetch business profile if exists
       const { data: businessProfile } = await supabase
         .from('business_profiles')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
       if (profile) {
         setContactData({
@@ -375,21 +391,20 @@ export default function OnboardingPage() {
           <div className="w-8 h-8 rounded-lg bg-[var(--primary)] flex items-center justify-center text-white font-bold text-base shadow-sm">
             N
           </div>
-          <div>
+          <div className="flex items-center">
             <span className="font-bold tracking-tight text-base text-[var(--text-primary)]">
               Nexora<span className="text-[var(--primary)]">Pad</span>
             </span>
-            <span className="hidden sm:inline-block ml-2 text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
-              {theme === 'commerce-rail' ? 'Commerce Rail' : 'Executive Precision'}
+            <span className="ml-2.5 text-[11px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
+              Onboarding
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <ThemeSwitcher />
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1.5 rounded-md hover:bg-[var(--bg-surface-subtle)] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded-md hover:bg-[var(--bg-surface-subtle)] border border-transparent hover:border-[var(--border-subtle)] transition-colors cursor-pointer"
             title="Sign Out"
           >
             <LogOut className="w-4 h-4" />

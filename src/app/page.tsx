@@ -7,8 +7,6 @@ import { createClient } from '@/lib/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ThemeSwitcher } from '@/components/ui/theme-switcher';
-import { useTheme } from '@/components/providers/theme-provider';
 import { maskIdentifier, formatIndianPhone } from '@/lib/utils';
 import {
   ShieldCheck,
@@ -24,6 +22,11 @@ import {
   Trash2,
   AlertTriangle,
   AlertCircle,
+  TrendingUp,
+  CreditCard,
+  Truck,
+  Layers,
+  BarChart3,
 } from 'lucide-react';
 
 interface UserWorkspaceSummary {
@@ -41,7 +44,6 @@ interface UserWorkspaceSummary {
 
 export default function HomePage() {
   const router = useRouter();
-  const { theme } = useTheme();
   const [loading, setLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -53,7 +55,9 @@ export default function HomePage() {
       setLoading(true);
       setErrorMessage(null);
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
       if (!user) {
         setWorkspace(null);
@@ -64,95 +68,86 @@ export default function HomePage() {
         .from('profiles')
         .select('*')
         .eq('id', user.id)
-        .single();
+        .maybeSingle();
 
-      if (!profile || profile.onboarding_status !== 'completed') {
-        router.push('/onboarding');
-        return;
-      }
-
-      const { data: biz } = await supabase
+      const { data: businessProfile } = await supabase
         .from('business_profiles')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
-      setWorkspace({
-        fullName: profile.full_name || '',
-        email: user.email || '',
-        phone: profile.phone || '',
-        roleTitle: profile.role_title || '',
-        brandName: biz?.brand_name || '',
-        businessType: biz?.business_type || '',
-        category: biz?.category || '',
-        storeUrl: biz?.store_url || '',
-        idType: biz?.id_type || 'GSTIN',
-        idNumber: biz?.id_number || '',
-      });
-    } catch {
-      setWorkspace(null);
+      if (profile && businessProfile) {
+        setWorkspace({
+          fullName: profile.full_name || '',
+          email: profile.email || user.email || '',
+          phone: profile.phone || '',
+          roleTitle: profile.role_title || 'Founder / CEO',
+          brandName: businessProfile.brand_name || '',
+          businessType: businessProfile.business_type || '',
+          category: businessProfile.category || '',
+          storeUrl: businessProfile.store_url || '',
+          idType: businessProfile.id_type || 'GSTIN',
+          idNumber: businessProfile.id_number || '',
+        });
+      } else {
+        setWorkspace(null);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error validating user session.';
+      setErrorMessage(msg);
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     checkUserSession();
   }, [checkUserSession]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && showDeleteModal && !isDeleting) {
-        setShowDeleteModal(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showDeleteModal, isDeleting]);
-
   const handleSignOut = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    setWorkspace(null);
-    router.push('/login');
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      setWorkspace(null);
+      router.push('/login');
+    } catch {
+      router.push('/login');
+    }
   };
 
   const handleDeleteAllUserData = async () => {
-    setIsDeleting(true);
-    setErrorMessage(null);
-
     try {
+      setIsDeleting(true);
+      setErrorMessage(null);
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
       if (!user) {
         router.push('/login');
         return;
       }
 
-      // 1. Delete business_profiles row
-      await supabase
+      const { error: bizErr } = await supabase
         .from('business_profiles')
         .delete()
         .eq('user_id', user.id);
 
-      // 2. Reset profiles row
-      await supabase
+      if (bizErr) throw bizErr;
+
+      const { error: profErr } = await supabase
         .from('profiles')
-        .update({
-          phone: null,
-          role_title: null,
-          current_step: 1,
-          onboarding_status: 'in_progress',
-          updated_at: new Date().toISOString(),
-        })
+        .delete()
         .eq('id', user.id);
+
+      if (profErr) throw profErr;
 
       setWorkspace(null);
       setShowDeleteModal(false);
       router.push('/onboarding');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to delete data. Please try again.';
+      const msg = err instanceof Error ? err.message : 'Failed to delete workspace data.';
       setErrorMessage(msg);
     } finally {
       setIsDeleting(false);
@@ -161,63 +156,126 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)] gap-3">
         <Loader2 className="w-8 h-8 text-[var(--primary)] animate-spin" />
-        <p className="text-xs text-[var(--text-secondary)] mt-3 font-medium">
+        <p className="text-xs text-[var(--text-muted)] font-medium">
           Loading workspace...
         </p>
       </div>
     );
   }
 
-  // Not signed in state
+  // Unauthenticated Guest Hero State
   if (!workspace) {
     return (
       <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8">
-        <header className="w-full max-w-5xl mx-auto flex items-center justify-between pb-8">
+        <header className="w-full max-w-6xl mx-auto flex items-center justify-between pb-8">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[var(--primary)] flex items-center justify-center text-white font-bold text-base shadow-sm">
               N
             </div>
-            <span className="font-bold tracking-tight text-lg text-[var(--text-primary)]">
-              Nexora<span className="text-[var(--primary)]">Pad</span>
-            </span>
+            <div className="flex items-center">
+              <span className="font-bold tracking-tight text-lg text-[var(--text-primary)]">
+                Nexora<span className="text-[var(--primary)]">Pad</span>
+              </span>
+              <span className="ml-2.5 text-[11px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
+                Commerce Rail
+              </span>
+            </div>
           </div>
 
-          <ThemeSwitcher />
-        </header>
-
-        <main id="main-content" className="w-full max-w-xl mx-auto my-auto text-center space-y-6">
-          <Badge variant="info" size="md" className="mx-auto">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--primary)] mr-1" />
-            <span>Unified Commerce Intelligence OS</span>
-          </Badge>
-
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
-            D2C Merchant Authentication & Progressive Onboarding
-          </h1>
-
-          <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
-            Experience our dual-theme onboarding system powered by Supabase Auth, PostgreSQL RLS, and structural Indian tax validation.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link href="/signup" className="w-full sm:w-auto">
-              <Button variant="primary" size="lg" className="w-full sm:w-auto px-8" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                Get Started
-              </Button>
-            </Link>
-
-            <Link href="/login" className="w-full sm:w-auto">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto px-8">
+          <div className="flex items-center gap-3">
+            <Link href="/login">
+              <Button variant="ghost" size="sm">
                 Sign In
               </Button>
             </Link>
+            <Link href="/signup">
+              <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                Get Started
+              </Button>
+            </Link>
+          </div>
+        </header>
+
+        <main id="main-content" className="w-full max-w-4xl mx-auto my-auto space-y-12 text-center py-8">
+          <div className="space-y-4 max-w-2xl mx-auto">
+            <Badge variant="info" size="md" className="mx-auto">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)] mr-1" />
+              <span>Unified Commerce Intelligence OS</span>
+            </Badge>
+
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
+              Operational Clarity & True Profit for Modern D2C Brands
+            </h1>
+
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed max-w-xl mx-auto">
+              Centralized ingestion across Shopify, Meta Ads, payment gateways, and logistics. Stop RTO bleed, eliminate marketing waste, and understand your real net profit.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+              <Link href="/signup" className="w-full sm:w-auto">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="w-full sm:w-auto px-8 shadow-[var(--shadow-xs)] font-semibold"
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                >
+                  Create Merchant Account
+                </Button>
+              </Link>
+
+              <Link href="/login" className="w-full sm:w-auto">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto px-8 font-semibold">
+                  Sign In to Workspace
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          {/* Operational OS Feature Highlights */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left pt-6">
+            <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)]">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-sm text-[var(--text-primary)]">
+                True Net Profit Engine
+              </h3>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Automated reconciliation subtracting COGS, Meta/Google ad spend, courier logistics, gateway fees, and taxes from real delivered sales.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)]">
+                <Truck className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-sm text-[var(--text-primary)]">
+                RTO & NDR Prevention
+              </h3>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Courier webhook ingestion and non-delivery reports (NDR) mapped directly against ad campaign spend to cut high-risk return bleed.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)]">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-sm text-[var(--text-primary)]">
+                Tenant-Isolated Architecture
+              </h3>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                1 GSTIN = 1 Brand = 1 Account. Built on PostgreSQL Row Level Security (RLS) guaranteeing total brand data isolation.
+              </p>
+            </div>
           </div>
         </main>
 
-        <footer className="w-full max-w-5xl mx-auto pt-8 text-center text-xs text-[var(--text-muted)]">
-          <span>NexoraPad • Multi-Tenant D2C Growth OS</span>
+        <footer className="w-full max-w-6xl mx-auto pt-8 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-muted)] gap-2">
+          <span>NexoraPad • Unified Commerce Intelligence OS</span>
+          <span>Single Theme Architecture: Commerce Rail</span>
         </footer>
       </div>
     );
@@ -231,18 +289,17 @@ export default function HomePage() {
           <div className="w-8 h-8 rounded-lg bg-[var(--primary)] flex items-center justify-center text-white font-bold text-base shadow-sm">
             N
           </div>
-          <div>
+          <div className="flex items-center">
             <span className="font-bold tracking-tight text-base text-[var(--text-primary)]">
               Nexora<span className="text-[var(--primary)]">Pad</span>
             </span>
-            <span className="hidden sm:inline-block ml-2 text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
-              {theme === 'commerce-rail' ? 'Commerce Rail' : 'Executive Precision'}
+            <span className="ml-2.5 text-[11px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
+              Live Workspace
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <ThemeSwitcher />
           <Button
             variant="outline"
             size="sm"
@@ -252,28 +309,33 @@ export default function HomePage() {
             Sign Out
           </Button>
         </div>
-      </header>      <main id="main-content" className="w-full max-w-2xl mx-auto my-auto py-6">
+      </header>
+
+      <main id="main-content" className="w-full max-w-2xl mx-auto my-auto py-6">
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2 text-xs text-[var(--status-error-text)]">
+          <div
+            role="alert"
+            className="mb-4 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2 text-xs text-[var(--status-error-text)]"
+          >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <Card className="w-full border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-6">
+        <Card className="w-full border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-6">
           <div className="flex items-start justify-between">
             <div>
               <Badge variant="success" size="md" className="mb-2">
-                Onboarding Completed
+                Onboarding Verified
               </Badge>
               <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {workspace.brandName} Workspace
               </h1>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Your authenticated profile and merchant entity are persisted and ready.
+                Your authenticated profile and merchant entity are persisted and active.
               </p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-[var(--primary-tint)] flex items-center justify-center text-[var(--primary)] font-bold">
+            <div className="w-10 h-10 rounded-full bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)] font-bold">
               <CheckCircle2 className="w-5 h-5 text-[var(--status-success-text)]" />
             </div>
           </div>
@@ -378,12 +440,12 @@ export default function HomePage() {
           ) : null}
 
           <div className="pt-2 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)]">
-            <span>Toggle theme above to test both Commerce Rail & Executive Precision</span>
-            
+            <span>Theme: Commerce Rail (Single Source of Truth)</span>
+
             <div className="flex items-center gap-4">
               <Link
                 href="/onboarding"
-                className="font-medium text-[var(--primary)] hover:underline"
+                className="font-semibold text-[var(--primary)] hover:text-[var(--primary-hover)] hover:underline transition-colors"
               >
                 Revisit Onboarding
               </Link>

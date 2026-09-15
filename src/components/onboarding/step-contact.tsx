@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { validateIndianMobile } from '@/lib/validation/onboarding';
-import { User, Phone, ArrowRight, Shield } from 'lucide-react';
+import { User, Phone, ArrowRight } from 'lucide-react';
 
 export interface ContactData {
   fullName: string;
@@ -85,7 +85,7 @@ export function StepContact({
         <Input
           label="Full Legal Name"
           type="text"
-          placeholder="e.g. George Kennedy"
+          placeholder="e.g. John Doe"
           value={fullName}
           onChange={(e) => {
             setFullName(e.target.value);
@@ -99,11 +99,11 @@ export function StepContact({
         <div>
           <div className="flex items-center justify-between mb-1">
             <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Indian Mobile Number <span className="text-[var(--status-error-text)]">*</span>
+              Indian Mobile Number <span className="text-[var(--status-error-text)] ml-0.5">*</span>
             </label>
           </div>
           <div className="relative flex items-center">
-            <div className="absolute left-3 flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] pointer-events-none border-r border-[var(--border-subtle)] pr-2">
+            <div className="absolute left-3.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] pointer-events-none border-r border-[var(--border-subtle)] pr-2.5">
               <Phone className="w-3.5 h-3.5" />
               <span>+91</span>
             </div>
@@ -113,13 +113,15 @@ export function StepContact({
               maxLength={14}
               value={phone}
               onChange={handlePhoneChange}
-              className={`w-full h-10 pl-16 pr-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-all placeholder:text-[var(--text-disabled)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)] ${
-                errors.phone ? 'border-[var(--status-error-text)]' : 'border-[var(--border-strong)]'
+              className={`w-full h-11 pl-18 pr-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-all placeholder:text-[var(--text-disabled)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)] ${
+                errors.phone
+                  ? 'border-[var(--status-error-text)] focus:ring-[rgba(215,44,13,0.15)]'
+                  : 'border-[var(--border-strong)] hover:border-[var(--border-input)]'
               }`}
             />
           </div>
           {errors.phone && (
-            <p className="text-xs text-[var(--status-error-text)] font-medium mt-1">
+            <p role="alert" className="text-xs text-[var(--status-error-text)] font-medium mt-1">
               {errors.phone}
             </p>
           )}
@@ -138,7 +140,7 @@ export function StepContact({
         <Button
           type="submit"
           variant="primary"
-          className="w-full sm:w-auto px-6 h-11 text-sm font-semibold"
+          className="w-full sm:w-auto px-6 h-11 text-sm font-semibold shadow-[var(--shadow-xs)]"
           isLoading={isLoading}
           rightIcon={<ArrowRight className="w-4 h-4" />}
         >

@@ -7,6 +7,32 @@
 
 ---
 
+## ADR-006: Commerce Rail Single Theme Standardization & Auth Hardening
+* **Decision ID:** `ADR-006`
+* **Date:** 2026-09-15
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+NexoraPad initially contained dual themes (`Commerce Rail` and `Executive Precision`) with client-side theme-switching state, provider hydration layers, and divergent styling. To create an authoritative, recognizable, corporate fintech identity and eliminate dead code, a single theme decision was mandated. Simultaneously, Google OAuth session cookie propagation and profile auto-provisioning required hardening to eliminate redirect loops.
+
+### Decision
+1. **Commerce Rail as Single Source of Truth:** Embed the Commerce Rail theme tokens directly into `:root` in `globals.css`. Completely delete `executive-precision`, `ThemeSwitcher`, and `ThemeProvider`.
+2. **Typography Standardization:** Adopt `Plus Jakarta Sans` as the primary brand and UI typeface, paired with `JetBrains Mono` for numeric metrics via `next/font/google`.
+3. **Universal Password Visibility:** Provide accessible show/hide password controls across all password fields via `Input` component.
+4. **OAuth Cookie Propagation:** In `/auth/callback`, explicitly attach session cookies to the redirect response headers and use `.maybeSingle()` with user ID scoping to guarantee seamless onboarding entry.
+
+### Reason
+* Gives NexoraPad a cohesive, distinctive commercial identity aligned with Shopify Polaris and modern fintech.
+* Eliminates theme-switching flash, localStorage overhead, and unnecessary component abstraction.
+* Fixes Google OAuth login failures and ensures newly authenticated users reliably enter onboarding.
+
+### Consequences
+* All UI components and views must strictly use the single Commerce Rail color and token hierarchy.
+* No theme-switching UI or conditional theme checks may be introduced.
+
+---
+
 ## ADR-005: Corporate Enterprise Directory & Feature-Based Architecture
 * **Decision ID:** `ADR-005`
 * **Date:** 2026-09-15

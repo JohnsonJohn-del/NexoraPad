@@ -24,7 +24,9 @@ function LoginForm() {
   useEffect(() => {
     const errorParam = searchParams.get('error');
     if (errorParam === 'oauth_exchange_failed') {
-      setAuthError('Google sign-in authorization failed. Please try again.');
+      setAuthError('Google sign-in authorization could not be completed. Please try again.');
+    } else if (errorParam) {
+      setAuthError(decodeURIComponent(errorParam));
     }
   }, [searchParams]);
 
@@ -53,7 +55,7 @@ function LoginForm() {
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data: authData, error } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
       });
@@ -63,14 +65,19 @@ function LoginForm() {
         return;
       }
 
-      // Check onboarding state and route
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('onboarding_status, current_step')
-        .single();
+      if (authData?.user) {
+        // Query profile specifically for this user
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('onboarding_status, current_step')
+          .eq('id', authData.user.id)
+          .maybeSingle();
 
-      if (profile && profile.onboarding_status === 'completed') {
-        router.push('/');
+        if (profile && profile.onboarding_status === 'completed') {
+          router.push('/');
+        } else {
+          router.push('/onboarding');
+        }
       } else {
         router.push('/onboarding');
       }
@@ -88,7 +95,10 @@ function LoginForm() {
       subtitle="Sign in to your NexoraPad operational workspace"
     >
       {authError && (
-        <div className="mb-5 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2 text-xs text-[var(--status-error-text)]">
+        <div
+          role="alert"
+          className="mb-5 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)] animate-in fade-in duration-200"
+        >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{authError}</span>
         </div>
@@ -99,8 +109,8 @@ function LoginForm() {
 
         <div className="relative flex items-center justify-center my-4">
           <div className="border-t border-[var(--border-subtle)] w-full" />
-          <span className="bg-[var(--bg-surface)] px-3 text-xs uppercase tracking-wider text-[var(--text-muted)] shrink-0">
-            Or with email
+          <span className="bg-[var(--bg-surface)] px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] shrink-0">
+            Or continue with email
           </span>
           <div className="border-t border-[var(--border-subtle)] w-full" />
         </div>
@@ -125,11 +135,11 @@ function LoginForm() {
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Password <span className="text-[var(--status-error-text)]">*</span>
+                Password <span className="text-[var(--status-error-text)] ml-0.5">*</span>
               </label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-medium text-[var(--primary)] hover:underline focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none rounded-xs"
+                className="text-xs font-medium text-[var(--primary)] hover:text-[var(--primary-hover)] hover:underline focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none rounded-xs transition-colors"
               >
                 Forgot password?
               </Link>
@@ -151,7 +161,7 @@ function LoginForm() {
           <Button
             type="submit"
             variant="primary"
-            className="w-full h-11 text-sm font-semibold mt-2"
+            className="w-full h-11 text-sm font-semibold mt-2 shadow-[var(--shadow-xs)]"
             isLoading={loading}
           >
             Sign In to Workspace
@@ -162,7 +172,7 @@ function LoginForm() {
           Don&apos;t have an account?{' '}
           <Link
             href="/signup"
-            className="font-semibold text-[var(--primary)] hover:underline ml-0.5"
+            className="font-semibold text-[var(--primary)] hover:text-[var(--primary-hover)] hover:underline ml-0.5 transition-colors"
           >
             Sign Up
           </Link>

@@ -15,7 +15,7 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 ## ⚡ High Priority (MVP Core Features)
 - [x] **AUTH-01:** Implement authentication flows (Login, Sign-Up, Google OAuth with PKCE, Password Reset, Auth Callback).
 - [x] **AUTH-02:** Implement Brand / Merchant progressive onboarding flow (Contact, Category, Store URL, GSTIN/PAN capture, live DB review).
-- [x] **UI-03:** Dual-theme design switcher (Commerce Rail vs. Executive Precision) with persistent user preference.
+- [x] **UI-03:** Single-theme standardization on Commerce Rail (`#008060` & `#FFFFFF`) as universal source of truth; removed multi-theme switching and dead code (ADR-006).
 - [ ] **INTEG-01:** Implement Shopify Custom App connection interface & credentials encryption.
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
 - [ ] **UI-01:** Build Executive Summary Dashboard (Gross Revenue, Net Revenue, Blended ROAS, Ad Spend, True Net Profit, RTO rate).
@@ -33,7 +33,6 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 ---
 
 ## 🟢 Low Priority / Enhancements
-- [ ] **UI-03:** Dark mode / Light mode theme switcher with persistent user preference.
 - [ ] **NOTIF-01:** WhatsApp / Telegram / Email notification alerts for critical profit leaks and inventory stockouts.
 - [ ] **ACC-01:** Multi-currency formatting support (INR ₹, USD $, EUR €).
 

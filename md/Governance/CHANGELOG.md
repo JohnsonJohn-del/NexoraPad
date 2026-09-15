@@ -9,6 +9,33 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-15 (23:45 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Added
+* Universal accessible password visibility controls (`Eye` / `EyeOff`) integrated directly into `Input` component for all password fields.
+* Next.js typography integration featuring `Plus Jakarta Sans` and `JetBrains Mono` via `next/font/google`.
+* Dedicated, premium email verification confirmation screen on signup with 3-step actionable instructions and resend functionality.
+* Dedicated password recovery confirmation screen on forgot password flow.
+* Architectural Decision Record ADR-006 for single theme standardization and auth hardening.
+
+### Changed
+* Standardized entire application on **Commerce Rail** (`#008060` pine emerald and white) as the sole theme of truth.
+* Hardened Google OAuth callback route (`/auth/callback`) to explicitly forward session cookies to the redirect response headers, preventing redirect loops.
+* Scoped profile lookup to authenticated user ID with `.maybeSingle()` and added automated profile auto-provisioning fallback.
+* Replaced all occurrences of `George Kennedy` with `John Doe` placeholder.
+* Redesigned `AuthCard`, `login/page.tsx`, `signup/page.tsx`, `forgot-password/page.tsx`, `reset-password/page.tsx`, `onboarding/page.tsx`, and `page.tsx`.
+
+### Removed
+* Deleted `src/components/ui/theme-switcher.tsx`.
+* Deleted `src/components/providers/theme-provider.tsx` and removed `<ThemeProvider>` from `src/app/layout.tsx`.
+* Removed all legacy `executive-precision` and `data-theme` CSS selectors from `src/app/globals.css`.
+
+---
+
 ## 2026-09-15 (15:02 IST) — Johnson
 
 * **Developer:** Johnson

@@ -7,6 +7,42 @@
 
 ---
 
+## 2026-09-15 23:45 IST — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **GitHub:** [`JohnsonJohn-del`](https://github.com/JohnsonJohn-del)
+* **Branch:** `main`
+* **Session Objective:** Finalize and redesign UI/UX exclusively on the Commerce Rail theme, remove legacy theme code, upgrade typography to Plus Jakarta Sans, harden Google OAuth sign-in & onboarding, implement universal password visibility toggles, and eliminate 'George Kennedy' placeholders.
+
+### Work Completed
+1. **Commerce Rail Theme Finalization:**
+   - Embedded Commerce Rail design tokens (`#008060` pine emerald, `#F6F6F7` canvas, `#FFFFFF` crisp surface, `#E1E3E5` borders) directly into `:root` in `src/app/globals.css`.
+   - Removed `executive-precision` and all multi-theme CSS selectors.
+   - Deleted `src/components/ui/theme-switcher.tsx` and `src/components/providers/theme-provider.tsx`.
+   - Removed `<ThemeProvider>` from `src/app/layout.tsx`.
+   - Cleaned all references to `useTheme` and `ThemeSwitcher` across all pages.
+2. **Typography Upgrade:**
+   - Configured `Plus_Jakarta_Sans` and `JetBrains_Mono` via Next.js `next/font/google` in `layout.tsx` for zero layout shift and self-hosted performance.
+3. **Google Auth & Onboarding Hardening:**
+   - In `src/app/auth/callback/route.ts`, ensured session cookies from `exchangeCodeForSession` are explicitly forwarded to the `NextResponse.redirect` headers, preventing the redirect loop back to login.
+   - Updated profile query to `.eq('id', user.id).maybeSingle()` and added automatic profile auto-provisioning fallback for new Google users.
+   - In `src/components/auth/google-button.tsx`, added `prompt: 'select_account'` query parameter.
+4. **Universal Password Visibility Control:**
+   - Integrated accessible show/hide password toggle directly into `Input` component with `Eye` / `EyeOff` icons, `aria-label`, and keyboard accessibility.
+   - Automatically active on all password fields in `login`, `signup`, and `reset-password`.
+5. **Confirmation & Success States Redesign:**
+   - Built a dedicated, structured verification confirmation state in `signup/page.tsx` displaying the submitted work email, 3-step instructions, spam notice, and functional resend action.
+   - Built an elevated recovery link confirmation view in `forgot-password/page.tsx`.
+6. **Placeholder Cleanup:**
+   - Replaced all occurrences of `George Kennedy` with `John Doe` in `signup/page.tsx` and `step-contact.tsx`.
+7. **Validation:**
+   - Validated `npx tsc --noEmit` $\rightarrow$ 0 errors.
+   - Validated `npm run build` $\rightarrow$ 0 errors (compiled all 9 routes cleanly).
+   - Recorded ADR-006 in `md/Governance/DECISIONS.md`.
+
+---
+
 ## 2026-09-15 15:02 IST — Johnson
 
 * **Developer:** Johnson

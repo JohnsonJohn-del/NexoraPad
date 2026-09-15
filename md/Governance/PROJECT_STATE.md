@@ -23,7 +23,8 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 | Layer | Component | Status |
 | :--- | :--- | :--- |
 | **Frontend Framework** | Next.js 16.3.5 (App Router), React 19.3.0, TypeScript 5 (Strict) | Active & Configured |
-| **Styling & UI** | Tailwind CSS v4 (`@tailwindcss/postcss`), Lucide Icons | Active & Configured |
+| **Styling & UI** | Tailwind CSS v4, Lucide Icons, Commerce Rail single theme (`#008060` / `#FFFFFF`) | Active & Enforced |
+| **Typography** | Plus Jakarta Sans (body/display), JetBrains Mono (data/code) via `next/font/google` | Active & Configured |
 | **Database** | PostgreSQL 17.6 (Supabase Managed) | Connected (`slivwfvsnchqdumljppj`) |
 | **Auth & SSR** | Supabase Auth, `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.116.0 | Active & Configured |
 | **Package Manager** | npm 11.6.1 / Node v24.11.0 | Active |
@@ -32,7 +33,8 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 
 ## 4. Application Structure
 * **Frontend Application (`src/app/`):** Next.js App Router with TypeScript strict mode, React 19, and Tailwind CSS v4 design tokens.
-* **Component Primitives (`src/components/`):** Reusable UI (`ui/`), layouts (`layout/`), and shared widgets (`shared/`).
+* **Theme & Styling (`src/app/globals.css`):** Commerce Rail as the single universal source of truth (`:root`). All multi-theme selectors and runtime switches removed.
+* **Component Primitives (`src/components/`):** Reusable UI (`ui/`), layouts (`layout/`), auth widgets (`auth/`), and onboarding steps (`onboarding/`). Includes accessible password toggle in `Input`.
 * **Validation & Domain Utilities (`src/lib/validation/`):** `auth.ts` (email/password strength), `onboarding.ts` (Indian Mobile, GSTIN, PAN, URL), `utils.ts`.
 * **Infrastructure Layer (`src/lib/supabase/`):** Supabase SSR browser client (`client.ts`) and server client (`server.ts`).
 * **Governance Layer:** Fully established in [`md/Governance/`](file:///d:/StartUp/NexoraPad/md/Governance) (`PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
@@ -51,6 +53,12 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 - [x] Supabase client and server SSR singletons configured (`src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`).
 - [x] Domain validation suite created for Auth and Indian Commerce identifiers (`src/lib/validation/auth.ts`, `src/lib/validation/onboarding.ts`).
 - [x] Database migration DDL authored for user authentication and progressive business onboarding (`supabase/migrations/20260915_auth_onboarding_schema.sql`).
+- [x] Complete authentication flow implemented: Login, Sign-Up (with 3-step email confirmation card and resend timer), Forgot Password (with recovery instructions card), Reset Password (with strength indicator).
+- [x] Universal accessible password show/hide visibility toggle (`Eye`/`EyeOff`, `aria-label`, keyboard accessible) built into `Input`.
+- [x] Google OAuth PKCE authentication hardened: Next.js 15/16 redirect response cookie synchronization, multi-tenant profile query bug fix (`.eq('id', user.id).maybeSingle()`), and profile auto-provisioning fallback.
+- [x] Progressive merchant onboarding wizard (4 steps: Contact, Category, Store URL, GSTIN/PAN ID verification with live summary review).
+- [x] Commerce Rail theme finalized as universal single source of truth across all routes; eliminated theme-switcher, theme-provider, and unused tokens (ADR-006).
+- [x] Premium typography implemented: Plus Jakarta Sans + JetBrains Mono via `next/font/google`.
 - [x] Validated production build (`npm run build`) and typecheck (`npx tsc --noEmit`) passing with 0 errors.
 
 ---
@@ -81,9 +89,9 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 ---
 
 ## 10. Authentication Status
-* **Provider:** Supabase Auth
-* **Modes:** Email/Password (primary), Google OAuth (planned), Magic Link (planned).
-* **State:** Project initialized; auth callback routes pending implementation in Next.js.
+* **Provider:** Supabase Auth (`@supabase/ssr`)
+* **Modes:** Email/Password (active), Google OAuth with PKCE (active & hardened), Password Reset (active).
+* **State:** Fully implemented with SSR cookie sync, dedicated verification/recovery states, password visibility toggles, and multi-tenant profile query protection.
 
 ---
 

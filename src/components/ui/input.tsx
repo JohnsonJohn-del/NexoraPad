@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -12,6 +12,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   requiredIndicator?: boolean;
+  showPasswordToggle?: boolean;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -27,11 +28,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       requiredIndicator,
       id,
       disabled,
+      type = 'text',
+      showPasswordToggle,
       ...props
     },
     ref
   ) => {
     const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    const isPasswordField = type === 'password';
+    const enablePasswordToggle = showPasswordToggle !== undefined ? showPasswordToggle : isPasswordField;
+    const [showPassword, setShowPassword] = useState(false);
+
+    const effectiveType = isPasswordField ? (showPassword ? 'text' : 'password') : type;
 
     return (
       <div className="w-full space-y-1.5">
@@ -49,7 +57,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3 flex items-center pointer-events-none text-[var(--text-muted)]">
+            <div className="absolute left-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
               {leftIcon}
             </div>
           )}
@@ -57,29 +65,47 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             id={inputId}
             ref={ref}
+            type={effectiveType}
             disabled={disabled}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
             className={cn(
-              'w-full h-10 px-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-colors transition-shadow placeholder:text-[var(--text-disabled)]',
+              'w-full h-11 px-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-all placeholder:text-[var(--text-disabled)]',
               'focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)]',
               'disabled:bg-[var(--bg-canvas)] disabled:text-[var(--text-disabled)] disabled:cursor-not-allowed',
               error
-                ? 'border-[var(--status-error-text)] focus:ring-[var(--status-error-border)] focus:border-[var(--status-error-text)] pr-10'
+                ? 'border-[var(--status-error-text)] focus:ring-[rgba(215,44,13,0.15)] focus:border-[var(--status-error-text)]'
                 : success
-                ? 'border-[var(--status-success-text)] pr-10'
-                : 'border-[var(--border-strong)]',
-              leftIcon && 'pl-10',
-              rightIcon && !error && !success && 'pr-10',
+                ? 'border-[var(--status-success-text)] focus:ring-[var(--primary-ring)]'
+                : 'border-[var(--border-strong)] hover:border-[var(--border-input)]',
+              leftIcon ? 'pl-10' : '',
+              (rightIcon || enablePasswordToggle || error || success) ? 'pr-11' : '',
               className
             )}
             {...props}
           />
 
-          <div className="absolute right-3 flex items-center gap-1.5 pointer-events-none">
-            {error && <AlertCircle className="w-4 h-4 text-[var(--status-error-text)] shrink-0" />}
-            {success && !error && <CheckCircle2 className="w-4 h-4 text-[var(--status-success-text)] shrink-0" />}
-            {rightIcon && !error && !success && (
+          <div className="absolute right-3 flex items-center gap-1.5">
+            {enablePasswordToggle && (
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="p-1 rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] transition-colors cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                tabIndex={0}
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+            )}
+
+            {error && <AlertCircle className="w-4 h-4 text-[var(--status-error-text)] shrink-0 pointer-events-none" />}
+            {success && !error && <CheckCircle2 className="w-4 h-4 text-[var(--status-success-text)] shrink-0 pointer-events-none" />}
+            {rightIcon && !error && !success && !enablePasswordToggle && (
               <span className="text-[var(--text-muted)] pointer-events-auto">{rightIcon}</span>
             )}
           </div>

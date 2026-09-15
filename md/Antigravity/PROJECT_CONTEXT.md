@@ -93,7 +93,8 @@ $$\text{True Net Profit} = \text{Gross Sales} - \text{Discounts} - \text{Returns
 | **Framework** | [Next.js](https://nextjs.org/) | `^16.3.5` (App Router) | Server Components, Server Actions, Route Handlers |
 | **UI Library** | [React](https://react.dev/) | `^19.3.0` | React 19 Core & Server Runtime |
 | **Language** | [TypeScript](https://www.typescriptlang.org/) | `^5.0.0` (Strict Mode) | `noImplicitAny`, strict null checks, full type safety |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) | `^4.0.0` (`@tailwindcss/postcss`) | Token-driven CSS variables, Executive Precision theme |
+| **Styling** | [Tailwind CSS](https://tailwindcss.com/) | `^4.0.0` (`@tailwindcss/postcss`) | Token-driven CSS variables, single Commerce Rail theme (`#008060` / `#FFFFFF`) |
+| **Typography** | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) & [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) | `next/font/google` | Production typography: high legibility sans-serif + tabular monospace for metrics |
 | **Icons** | [Lucide React](https://lucide.dev/) | `^1.46.0` | Production UI iconography |
 | **Database** | PostgreSQL 17.6 | Supabase Managed | Project ID: `slivwfvsnchqdumljppj` (`ap-northeast-1`) |
 | **Auth & SSR** | `@supabase/ssr` / `@supabase/supabase-js` | `^0.12.7` / `^2.116.0` | Cookie-based session sync across Server/Client |
