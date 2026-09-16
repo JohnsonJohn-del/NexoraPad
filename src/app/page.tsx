@@ -18,7 +18,6 @@ import {
   LogOut,
   ArrowRight,
   Loader2,
-  Sparkles,
   Trash2,
   AlertTriangle,
   AlertCircle,
@@ -178,9 +177,6 @@ export default function HomePage() {
               <span className="font-bold tracking-tight text-lg text-[var(--text-primary)]">
                 Nexora<span className="text-[var(--primary)]">Pad</span>
               </span>
-              <span className="ml-2.5 text-[11px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
-                Commerce Rail
-              </span>
             </div>
           </div>
 
@@ -200,11 +196,6 @@ export default function HomePage() {
 
         <main id="main-content" className="w-full max-w-4xl mx-auto my-auto space-y-12 text-center py-8">
           <div className="space-y-4 max-w-2xl mx-auto">
-            <Badge variant="info" size="md" className="mx-auto">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)] mr-1" />
-              <span>Unified Commerce Intelligence OS</span>
-            </Badge>
-
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
               Operational Clarity & True Profit for Modern D2C Brands
             </h1>
@@ -275,7 +266,7 @@ export default function HomePage() {
 
         <footer className="w-full max-w-6xl mx-auto pt-8 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-muted)] gap-2">
           <span>NexoraPad • Unified Commerce Intelligence OS</span>
-          <span>Single Theme Architecture: Commerce Rail</span>
+          <span>Enterprise-Grade D2C Growth OS</span>
         </footer>
       </div>
     );
@@ -292,9 +283,6 @@ export default function HomePage() {
           <div className="flex items-center">
             <span className="font-bold tracking-tight text-base text-[var(--text-primary)]">
               Nexora<span className="text-[var(--primary)]">Pad</span>
-            </span>
-            <span className="ml-2.5 text-[11px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
-              Live Workspace
             </span>
           </div>
         </div>
@@ -440,7 +428,7 @@ export default function HomePage() {
           ) : null}
 
           <div className="pt-2 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)]">
-            <span>Theme: Commerce Rail (Single Source of Truth)</span>
+            <span>Production Environment • PostgreSQL RLS Enforced</span>
 
             <div className="flex items-center gap-4">
               <Link

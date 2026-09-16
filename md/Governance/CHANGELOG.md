@@ -9,6 +9,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-16 (21:45 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Removed
+* Removed all theme and status pill badges from application headers and hero sections (`Commerce Rail` pill, `Unified Commerce Intelligence OS` hero badge pill, `D2C OS` pill, `Onboarding` pill, and `Live Workspace` pill).
+* Cleaned all meta-theme label references in guest and workspace footers, aligning with enterprise operational design.
+
+---
+
 ## 2026-09-15 (23:45 IST) — Johnson
 
 * **Developer:** Johnson

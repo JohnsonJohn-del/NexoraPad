@@ -395,9 +395,6 @@ export default function OnboardingPage() {
             <span className="font-bold tracking-tight text-base text-[var(--text-primary)]">
               Nexora<span className="text-[var(--primary)]">Pad</span>
             </span>
-            <span className="ml-2.5 text-[11px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
-              Onboarding
-            </span>
           </div>
         </div>
 
