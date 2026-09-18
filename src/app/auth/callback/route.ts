@@ -57,9 +57,13 @@ export async function GET(request: Request) {
         );
       }
 
-      // Check onboarding state and route accordingly
+      // Check onboarding state and subscription state
       if (profile && profile.onboarding_status === 'completed') {
-        redirectUrl = `${origin}/`;
+        if (data.user.user_metadata?.subscription_status === 'active') {
+          redirectUrl = `${origin}/dashboard`;
+        } else {
+          redirectUrl = `${origin}/subscription`;
+        }
       } else {
         redirectUrl = `${origin}/onboarding`;
       }

@@ -48,6 +48,7 @@ export default function HomePage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<UserWorkspaceSummary | null>(null);
+  const [isSubscribed, setIsSubscribed] = useState(false);
 
   const checkUserSession = useCallback(async () => {
     try {
@@ -60,8 +61,11 @@ export default function HomePage() {
 
       if (!user) {
         setWorkspace(null);
+        setIsSubscribed(false);
         return;
       }
+
+      setIsSubscribed(user.user_metadata?.subscription_status === 'active');
 
       const { data: profile } = await supabase
         .from('profiles')
@@ -288,6 +292,19 @@ export default function HomePage() {
         </div>
 
         <div className="flex items-center gap-3">
+          {isSubscribed ? (
+            <Link href="/dashboard">
+              <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                Open Dashboard
+              </Button>
+            </Link>
+          ) : (
+            <Link href="/subscription">
+              <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                Choose Plan
+              </Button>
+            </Link>
+          )}
           <Button
             variant="outline"
             size="sm"

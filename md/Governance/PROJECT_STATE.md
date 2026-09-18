@@ -59,7 +59,12 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 - [x] Progressive merchant onboarding wizard (4 steps: Contact, Category, Store URL, GSTIN/PAN ID verification with live summary review).
 - [x] Commerce Rail theme finalized as universal single source of truth across all routes; eliminated theme-switcher, theme-provider, and unused tokens (ADR-006).
 - [x] Premium typography implemented: Plus Jakarta Sans + JetBrains Mono via `next/font/google`.
-- [x] Validated production build (`npm run build`) and typecheck (`npx tsc --noEmit`) passing with 0 errors.
+- [x] Subscription plan system implemented with 3 Indian pricing plans (Starter ₹2,499, Growth ₹5,999, Scale ₹12,999) adhering to store limits (1, 3, 5), role-based admin controls, and AI credit allowances (`src/lib/subscription/plans.ts`).
+- [x] Decoupled payment simulation engine with 7 distinguishable failure states and recovery recommendations (`src/lib/payment/payment-simulation.ts`).
+- [x] Subscription selection page (`/subscription`) and payment checkout/simulation page (`/payment`).
+- [x] Isolated plug-and-play temporary sample dashboard (`/dashboard` with components in `src/components/temporary-dashboard/`).
+- [x] End-to-end flow routing: `Signup/Login → Onboarding → Subscription → Payment → Dashboard` (ADR-007).
+- [x] Validated production build (`npm run build` compiling all 12 routes) and typecheck (`npx tsc --noEmit`) passing with 0 errors.
 
 ---
 

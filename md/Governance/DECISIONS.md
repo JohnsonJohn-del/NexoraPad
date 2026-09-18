@@ -7,6 +7,32 @@
 
 ---
 
+## ADR-007: Subscription Flow, Decoupled Payment Simulation & Isolated Temporary Dashboard
+* **Decision ID:** `ADR-007`
+* **Date:** 2026-09-18
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+Following founder onboarding completion, a structured subscription monetization flow was required before merchant workspace access. The application required 3 tiered plans with Indian pricing in INR (₹) enforcing store limits (1, 3, 5), role-based admin control, and tiered AI credit allowances. Furthermore, because real payment gateways (Razorpay/Stripe) are scheduled for later integration, a decoupled simulation engine with distinguishable failure states was mandated. Finally, a temporary sample dashboard was needed to validate the end-to-end user journey without polluting or hard-coding core production analytics architecture.
+
+### Decision
+1. **Subscription Plans Model (`src/lib/subscription/plans.ts`):** Defined 3 official plans in INR: Starter (1 store @ ₹2,499/mo), Growth (up to 3 stores @ ₹5,999/mo, recommended), and Scale (up to 5 stores @ ₹12,999/mo) with 18% GST tax calculation.
+2. **Decoupled Payment Simulation Engine (`src/lib/payment/payment-simulation.ts`):** Built an isolated transaction processing abstraction supporting simulated success and 7 distinguishable failure states (`payment_declined`, `insufficient_funds`, `network_error`, `gateway_error`, `timeout`, `cancelled`, `unknown`) with tailored user recovery actions.
+3. **Plug-and-Play Temporary Dashboard (`src/components/temporary-dashboard/`):** Created an isolated component tree mounted at `/dashboard` that displays sample metrics, active store slot allocations, and sample orders without coupling to production analytics logic.
+4. **Enforced Routing Sequence:** Standardized navigation: `Signup/Login → Onboarding → Subscription → Payment → Dashboard`. Completed users bypass earlier steps directly into `/dashboard`.
+
+### Reason
+* Satisfies project-specific subscription constraints (1 store, up to 3 stores, up to 5 stores; founder as admin; AI credit scaling).
+* Prevents generic "Payment Failed" ambiguity by simulating distinct real-world banking edge cases with clear recovery paths.
+* Ensures the temporary dashboard can be excised and swapped with the real analytics engine in minutes with zero disruption to auth, onboarding, or payments.
+
+### Consequences
+* Real payment integrations (Razorpay/Stripe) will plug directly into `processPayment()` in `payment-simulation.ts` without requiring UI rewrites.
+* Production dashboard development can proceed independently by replacing `<TemporaryDashboardView />` in `src/app/(dashboard)/dashboard/page.tsx`.
+
+---
+
 ## ADR-006: Commerce Rail Single Theme Standardization & Auth Hardening
 * **Decision ID:** `ADR-006`
 * **Date:** 2026-09-15

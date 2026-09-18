@@ -74,7 +74,11 @@ function LoginForm() {
           .maybeSingle();
 
         if (profile && profile.onboarding_status === 'completed') {
-          router.push('/');
+          if (authData.user.user_metadata?.subscription_status === 'active') {
+            router.push('/dashboard');
+          } else {
+            router.push('/subscription');
+          }
         } else {
           router.push('/onboarding');
         }

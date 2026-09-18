@@ -7,6 +7,38 @@
 
 ---
 
+## 2026-09-18 14:10 IST — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **GitHub:** [`JohnsonJohn-del`](https://github.com/JohnsonJohn-del)
+* **Branch:** `main`
+* **Session Objective:** Implement the complete Subscription Flow (3 Indian plans in INR ₹), decoupled payment simulation engine with 7 distinguishable failure states, and an isolated plug-and-play temporary dashboard at `/dashboard`.
+
+### Work Completed
+1. **Subscription Plans Infrastructure:**
+   - Created `src/lib/subscription/plans.ts` with 3 official plans: Starter (1 store @ ₹2,499/mo), Growth (3 stores @ ₹5,999/mo, recommended), and Scale (5 stores @ ₹12,999/mo) with 18% GST calculation.
+   - Enforced project rules: founder as admin with full control, customizable user role limits, and tiered AI credit allowances.
+2. **Decoupled Payment Simulation Layer:**
+   - Created `src/lib/payment/payment-simulation.ts` supporting simulated success and 7 distinguishable failure states (`payment_declined`, `insufficient_funds`, `network_error`, `gateway_error`, `timeout`, `cancelled`, `unknown`) with contextual recovery actions.
+   - Abstracted so that real payment gateways (Razorpay / Stripe) can replace this simulator without altering subscription UI.
+3. **Subscription & Payment User Interfaces:**
+   - Created `src/app/(subscription)/subscription/page.tsx` with high-density Commerce Rail plan cards.
+   - Created `src/app/(subscription)/payment/page.tsx` with payment method selector, simulation outcome control panel, polished confirmation view, and custom error states.
+4. **Isolated Temporary Dashboard:**
+   - Created `src/components/temporary-dashboard/temporary-dashboard-view.tsx` featuring a clear isolation notice, key D2C metric cards (Gross Sales, Net Profit, ROAS, RTO), store slots, and sample orders table.
+   - Created `src/app/(dashboard)/dashboard/page.tsx` as the clean entry point with onboarding and subscription guards.
+5. **Flow Integration & Navigation:**
+   - Updated `onboarding/page.tsx` to route directly to `/subscription` upon completion.
+   - Updated `login/page.tsx` and `auth/callback/route.ts` to route onboarded + subscribed users to `/dashboard`, or to `/subscription` if not yet subscribed.
+   - Added dashboard CTA buttons in `src/app/page.tsx`.
+6. **Validation & Quality:**
+   - Validated `npx tsc --noEmit` passed with 0 errors.
+   - Validated `npm run build` compiled all 12 routes with 0 errors.
+   - Recorded ADR-007 in `md/Governance/DECISIONS.md`.
+
+---
+
 ## 2026-09-16 21:45 IST — Johnson
 
 * **Developer:** Johnson

@@ -305,7 +305,7 @@ export default function OnboardingPage() {
           .eq('id', user.id);
       }
 
-      router.push('/');
+      router.push('/subscription');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to complete onboarding.';
       setErrorMessage(msg);

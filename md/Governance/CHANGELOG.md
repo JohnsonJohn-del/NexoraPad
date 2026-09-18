@@ -9,6 +9,27 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-18 (14:10 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Added
+* Subscription plan system (`src/lib/subscription/plans.ts`) featuring 3 Indian pricing tiers in INR (₹): Starter (1 store @ ₹2,499/mo), Growth (3 stores @ ₹5,999/mo, recommended), and Scale (5 stores @ ₹12,999/mo) with 18% GST calculation.
+* Decoupled payment simulation engine (`src/lib/payment/payment-simulation.ts`) supporting simulated success and 7 distinguishable failure states with actionable recovery suggestions.
+* Dedicated Subscription Page (`src/app/(subscription)/subscription/page.tsx`) with high-density Commerce Rail plan cards.
+* Dedicated Payment Checkout Page (`src/app/(subscription)/payment/page.tsx`) with plan breakdown, payment method options, interactive sandbox outcome selector, and polished success/failure states.
+* Isolated Temporary Sample Dashboard (`src/components/temporary-dashboard/`) mounted at `/dashboard` with sample revenue, net profit, blended ROAS, RTO metrics, and store slots.
+* Architectural Decision Record ADR-007 documenting the subscription flow and isolated dashboard design.
+
+### Changed
+* Updated onboarding completion to navigate directly to `/subscription`.
+* Hardened login and OAuth callback redirection to verify subscription status and route directly to `/dashboard` when subscribed.
+* Added dashboard navigation and subscription completion action CTAs to workspace header on root page.
+
+---
+
 ## 2026-09-16 (21:45 IST) — Johnson
 
 * **Developer:** Johnson
