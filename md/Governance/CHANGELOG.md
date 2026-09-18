@@ -9,6 +9,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-19 (03:55 IST)
+
+### Added
+* Authored comprehensive module technical specifications in `md/Antigravity/` for the complete Merchant Lifecycle:
+  - `MODULE_AUTH.md`: Supabase Auth, PKCE OAuth, automated trigger provisioning, RLS policies.
+  - `MODULE_ONBOARDING.md`: 4-step progressive wizard, Indian GSTIN/PAN validation, `public.business_profiles` schema.
+  - `MODULE_SUBSCRIPTION.md`: 3 Indian pricing tiers (₹2,499, ₹5,999, ₹12,999), shared traveling green highlight, `public.subscriptions` blueprint.
+  - `MODULE_PAYMENT.md`: Decoupled simulation engine with 7 distinguishable failure states, UPI/Card/NetBanking checkout, `public.transactions` blueprint.
+  - `MERCHANT_LIFECYCLE_OVERVIEW.md`: Cross-module ER diagrams and universal Edge Middleware access protection matrix.
+
+---
+
 ## 2026-09-18 (17:15 IST) — Johnson
 
 * **Developer:** Johnson
