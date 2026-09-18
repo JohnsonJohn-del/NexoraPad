@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -11,7 +11,6 @@ import {
   Check,
   Store,
   Users,
-  Sparkles,
   ShieldCheck,
   ArrowRight,
   Loader2,
@@ -24,6 +23,60 @@ export default function SubscriptionPage() {
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState('');
   const [brandName, setBrandName] = useState('');
+
+  // Active highlighted plan: defaults to 'growth' (recommended)
+  const [activePlanId, setActivePlanId] = useState<string>('growth');
+
+  // References to compute bounding box for continuous shared traveling green treatment
+  const containerRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const [frameStyle, setFrameStyle] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    ready: boolean;
+  }>({
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+    ready: false,
+  });
+
+  const updateFramePosition = useCallback((targetPlanId: string) => {
+    const container = containerRef.current;
+    const targetCard = cardRefs.current[targetPlanId];
+    if (container && targetCard) {
+      const containerRect = container.getBoundingClientRect();
+      const cardRect = targetCard.getBoundingClientRect();
+      setFrameStyle({
+        left: cardRect.left - containerRect.left,
+        top: cardRect.top - containerRect.top,
+        width: cardRect.width,
+        height: cardRect.height,
+        ready: true,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!loading) {
+      const timer = setTimeout(() => {
+        updateFramePosition(activePlanId);
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, activePlanId, updateFramePosition]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      updateFramePosition(activePlanId);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [activePlanId, updateFramePosition]);
 
   useEffect(() => {
     async function checkAccess() {
@@ -141,24 +194,66 @@ export default function SubscriptionPage() {
           </p>
         </div>
 
-        {/* 3 Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        {/* 3 Pricing Cards Grid with Traveling Shared Frame Container */}
+        <div
+          ref={containerRef}
+          onMouseLeave={() => setActivePlanId('growth')}
+          className="relative grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
+        >
+          {/* Shared Traveling Green Treatment Frame & Coordinated Recommended Marker */}
+          {frameStyle.ready && (
+            <div
+              className="hidden md:block absolute pointer-events-none z-20 rounded-[var(--radius-lg)] border-2 border-[var(--primary)] shadow-[0_12px_32px_rgba(0,128,96,0.16)] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              style={{
+                transform: `translate3d(${frameStyle.left}px, ${frameStyle.top}px, 0)`,
+                width: `${frameStyle.width}px`,
+                height: `${frameStyle.height}px`,
+              }}
+            >
+              {/* The Coordinated Dynamic Recommended Marker */}
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold tracking-wider uppercase shadow-sm flex items-center gap-1.5 transition-transform duration-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                <span>Recommended</span>
+              </div>
+            </div>
+          )}
+
           {SUBSCRIPTION_PLANS.map((plan) => {
-            const isPopular = plan.isPopular;
+            const isActive = activePlanId === plan.id;
+            const isDefaultRecommended = plan.id === 'growth';
 
             return (
-              <Card
+              <div
+                ref={(el) => {
+                  cardRefs.current[plan.id] = el;
+                }}
                 key={plan.id}
-                className={`relative flex flex-col justify-between p-6 sm:p-7 rounded-[var(--radius-lg)] transition-all duration-200 ${
-                  isPopular
-                    ? 'border-2 border-[var(--primary)] bg-[var(--bg-surface)] shadow-[var(--shadow-md)] md:-translate-y-1'
-                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]'
+                tabIndex={0}
+                onMouseEnter={() => setActivePlanId(plan.id)}
+                onFocus={() => setActivePlanId(plan.id)}
+                className={`relative flex flex-col justify-between p-6 sm:p-7 rounded-[var(--radius-lg)] border transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] ${
+                  isActive
+                    ? 'border-transparent bg-[var(--bg-surface)] shadow-[var(--shadow-md)] md:-translate-y-1'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]'
                 }`}
               >
-                {/* Recommended Badge */}
-                {isPopular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold tracking-wider uppercase shadow-sm">
-                    Most Popular
+                {/* Mobile Fallback Recommended Badge (for narrow screens where cards stack vertically) */}
+                {isActive && (
+                  <div className="md:hidden absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold tracking-wider uppercase shadow-sm">
+                    Recommended
+                  </div>
+                )}
+
+                {/* Receded Default Marker on Plan 2 when hovered away */}
+                {isDefaultRecommended && (
+                  <div
+                    className={`hidden md:block absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase transition-all duration-300 pointer-events-none ${
+                      isActive
+                        ? 'opacity-0 scale-75'
+                        : 'opacity-70 scale-90 bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
+                    }`}
+                  >
+                    Default Choice
                   </div>
                 )}
 
@@ -191,27 +286,34 @@ export default function SubscriptionPage() {
                     </span>
                   </div>
 
-                  {/* High-Level Allocation Badges */}
-                  <div className="grid grid-cols-2 gap-2 pt-1 pb-2 border-y border-[var(--border-subtle)]">
-                    <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                      <Store className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                      <span>
-                        <strong>{plan.storesAllowed}</strong> {plan.storesAllowed === 1 ? 'Store' : 'Stores'}
-                      </span>
+                  {/* Core Commerce Capacity Allocations (Stores & Seats as heroes, AI de-emphasized) */}
+                  <div className="grid grid-cols-2 gap-3 pt-3 pb-3 border-y border-[var(--border-subtle)]">
+                    <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                      <div className="w-7 h-7 rounded-md bg-[var(--primary-tint)] flex items-center justify-center shrink-0">
+                        <Store className="w-3.5 h-3.5 text-[var(--primary)]" />
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold">
+                          Store Limit
+                        </span>
+                        <strong className="text-[var(--text-primary)] font-semibold">
+                          {plan.storesAllowed} {plan.storesAllowed === 1 ? 'Store' : 'Stores'}
+                        </strong>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                      <Users className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                      <span>
-                        <strong>{plan.usersAllowed}</strong> Users
-                      </span>
-                    </div>
-
-                    <div className="col-span-2 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                      <Sparkles className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                      <span>
-                        <strong>{plan.aiCreditsMonthly.toLocaleString('en-IN')}</strong> AI Credits / mo
-                      </span>
+                    <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                      <div className="w-7 h-7 rounded-md bg-[var(--primary-tint)] flex items-center justify-center shrink-0">
+                        <Users className="w-3.5 h-3.5 text-[var(--primary)]" />
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold">
+                          Team Seats
+                        </span>
+                        <strong className="text-[var(--text-primary)] font-semibold">
+                          {plan.usersAllowed} Users
+                        </strong>
+                      </div>
                     </div>
                   </div>
 
@@ -234,16 +336,16 @@ export default function SubscriptionPage() {
                 {/* Plan Selection CTA */}
                 <div className="pt-6 mt-6 border-t border-[var(--border-subtle)]">
                   <Button
-                    variant={isPopular ? 'primary' : 'outline'}
+                    variant={isActive ? 'primary' : 'outline'}
                     size="md"
-                    className="w-full font-semibold shadow-[var(--shadow-xs)]"
+                    className="w-full font-semibold transition-all duration-200 shadow-[var(--shadow-xs)]"
                     rightIcon={<ArrowRight className="w-4 h-4" />}
                     onClick={() => handleSelectPlan(plan.id)}
                   >
                     Select {plan.name} Plan
                   </Button>
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>

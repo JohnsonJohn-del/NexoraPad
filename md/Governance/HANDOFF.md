@@ -7,6 +7,43 @@
 
 ---
 
+## 2026-09-18 17:15 IST — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **GitHub:** [`JohnsonJohn-del`](https://github.com/JohnsonJohn-del)
+* **Branch:** `main`
+* **Session Objective:** Update subscription plan interaction with dynamic traveling green recommendation treatment, coordinated moving Recommended marker, de-emphasize AI visuals, and redesign payment checkout into a bright, polished, premium fintech interface (ADR-009).
+
+### Work Completed
+1. **Dynamic Shared Traveling Green Highlight & Coordinated Marker:**
+   - Updated `src/app/(subscription)/subscription/page.tsx` with an absolutely positioned shared frame element tracking the active plan (`activePlanId`).
+   - Glides smoothly between Plan 1, Plan 2, and Plan 3 using hardware-accelerated `translate3d` and responsive cubic-bezier easing (`cubic-bezier(0.2, 0.8, 0.2, 1)`).
+   - Anchored the vibrant dynamic "Recommended" marker directly to this shared traveling frame so the border and marker move together in one coordinated motion.
+   - When hovering away from Plan 2 (Growth), a subtle receded badge remains on Plan 2 (`scale-90 opacity-70`), while the vibrant traveling marker dynamically pops onto the hovered card.
+   - On cursor exit, the shared highlight smoothly returns to Plan 2.
+   - Added `onFocus` handlers to each card for seamless keyboard accessibility.
+2. **De-emphasized AI Visuals in Subscription Presentation:**
+   - Removed the dominating 2-column glowing "AI Credits" callout box.
+   - Reframed allocations to focus on core D2C operations: Store Limits and Team Member Seats.
+   - Included AI analysis credits as a clean item in the capability checklist.
+3. **Fintech Payment UI Redesign:**
+   - Transformed `src/app/(subscription)/payment/page.tsx` into a bright, high-contrast fintech payment interface with pure white card surfaces and crisp `#E1E3E5` borders.
+   - Built a tabbed payment method selector (UPI/QR, Cards, Net Banking) with active green accents and radio checkmarks.
+   - Added realistic interactive inputs:
+     - **UPI:** VPA ID input (`merchant@okhdfcbank`) with verified badge, popular handle chips, and dynamic QR code toggle.
+     - **Cards:** 16-digit formatted card input, Visa/RuPay badges, MM/YY expiry, CVV with security shield lock icon.
+     - **Net Banking:** Popular Indian banks grid (HDFC, ICICI, SBI, Axis) + 50+ retail banks selector.
+   - Redesigned Sandbox Controls into a professional QA test harness supporting all 7 failure scenarios.
+   - Polished Success confirmation with itemized tax invoice receipt, copyable transaction ID, and auto-redirect countdown bar.
+   - Polished Failure state with clear alerts and contextual recovery buttons.
+4. **Validation & Quality:**
+   - Verified `npx tsc --noEmit` passed with 0 errors.
+   - Verified `npm run build` compiled all 12 routes with Turbopack in 2.4s with 0 errors.
+   - Preserved all subscription pricing, billing calculations, and authentication routes.
+
+---
+
 ## 2026-09-18 14:30 IST — Johnson
 
 * **Developer:** Johnson

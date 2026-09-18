@@ -18,6 +18,7 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **SUB-01:** Implement 3-tier Indian pricing subscription selection (`/subscription`), decoupled payment simulation engine with 7 failure states, and checkout page (`/payment`) (ADR-007).
 - [x] **DASH-01:** Implement plug-and-play isolated temporary sample dashboard at `/dashboard` with sample metrics and store connection slots.
 - [x] **SEC-01:** Implement server-side route & stage access protection in edge middleware (`Authentication → Onboarding → Subscription → Payment → Dashboard`) preventing URL manipulation (ADR-008).
+- [x] **SUB-02:** Subscription plan shared traveling green recommendation treatment, coordinated Recommended marker, and premium fintech payment UI redesign (ADR-009).
 - [x] **UI-03:** Single-theme standardization on Commerce Rail (`#008060` & `#FFFFFF`) as universal source of truth; removed multi-theme switching and dead code (ADR-006).
 - [ ] **INTEG-01:** Implement Shopify Custom App connection interface & credentials encryption.
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.

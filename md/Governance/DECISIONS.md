@@ -7,6 +7,41 @@
 
 ---
 
+## ADR-009: Subscription Shared Traveling Highlight & Premium Fintech Payment Redesign
+* **Decision ID:** `ADR-009`
+* **Date:** 2026-09-18
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+The subscription model and Indian pricing tiers (Starter, Growth, Scale) required interaction and UI/UX refinement. Specifically:
+1. The subscription plan presentation required a coordinated, fluid shared recommendation treatment that glides between cards upon hover and keyboard focus, alongside a dynamic "Recommended" marker that travels synchronously rather than snapping abruptly.
+2. The AI emphasis on subscription cards dominated the presentation; core direct-to-consumer store limits and team seat capacities needed to be the hero metrics.
+3. The payment checkout screen was visually subdued and needed to be transformed into a bright, polished, premium fintech experience (resembling Stripe/Razorpay enterprise checkout) with realistic interactive form inputs, refined itemized financial breakdowns, and clear failure/success states while preserving all existing backend and simulation logic.
+
+### Decision
+1. **Continuous Traveling Frame & Coordinated Marker (`src/app/(subscription)/subscription/page.tsx`):**
+   - Implemented an absolutely positioned shared green frame (`border-2 border-[var(--primary)]`) with hardware-accelerated `translate3d` and cubic-bezier easing (`cubic-bezier(0.2, 0.8, 0.2, 1)`).
+   - Anchored the dynamic "Recommended" marker directly to this shared frame so it seamlessly travels between Plan 1, Plan 2, and Plan 3.
+   - When hovering away from Plan 2 (Growth), a subtle receded badge (`opacity-70 scale-90`) remains on Plan 2, while the vibrant traveling marker dynamically pops onto the hovered card.
+   - On cursor leave, the highlight smoothly glides back to Plan 2.
+   - Added keyboard accessibility via `onFocus` handlers.
+2. **De-emphasized AI Visuals:**
+   - Replaced the large 2-column AI credit banner with Store Limit and Team Seat capacity heroes. Included AI analysis credits as a clean capability bullet.
+3. **Fintech Payment UI Redesign (`src/app/(subscription)/payment/page.tsx`):**
+   - Redesigned payment checkout with pure white high-contrast card surfaces, crisp `#E1E3E5` borders, and high visual hierarchy.
+   - Added realistic interactive mock inputs for UPI (with VPA ID verification, quick handles, and dynamic QR toggle), Cards (formatted 16-digit card, CVV security shield, Visa/RuPay badges), and Net Banking (top Indian banks grid + 50+ banks select).
+   - Redesigned Sandbox Controls into a professional QA test harness retaining all 7 failure scenarios.
+   - Polished Success state with itemized receipt, copyable transaction ID, and auto-redirect countdown.
+   - Preserved all subscription pricing, billing calculations, and authentication routes.
+
+### Reason
+* Enhances perceptual performance and delight without introducing external animation dependencies.
+* Adheres strictly to the single Commerce Rail theme token architecture.
+* Establishes a trustworthy, enterprise-grade fintech checkout interface.
+
+---
+
 ## ADR-008: Server-Side Route & Stage-Based Access Protection via Edge Middleware
 * **Decision ID:** `ADR-008`
 * **Date:** 2026-09-18

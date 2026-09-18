@@ -9,6 +9,24 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-18 (17:15 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Added
+* Dynamic shared traveling green recommendation treatment in `src/app/(subscription)/subscription/page.tsx` that smoothly follows hovered and keyboard-focused cards using hardware-accelerated `translate3d` and responsive easing (ADR-009).
+* Coordinated "Recommended" marker anchored to the traveling frame, popping up synchronously on the hovered card while the default plan displays a subtle receded badge.
+* Redesigned premium fintech payment screen (`src/app/(subscription)/payment/page.tsx`) with pure white card surfaces, realistic interactive form inputs (UPI ID + verification, card fields with security badges, popular Indian banks grid), and copyable transaction receipts.
+* Architectural Decision Record ADR-009 documenting the interaction patterns and payment interface redesign.
+
+### Changed
+* De-emphasized AI visuals across subscription presentation, replacing the prominent AI credit banner with store and team member operational capacities.
+* Upgraded Sandbox Simulation panel into a professional QA test harness supporting all 7 failure scenarios with clear recovery actions.
+
+---
+
 ## 2026-09-18 (14:30 IST) — Johnson
 
 * **Developer:** Johnson
