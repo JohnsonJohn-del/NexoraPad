@@ -74,6 +74,12 @@ function LoginForm() {
           .maybeSingle();
 
         if (profile && profile.onboarding_status === 'completed') {
+          if (authData.user.user_metadata?.onboarding_status !== 'completed') {
+            await supabase.auth.updateUser({
+              data: { onboarding_status: 'completed' },
+            });
+          }
+
           if (authData.user.user_metadata?.subscription_status === 'active') {
             router.push('/dashboard');
           } else {

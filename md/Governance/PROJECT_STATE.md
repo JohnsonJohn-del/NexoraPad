@@ -1,6 +1,6 @@
 # NexoraPad — Current Project State (Source of Truth)
 
-**Last Updated:** September 15, 2026  
+**Last Updated:** September 18, 2026  
 **Document Status:** Current Baseline Snapshot  
 **Active Project:** NexoraPad (D2C Growth OS & Unified Commerce Intelligence SaaS)  
 
@@ -64,6 +64,7 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 - [x] Subscription selection page (`/subscription`) and payment checkout/simulation page (`/payment`).
 - [x] Isolated plug-and-play temporary sample dashboard (`/dashboard` with components in `src/components/temporary-dashboard/`).
 - [x] End-to-end flow routing: `Signup/Login → Onboarding → Subscription → Payment → Dashboard` (ADR-007).
+- [x] Server-side route and stage-based access protection in edge middleware (`src/lib/supabase/middleware.ts`) blocking URL tampering with zero-latency HTTP 307 redirects and dual state sync (ADR-008).
 - [x] Validated production build (`npm run build` compiling all 12 routes) and typecheck (`npx tsc --noEmit`) passing with 0 errors.
 
 ---

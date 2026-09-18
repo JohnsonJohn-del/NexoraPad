@@ -59,6 +59,12 @@ export async function GET(request: Request) {
 
       // Check onboarding state and subscription state
       if (profile && profile.onboarding_status === 'completed') {
+        if (data.user.user_metadata?.onboarding_status !== 'completed') {
+          await supabase.auth.updateUser({
+            data: { onboarding_status: 'completed' },
+          });
+        }
+
         if (data.user.user_metadata?.subscription_status === 'active') {
           redirectUrl = `${origin}/dashboard`;
         } else {

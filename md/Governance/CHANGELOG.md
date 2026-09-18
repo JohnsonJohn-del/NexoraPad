@@ -9,6 +9,23 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-18 (14:30 IST) — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **Branch:** `main`
+
+### Added
+* Server-side route and stage access protection engine in edge middleware (`src/lib/supabase/middleware.ts`) enforcing zero-latency HTTP 307 redirects before serving page HTML or rendering components.
+* Stage progression enforcement preventing URL tampering: Unauthenticated $\rightarrow$ `/login`, Incomplete Onboarding $\rightarrow$ `/onboarding`, Unsubscribed $\rightarrow$ `/subscription`, Subscribed $\rightarrow$ `/dashboard`.
+* Dual state synchronization of `onboarding_status` and `subscription_status` to Supabase `user_metadata` for edge verification performance.
+* Architectural Decision Record ADR-008 documenting the server-side access control architecture.
+
+### Changed
+* Hardened `login/page.tsx`, `onboarding/page.tsx`, `payment/page.tsx`, and `auth/callback/route.ts` to sync metadata alongside database profile records.
+
+---
+
 ## 2026-09-18 (14:10 IST) — Johnson
 
 * **Developer:** Johnson

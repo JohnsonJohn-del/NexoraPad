@@ -303,6 +303,13 @@ export default function OnboardingPage() {
             updated_at: new Date().toISOString(),
           })
           .eq('id', user.id);
+
+        // Sync to auth user_metadata for edge middleware performance
+        await supabase.auth.updateUser({
+          data: {
+            onboarding_status: 'completed',
+          },
+        });
       }
 
       router.push('/subscription');

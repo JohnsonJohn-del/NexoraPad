@@ -7,6 +7,35 @@
 
 ---
 
+## ADR-008: Server-Side Route & Stage-Based Access Protection via Edge Middleware
+* **Decision ID:** `ADR-008`
+* **Date:** 2026-09-18
+* **Developer:** Johnson
+* **Status:** `Accepted`
+
+### Context
+To prevent unauthorized users or founders from skipping required operational stages (e.g. manually typing `/dashboard` into the URL bar without completing onboarding or subscription/payment), a robust server-side security mechanism was mandated. Relying on client-side checks, component mounting, or hidden buttons is insecure and vulnerable to URL tampering, browser reloads, tab duplications, and JavaScript inspection.
+
+### Decision
+1. **Edge Middleware Authorization (`src/lib/supabase/middleware.ts`):** Enforce access validation on the server before serving any page HTML or client bundles.
+2. **Stage Progression Matrix:**
+   - `Unauthenticated` $\rightarrow$ Blocked from `/onboarding`, `/subscription`, `/payment`, `/dashboard`; 307-redirected to `/login`.
+   - `Authenticated (Onboarding Incomplete)` $\rightarrow$ Blocked from `/subscription`, `/payment`, `/dashboard`; 307-redirected to `/onboarding`.
+   - `Authenticated (Onboarded, Unsubscribed)` $\rightarrow$ Blocked from `/dashboard`; 307-redirected to `/subscription`.
+   - `Authenticated (Subscribed)` $\rightarrow$ Granted access to `/dashboard`; redirected away from redundant auth or onboarding steps.
+3. **Dual State Synchronization:** Onboarding completion is written to `public.profiles` and synchronized to Supabase `user_metadata` for edge verification speed.
+
+### Reason
+* Eliminates client-side security bypasses, URL manipulation, and flash-of-unauthorized-content.
+* Seamlessly handles browser refreshes, opening in new tabs, and history navigation.
+* Preserves clean, user-friendly URLs while strictly gating access by authentic application state.
+
+### Consequences
+* Manual URL edits by unauthorized users immediately trigger server-side 307 redirects to the appropriate previous stage.
+* All session cookies are preserved during redirect responses.
+
+---
+
 ## ADR-007: Subscription Flow, Decoupled Payment Simulation & Isolated Temporary Dashboard
 * **Decision ID:** `ADR-007`
 * **Date:** 2026-09-18

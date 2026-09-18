@@ -7,6 +7,35 @@
 
 ---
 
+## 2026-09-18 14:30 IST — Johnson
+
+* **Developer:** Johnson
+* **Role:** Intern
+* **GitHub:** [`JohnsonJohn-del`](https://github.com/JohnsonJohn-del)
+* **Branch:** `main`
+* **Session Objective:** Implement server-side route and stage access protection across all application paths (`Authentication → Onboarding → Subscription → Payment → Dashboard`) to prevent unauthorized access via manual URL manipulation, browser reloads, or client bypasses (ADR-008).
+
+### Work Completed
+1. **Server-Side Edge Middleware Enforcement:**
+   - Completely upgraded `src/lib/supabase/middleware.ts` to inspect incoming paths (`request.nextUrl.pathname`), authenticate sessions via `supabase.auth.getUser()`, resolve onboarding (`isOnboarded`) and subscription (`isSubscribed`) state, and immediately issue server-side HTTP 307 redirects before any HTML is streamed or rendered.
+   - Enforced access matrix:
+     - Unauthenticated $\rightarrow$ Redirected to `/login` with clean redirect path parameter.
+     - Authenticated but Onboarding Incomplete $\rightarrow$ Blocked from `/subscription`, `/payment`, `/dashboard`; redirected to `/onboarding`.
+     - Authenticated & Onboarded but Unsubscribed $\rightarrow$ Blocked from `/dashboard`; redirected to `/subscription`.
+     - Authenticated, Onboarded & Subscribed $\rightarrow$ Granted access to `/dashboard`; redirected away from redundant auth/onboarding/subscription steps.
+2. **Session Cookie Preservation:**
+   - Guaranteed that whenever a redirect response is returned from edge middleware, all cookies from `supabaseResponse.cookies.getAll()` are explicitly written to `redirectResponse.cookies.set(...)` so Supabase auth tokens are never dropped during redirects.
+3. **Dual State Synchronization for Edge Performance:**
+   - Updated `onboarding/page.tsx` (`handleFinishOnboarding`) to write `onboarding_status: 'completed'` to both `public.profiles` and `supabase.auth.updateUser({ data: { onboarding_status: 'completed' } })` for zero-latency middleware inspection.
+   - Synchronized login flow in `login/page.tsx` and OAuth callback in `auth/callback/route.ts` to update `user_metadata` when profile indicates completed onboarding.
+   - Updated `payment/page.tsx` to set `subscription_status: 'active'` in `user_metadata` upon successful simulated payment.
+4. **Architectural Governance & Validation:**
+   - Recorded `ADR-008` in `md/Governance/DECISIONS.md`.
+   - Verified via live server curl testing (`HTTP/1.1 307 Temporary Redirect` returned for all unauthorized URL probes).
+   - Validated `npx tsc --noEmit` and `npm run build` passing with 0 errors.
+
+---
+
 ## 2026-09-18 14:10 IST — Johnson
 
 * **Developer:** Johnson
