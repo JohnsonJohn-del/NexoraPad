@@ -1,118 +1,141 @@
-# Merchant Lifecycle Architecture & Module Suite — Overview
+﻿# Merchant Lifecycle & Master Architecture Overview
 
-**Document Type:** Architecture Overview & Module Index  
-**Location:** `md/Antigravity/MERCHANT_LIFECYCLE_OVERVIEW.md`  
-**Status:** Baseline Active  
-**Version:** 1.0  
-**Target Systems:** Next.js 16 (App Router) • Supabase PostgreSQL 17.6  
-**Theme Standard:** Commerce Rail (`#008060` / `#FFFFFF`)  
+> **Executive Summary:** A comprehensive guide to the 5 progressive stages of the NexoraPad merchant journey: Authentication, Business Setup, Subscription Selection, Payment Processing, and the Live Store Dashboard. Includes universal Entity-Relationship (ER) models and Edge Middleware access rules.
 
 ---
 
-## 1. System Overview
+## 1. What is the Merchant Lifecycle? (Plain English)
 
-The **Merchant Lifecycle** forms the operational onboarding and commercial monetization foundation of NexoraPad. It manages brand founders from initial registration through business identity verification, plan selection, and payment authorization to live dashboard access.
+The **Merchant Lifecycle** is the step-by-step path every direct-to-consumer (D2C) brand founder follows from the moment they visit NexoraPad until they see their live store analytics.
 
-```mermaid
-graph TD
-    Auth["1. Authentication Module<br/>(/login, /signup, /auth/callback)"]
-    Onboarding["2. Onboarding Module<br/>(/onboarding)"]
-    Sub["3. Subscription Module<br/>(/subscription)"]
-    Pay["4. Payment Module<br/>(/payment)"]
-    Dash["5. Live Merchant Workspace<br/>(/dashboard)"]
-    
-    Auth -->|Auth Session Validated| Onboarding
-    Onboarding -->|Business & GST/PAN Verified| Sub
-    Sub -->|Plan Selected (Starter / Growth / Scale)| Pay
-    Pay -->|Simulated / Authorized Payment| Dash
+Instead of throwing a brand owner into an empty, confusing dashboard with no data or context, NexoraPad guides them through a smooth, logical progression:
+1. **Prove Who You Are:** Create a secure personal account so your business figures stay private.
+2. **Tell Us About Your Brand:** Provide your brand name, store URL, and tax IDs (GSTIN/PAN) so taxes and order syncs work properly.
+3. **Pick Your Plan:** Choose a package (Starter, Growth, or Scale) that matches your number of stores.
+4. **Checkout Securely:** Pay via UPI, Card, or Net Banking with an itemized GST invoice.
+5. **Unlock Your Command Center:** Access real-time gross margin, blended ROAS, courier RTO, and store revenue intelligence.
+
+### Stage Security (No URL Tampering)
+A critical rule of NexoraPad is that **you cannot skip stages by typing URLs into your browser**. If an unpaid visitor types `/dashboard`, they are automatically guided to their subscription. If an unauthenticated visitor types `/onboarding`, they are escorted to login.
+
+---
+
+## 2. The 5-Stage Journey Map
+
+```text
+┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
+│   1. AUTH &     │       │ 2. ONBOARDING   │       │ 3. SUBSCRIPTION │       │   4. PAYMENT    │       │  5. LIVE STORE  │
+│    IDENTITY     │ ────> │   & SETUP       │ ────> │     PLANS       │ ────> │    CHECKOUT     │ ────> │    DASHBOARD    │
+│                 │       │                 │       │                 │       │                 │       │                 │
+│ • Email / Pass  │       │ • Founder Info  │       │ • Starter (₹2k) │       │ • UPI / QR      │       │ • Net Profit    │
+│ • Google OAuth  │       │ • Brand Profile │       │ • Growth (₹6k)  │       │ • Cards & Banks │       │ • Ad ROAS (Meta)│
+│ • Password Reset│       │ • GSTIN / PAN   │       │ • Scale (₹13k)  │       │ • 18% GST Tax   │       │ • Courier RTO   │
+│ • Auto Profiles │       │ • Store Domain  │       │ • Store Quotas  │       │ • Test Console  │       │ • Order Stream  │
+└─────────────────┘       └─────────────────┘       └─────────────────┘       └─────────────────┘       └─────────────────┘
+         │                         │                         │                         │                         │
+      /login                  /onboarding              /subscription                /payment                 /dashboard
 ```
 
 ---
 
-## 2. Module Specifications Index
+## 3. Universal Database Blueprint (Entity-Relationship Diagram)
 
-| Module | Specification File | Key Responsibilities | Primary Data Entities |
-| :--- | :--- | :--- | :--- |
-| **Authentication** | [`MODULE_AUTH.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/MODULE_AUTH.md) | Supabase Auth, Google OAuth (PKCE), Email/Password, accessible password toggle, and session sync. | `auth.users`, `public.profiles` |
-| **Onboarding** | [`MODULE_ONBOARDING.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/MODULE_ONBOARDING.md) | 4-step progressive wizard: Contact, Category, Store URL, Indian Tax ID (GSTIN/PAN) verification, live summary review. | `public.business_profiles` |
-| **Subscription** | [`MODULE_SUBSCRIPTION.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/MODULE_SUBSCRIPTION.md) | 3-tier Indian pricing (₹2,499, ₹5,999, ₹12,999), 18% GST calculation, store capacity limits, shared continuous traveling green highlight. | `public.organizations`, `public.subscriptions` |
-| **Payment** | [`MODULE_PAYMENT.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/MODULE_PAYMENT.md) | Decoupled payment simulation layer with 7 distinguishable failure states, UPI/QR, Cards, Net Banking, and copyable digital tax receipt. | `public.transactions`, user metadata |
-
----
-
-## 3. End-to-End Database Schema & Entity Relationship
+The following relational diagram shows how all 5 modules connect in PostgreSQL:
 
 ```mermaid
 erDiagram
-    auth_users ||--|| profiles : "1:1 identity trigger"
-    profiles ||--|| business_profiles : "1:1 user business"
-    business_profiles ||--|| organizations : "1 GST = 1 Brand = 1 Org"
-    organizations ||--|| subscriptions : "active plan contract"
-    organizations ||--o{ transactions : "ledger invoices"
+    auth_users ||--|| profiles : "provisions (1:1)"
+    auth_users ||--|| business_profiles : "owns (1:1)"
+    auth_users ||--o{ subscriptions : "maintains (1:N)"
+    auth_users ||--o{ transactions : "executes (1:N)"
+    subscriptions ||--o{ transactions : "billed_by (1:N)"
+
+    auth_users {
+        uuid id PK
+        string email
+        string encrypted_password
+        jsonb raw_user_meta_data
+        timestamp created_at
+    }
 
     profiles {
-        uuid id PK
-        text email
-        text full_name
-        text phone
-        text role_title
-        text onboarding_status
-        integer current_step
-        timestamptz created_at
+        uuid id PK,FK "REFERENCES auth.users(id)"
+        string email
+        string full_name
+        string phone
+        string role_title
+        string onboarding_status "'in_progress' | 'completed'"
+        integer current_step "1 to 4"
+        timestamp created_at
+        timestamp updated_at
     }
 
     business_profiles {
         uuid id PK
-        uuid user_id FK
-        text brand_name
-        text business_type
-        text category
-        text store_url
-        text id_type
-        text id_number
-        timestamptz created_at
-    }
-
-    organizations {
-        uuid id PK
-        uuid brand_id FK
-        text name
-        text gst_number
-        integer max_stores
-        integer max_users
+        uuid user_id FK "REFERENCES auth.users(id)"
+        string brand_name
+        string website
+        string industry_category
+        string gstin "15-char statutory format"
+        string pan "10-char statutory format"
+        string monthly_revenue_range
+        string team_size
+        string store_url
+        timestamp created_at
+        timestamp updated_at
     }
 
     subscriptions {
         uuid id PK
-        uuid org_id FK
-        text plan_id
-        text status
-        integer price_monthly_inr
-        integer stores_allowed
-        integer users_allowed
-        timestamptz current_period_end
+        uuid user_id FK "REFERENCES auth.users(id)"
+        uuid org_id FK "REFERENCES organizations(id)"
+        string plan_id "'starter' | 'growth' | 'scale'"
+        string status "'inactive' | 'active' | 'canceled'"
+        numeric base_price_inr
+        numeric gst_tax_inr
+        numeric total_price_inr
+        integer store_limit "1, 3, or 5 stores"
+        integer team_seats "2, 5, or 15 seats"
+        integer ai_credits_monthly
+        timestamp current_period_start
+        timestamp current_period_end
     }
 
     transactions {
         uuid id PK
-        uuid org_id FK
-        text transaction_ref
-        integer total_amount_inr
-        text payment_method
-        text status
-        timestamptz paid_at
+        uuid user_id FK "REFERENCES auth.users(id)"
+        uuid subscription_id FK "REFERENCES subscriptions(id)"
+        string payment_method "'upi' | 'card' | 'netbanking'"
+        numeric amount_inr
+        numeric gst_tax_inr
+        numeric total_inr
+        string status "'success' | 'failed' | 'pending'"
+        string error_code "e.g. INSUFFICIENT_FUNDS"
+        string gateway_reference "Unique reference ID"
+        timestamp created_at
     }
 ```
 
 ---
 
-## 4. Universal Access Protection Matrix
+## 4. Universal Edge Middleware Route Protection Matrix
 
-All 4 modules are governed by Next.js Edge Middleware ([`src/lib/supabase/middleware.ts`](file:///d:/StartUp/NexoraPad/src/lib/supabase/middleware.ts)) to prevent stage skipping via manual URL tampering:
+Next.js Edge Middleware (`src/lib/supabase/middleware.ts`) enforces state boundaries on every incoming HTTP request. The table below outlines how every user state is handled:
 
-| User Application State | Allowed Routes | Blocked Protected Routes | Redirect Action |
-| :--- | :--- | :--- | :--- |
-| **Unauthenticated** | `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/` | `/onboarding`, `/subscription`, `/payment`, `/dashboard` | `HTTP 307` $\rightarrow$ `/login?redirect=[target]` |
-| **Authenticated (Onboarding Incomplete)** | `/onboarding`, `/reset-password` | `/subscription`, `/payment`, `/dashboard` | `HTTP 307` $\rightarrow$ `/onboarding` |
-| **Authenticated (Onboarded, Unsubscribed)** | `/subscription`, `/payment` | `/dashboard` | `HTTP 307` $\rightarrow$ `/subscription` |
-| **Authenticated (Subscribed)** | `/dashboard`, `/` | `/onboarding`, `/subscription`, `/payment`, `/login`, `/signup` | `HTTP 307` $\rightarrow$ `/dashboard` |
+| User Lifecycle State | `/login` or `/signup` | `/onboarding` | `/subscription` | `/payment` | `/dashboard` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Unauthenticated** (No active session) | ✅ **ALLOW** (Access login) | 🚫 **307 REDIRECT** (`/login?redirect=/onboarding`) | 🚫 **307 REDIRECT** (`/login?redirect=/subscription`) | 🚫 **307 REDIRECT** (`/login?redirect=/payment`) | 🚫 **307 REDIRECT** (`/login?redirect=/dashboard`) |
+| **Authenticated: Onboarding Incomplete** (`onboarding_status = 'in_progress'`) | 🚫 **307 REDIRECT** (`/onboarding`) | ✅ **ALLOW** (Complete setup) | 🚫 **307 REDIRECT** (`/onboarding`) | 🚫 **307 REDIRECT** (`/onboarding`) | 🚫 **307 REDIRECT** (`/onboarding`) |
+| **Authenticated: Onboarding Complete, Unpaid** (`status != 'active'`) | 🚫 **307 REDIRECT** (`/subscription`) | 🚫 **307 REDIRECT** (`/subscription`) | ✅ **ALLOW** (Select plan) | ✅ **ALLOW** (Checkout selected plan) | 🚫 **307 REDIRECT** (`/subscription`) |
+| **Authenticated: Paid Active Subscriber** (`status = 'active'`) | 🚫 **307 REDIRECT** (`/dashboard`) | 🚫 **307 REDIRECT** (`/dashboard`) | 🚫 **307 REDIRECT** (`/dashboard`) | 🚫 **307 REDIRECT** (`/dashboard`) | ✅ **ALLOW** (Full Command Center) |
+
+---
+
+## 5. Summary of Module Documentation Files
+
+For in-depth operational and technical specifications on each individual stage, refer to the companion documents:
+
+1. [`MODULE_AUTH.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/MODULE_AUTH.md) — Authentication, Passwords, Google OAuth PKCE, and Profile Provisioning.
+2. [`MODULE_ONBOARDING.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/MODULE_ONBOARDING.md) — 4-Step Wizard, GSTIN/PAN Validation, and Business Profiling.
+3. [`MODULE_SUBSCRIPTION.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/MODULE_SUBSCRIPTION.md) — D2C Tiering, Dynamic Hover Highlight, and Store Quotas.
+4. [`MODULE_PAYMENT.md`](file:///d:/StartUp/NexoraPad/md/Antigravity/MODULE_PAYMENT.md) — UPI/Card/NetBanking Checkout, 18% GST Invoicing, and 7 Failure Simulations.

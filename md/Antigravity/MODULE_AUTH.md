@@ -1,84 +1,105 @@
-# Authentication & Identity Module — Technical Specification
+﻿# Authentication & Identity Module
 
-**Document Type:** Module Technical Specification  
-**Location:** `md/Antigravity/MODULE_AUTH.md`  
-**Status:** Implemented & Verified in Production  
-**Version:** 1.0  
-**Target Systems:** Next.js 16 (App Router) • Supabase Auth • PostgreSQL 17.6  
-**Theme Standard:** Commerce Rail (`#008060` / `#FFFFFF`)  
-**Related ADRs:** ADR-001, ADR-002, ADR-006, ADR-008  
+> **Executive Summary:** The digital front door and security checkpoint for NexoraPad. Ensures that every direct-to-consumer (D2C) brand founder and team member logs in securely, keeps financial figures strictly confidential, and guides users directly to where they need to be.
 
 ---
 
-## 1. Executive Summary & Business Objective
+## 1. What is this Module? (Plain English)
 
-The **Authentication & Identity Module** provides secure, tenant-scoped identity management for direct-to-consumer (D2C) brand founders and team members. It governs access to NexoraPad's data ingestion pipelines, financial analytics, and order streams.
+The **Authentication & Identity Module** is responsible for verifying who you are when you open NexoraPad.
 
-### Core Objectives
-1. **Zero-Trust Access Control:** Prevent unauthorized access to proprietary merchant data (sales, COGS, ad spend, and courier RTO metrics).
-2. **Seamless Multi-Method Sign-In:** Support Email/Password, Google OAuth 2.0 with PKCE (Proof Key for Code Exchange), and Magic Link session restoration.
-3. **Automated User Provisioning:** Immediately map authenticated identities to relational `public.profiles` records using PostgreSQL database triggers.
-4. **Resilient Session Cookie Synchronization:** Preserve PKCE verifiers and auth tokens across Next.js Server Components, Server Actions, and Edge Middleware without session dropping or redirect loops.
+Imagine running a high-growth e-commerce brand. Your dashboard contains sensitive business figures: your daily gross sales, actual product manufacturing costs (COGS), Meta ad budgets, customer phone numbers, and true net profit margins. You would never want a competitor or unauthorized person to peek into that data.
+
+This module acts like the security officer at the entrance of a private corporate office:
+- It checks badges (passwords or Google accounts).
+- It opens the door only to verified members of your business.
+- It remembers your session so you do not have to type your password on every single click.
+- It checks what stage of setup you are in and escorts you to the right room.
 
 ---
 
-## 2. System Architecture & Flow Diagrams
+## 2. What Does It Do for the User?
 
-### 2.1 Password Authentication & Profile Sync Flow
+Here is what happens when someone interacts with this module:
+
+```text
+[ New Visitor ] --------> [ Sign Up / Register ] --------> [ Auto-Created Profile ] --------> [ Onboarding Step 1 ]
+                                 |
+[ Returning Founder ] ---> [ Sign In (Email or Google) ] -> [ Status Check ] ---------------> [ Live Dashboard ]
+```
+
+### Key User Features
+1. **Quick Account Signup (`/signup`):**
+   - Brand owners register using their work email address.
+   - A real-time password strength meter provides immediate visual guidance (checking minimum 8 characters, mixed case, numbers, and symbols) so accounts stay protected.
+2. **Fast & Flexible Login (`/login`):**
+   - **Email & Password:** Enter credentials with a one-click password visibility eye toggle to check for typing errors.
+   - **Continue with Google:** 1-click login using your Google account without needing to remember a separate password.
+3. **Hassle-Free Password Recovery (`/forgot-password` & `/reset-password`):**
+   - Forgot your password? Enter your email to receive a secure, time-limited reset link.
+   - Set a new password with interactive validation checkmarks that confirm when all security criteria are met.
+4. **Intelligent Stage Navigation:**
+   - NexoraPad automatically remembers where a merchant left off:
+     - Just signed up? Taken straight to **Onboarding Step 1**.
+     - Completed business setup but haven't chosen a plan? Directed to the **Subscription Plan Selection**.
+     - Subscribed merchant? Taken directly to the **Live Dashboard**.
+
+---
+
+## 3. User Experience & Screen Overview
+
+| Screen | Web URL | What the User Sees & Experiences |
+| :--- | :--- | :--- |
+| **Login Page** | `/login` | Modern, clean white card on a light canvas. Features email and password fields, show/hide password toggle, "Remember me" checkbox, "Forgot password?" link, and a prominent "Continue with Google" button. |
+| **Registration** | `/signup` | Clean registration card with email, password, and live strength indicator (Weak / Good / Strong) to ensure strong account protection. |
+| **Password Request** | `/forgot-password` | Single-input card asking for the user's registered email with instant delivery confirmation. |
+| **Password Reset** | `/reset-password` | Protected screen where the user enters a new password with interactive validation checkmarks. |
+| **OAuth Callback** | `/auth/callback` | Headless verification checkpoint that exchanges Google login tokens securely before redirecting the founder. |
+
+---
+
+## 4. Under the Hood: Technical Architecture
+
+### 4.1 Login & Profile Sync Sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Founder as Brand Founder
-    participant UI as Next.js Client (Login/Signup)
+    participant App as Next.js Web App
     participant Edge as Edge Middleware
     participant SupaAuth as Supabase Auth (GoTrue)
-    participant Postgres as PostgreSQL (slivwfvsnchqdumljppj)
-    
-    Founder->>UI: Submit Email & Password
-    UI->>SupaAuth: signInWithPassword({ email, password })
-    SupaAuth-->>UI: Auth Session (access_token, refresh_token)
-    UI->>Edge: Request /onboarding or /dashboard
-    Edge->>SupaAuth: getUser()
-    Edge->>Postgres: SELECT onboarding_status FROM profiles WHERE id = user.id
-    Postgres-->>Edge: profile record
-    Edge-->>UI: Authorize or 307 Redirect based on Onboarding/Subscription state
+    participant DB as PostgreSQL Database
+
+    Founder->>App: Enters email & password, clicks "Sign In"
+    App->>SupaAuth: signInWithPassword({ email, password })
+    SupaAuth-->>App: Issues access_token & refresh_token (secure HTTP cookies)
+    App->>Edge: Requests protected route (/dashboard or /onboarding)
+    Edge->>SupaAuth: Validates session via getUser()
+    Edge->>DB: SELECT onboarding_status FROM public.profiles WHERE id = user.id
+    DB-->>Edge: Returns profile record
+    Edge-->>App: Grants access OR executes 307 Redirect to required stage
 ```
 
-### 2.2 Google OAuth PKCE Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Founder as Brand Founder
-    participant UI as Browser
-    participant Google as Google Identity Provider
-    participant Callback as /auth/callback (Route Handler)
-    participant SupaAuth as Supabase Auth
-    participant DB as PostgreSQL public.profiles
-    
-    Founder->>UI: Click "Continue with Google"
-    UI->>SupaAuth: signInWithOAuth({ provider: 'google', redirectTo: '/auth/callback' })
-    SupaAuth-->>UI: Redirect to Google Accounts with code_challenge
-    UI->>Google: Authenticate & Consent
-    Google-->>UI: Redirect to /auth/callback?code=AUTH_CODE
-    UI->>Callback: GET /auth/callback?code=AUTH_CODE
-    Callback->>SupaAuth: exchangeCodeForSession(AUTH_CODE)
-    SupaAuth-->>Callback: Session Established (set-cookie headers)
-    Callback->>DB: Verify profile exists (auto-provision fallback if trigger delayed)
-    Callback-->>UI: 307 Redirect to /onboarding (new) or /dashboard (subscribed)
-```
+### 4.2 Google OAuth with PKCE
+NexoraPad implements **PKCE (Proof Key for Code Exchange)** for Google authentication to eliminate the risk of authorization code interception:
+1. The browser calls `supabase.auth.signInWithOAuth({ provider: 'google', redirectTo: '/auth/callback' })`.
+2. A high-entropy cryptographic code verifier is stored securely in temporary cookies.
+3. The user authenticates and grants consent on Google.
+4. Google redirects back to `/auth/callback?code=AUTH_CODE`.
+5. The server route handler exchanges the code for a verified session and immediately triggers or verifies the relational profile in PostgreSQL.
 
 ---
 
-## 3. Database Schema & Data Modeling
+## 5. Database Schema & Data Blueprint
 
-The authentication data model bridges Supabase's managed `auth.users` table with NexoraPad's application-level `public.profiles` table.
+Authentication records are split into two complementary layers:
+1. **`auth.users` (Managed by Supabase Auth):** Handles passwords, salt hashes, email verification tokens, and Google provider metadata.
+2. **`public.profiles` (NexoraPad Application Table):** Stores merchant application state, onboarding status, and role.
 
-### 3.1 Profiles Table DDL (`public.profiles`)
+### 5.1 Profiles Table DDL (`public.profiles`)
 
 ```sql
--- 1. Profiles Table (1:1 with auth.users)
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
@@ -86,19 +107,18 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   phone TEXT,
   role_title TEXT,
   onboarding_status TEXT NOT NULL DEFAULT 'in_progress', -- 'in_progress' | 'completed'
-  current_step INTEGER NOT NULL DEFAULT 1,
+  current_step INTEGER NOT NULL DEFAULT 1,              -- Step 1 to 4
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Indexes for fast lookup in Middleware & Route Handlers
+-- Search Indexes for rapid Edge Middleware checks
 CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
 CREATE INDEX IF NOT EXISTS idx_profiles_onboarding_status ON public.profiles(onboarding_status);
 ```
 
-### 3.2 Automated Profile Provisioning Trigger
-
-To prevent race conditions where a user signs up but has no corresponding application profile, a database trigger executes immediately upon `auth.users` row creation:
+### 5.2 Automatic Profile Creation Trigger
+To prevent race conditions where a user registers but lacks an application profile, a PostgreSQL trigger fires automatically on user creation:
 
 ```sql
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -121,15 +141,17 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT OR UPDATE OF email, raw_user_meta_data ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 ```
 
-### 3.3 Row Level Security (RLS) Policies
+---
 
-Strict Row Level Security guarantees that no merchant can query, modify, or delete another user's authentication profile:
+## 6. Security, Row Level Security & Edge Protection
+
+### Row Level Security (RLS)
+The `public.profiles` table enforces strict Row Level Security. A user can only inspect or modify their own record:
 
 ```sql
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
@@ -142,45 +164,23 @@ CREATE POLICY "Users can update own profile" ON public.profiles
 
 CREATE POLICY "Users can insert own profile" ON public.profiles
   FOR INSERT WITH CHECK (auth.uid() = id);
-
-CREATE POLICY "Users can delete own profile" ON public.profiles
-  FOR DELETE USING (auth.uid() = id);
 ```
 
+### Edge Middleware URL Tampering Protection
+Next.js Edge Middleware (`src/lib/supabase/middleware.ts`) intercepts every request at the network boundary:
+- **No Manual URL Skipping:** An unauthenticated visitor attempting to manually enter `/onboarding`, `/subscription`, `/payment`, or `/dashboard` in their address bar is immediately redirected to `/login?redirect=[target]`.
+- **Cookie Preservation:** Auth cookies and session tokens are preserved on redirect responses to prevent authentication loss.
+
 ---
 
-## 4. Application Architecture & Routes
+## 7. Key Files & Code Locations
 
-All authentication routes reside within the isolated route group `src/app/(auth)/`:
-
-| Path | File | Purpose |
+| Component | File Path | Role |
 | :--- | :--- | :--- |
-| `/login` | [`src/app/(auth)/login/page.tsx`](file:///d:/StartUp/NexoraPad/src/app/(auth)/login/page.tsx) | Merchant login with Email/Password and Google OAuth. |
-| `/signup` | [`src/app/(auth)/signup/page.tsx`](file:///d:/StartUp/NexoraPad/src/app/(auth)/signup/page.tsx) | New merchant account registration with email validation. |
-| `/forgot-password` | [`src/app/(auth)/forgot-password/page.tsx`](file:///d:/StartUp/NexoraPad/src/app/(auth)/forgot-password/page.tsx) | Self-service password reset request card. |
-| `/reset-password` | [`src/app/(auth)/reset-password/page.tsx`](file:///d:/StartUp/NexoraPad/src/app/(auth)/reset-password/page.tsx) | Password update card with real-time strength meter. |
-| `/auth/callback` | [`src/app/auth/callback/route.ts`](file:///d:/StartUp/NexoraPad/src/app/auth/callback/route.ts) | Server-side PKCE code exchange endpoint for OAuth & magic links. |
-
----
-
-## 5. UI/UX, Design Standards & Accessibility
-
-1. **Commerce Rail Theme Tokens:**
-   - Background Canvas: `var(--bg-canvas)` (`#F6F6F7`)
-   - Surface Cards: Pure white `var(--bg-surface)` (`#FFFFFF`) with subtle border `var(--border-subtle)` (`#E1E3E5`)
-   - Primary Accent: Commerce Rail green `var(--primary)` (`#008060`)
-   - Primary Hover: `var(--primary-hover)` (`#006e52`)
-2. **Accessible Password Visibility Toggle:**
-   - Universal show/hide toggle integrated directly into the `Input` component ([`src/components/ui/input.tsx`](file:///d:/StartUp/NexoraPad/src/components/ui/input.tsx)).
-   - Features `aria-label="Show password"` / `aria-label="Hide password"`, keyboard navigable via tab order, using `Eye` and `EyeOff` icons.
-3. **Password Strength Analysis:**
-   - Built into [`src/lib/validation/auth.ts`](file:///d:/StartUp/NexoraPad/src/lib/validation/auth.ts).
-   - Validates minimum 8 characters, upper/lower case letters, numbers, and special characters.
-
----
-
-## 6. Edge Security & Route Protection
-
-Authentication gating is executed at the HTTP layer by Next.js Edge Middleware ([`src/lib/supabase/middleware.ts`](file:///d:/StartUp/NexoraPad/src/lib/supabase/middleware.ts)):
-- Unauthenticated requests to protected paths (`/onboarding`, `/subscription`, `/payment`, `/dashboard`) immediately receive an `HTTP 307 Temporary Redirect` to `/login?redirect=[path]`.
-- All response headers preserve session cookies via `redirectResponse.cookies.set(...)` so sessions are never lost during redirects.
+| **Login Page** | `src/app/(auth)/login/page.tsx` | UI form with email/password and Google OAuth |
+| **Signup Page** | `src/app/(auth)/signup/page.tsx` | UI form with real-time password strength meter |
+| **Forgot Password** | `src/app/(auth)/forgot-password/page.tsx` | Password recovery request UI |
+| **Reset Password** | `src/app/(auth)/reset-password/page.tsx` | Password update UI |
+| **OAuth Callback** | `src/app/auth/callback/route.ts` | Server-side PKCE code exchange handler |
+| **Password Validation** | `src/lib/validation/auth.ts` | Zod schema & complexity validation rules |
+| **Edge Middleware** | `src/lib/supabase/middleware.ts` | Edge route guard and session verification |

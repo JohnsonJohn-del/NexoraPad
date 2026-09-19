@@ -1,92 +1,140 @@
-# Merchant Progressive Onboarding Module — Technical Specification
+﻿# Merchant Setup & Onboarding Module
 
-**Document Type:** Module Technical Specification  
-**Location:** `md/Antigravity/MODULE_ONBOARDING.md`  
-**Status:** Implemented & Verified in Production  
-**Version:** 1.0  
-**Target Systems:** Next.js 16 (App Router) • Supabase PostgreSQL 17.6  
-**Theme Standard:** Commerce Rail (`#008060` / `#FFFFFF`)  
-**Related ADRs:** ADR-002, ADR-006, ADR-007, ADR-008  
+> **Executive Summary:** A frictionless 4-step progressive onboarding wizard that collects brand identity, Indian business tax details (GSTIN/PAN), and operational scale. Powers accurate tax calculations, order syncs, and personalized analytics.
 
 ---
 
-## 1. Executive Summary & Business Objective
+## 1. What is this Module? (Plain English)
 
-The **Merchant Progressive Onboarding Module** captures verified business identity, tax credentials, and operational metadata from D2C brand founders immediately after initial account creation.
+The **Merchant Setup & Onboarding Module** is the welcoming concierge for every new brand founder joining NexoraPad.
 
-### Core Objectives
-1. **Multi-Tenant Brand Entity Setup:** Establish the brand identity and link it 1:1 with the founder's user profile.
-2. **Indian Tax Identification (1 GST = 1 Brand):** Enforce proper capture of GSTIN (15-character Goods and Services Tax Identification Number) or PAN (10-character Permanent Account Number).
-3. **Step-by-Step Progressive Disclosure:** Reduce founder churn through a 4-step wizard that saves progress incrementally and concludes with a live review card before database persistence.
-4. **Zero-Latency Middleware Sync:** Synchronize onboarding completion to both the relational database (`public.profiles`) and edge session metadata (`auth.users.raw_user_meta_data`) for instantaneous edge routing.
+Imagine signing up for an e-commerce intelligence system. Before the platform can show your true profit, calculate your GST liabilities, or sync your Shopify orders, it needs to know the basics of your business:
+- What is your brand name?
+- What industry do you sell in (e.g., Fashion, Beauty, Electronics)?
+- What is your official Indian business tax registration (GSTIN & PAN)?
+- What is your current monthly sales volume?
+
+This module guides the founder step-by-step through a clean, fast questionnaire so their account is fully customized and legally compliant from day one.
 
 ---
 
-## 2. System Architecture & Onboarding Flow
+## 2. What Does It Do for the User?
+
+Here is the step-by-step onboarding journey:
+
+```text
+[ Sign Up Complete ] ──> [ Step 1: Founder Info ] ──> [ Step 2: Brand Identity ] ──> [ Step 3: Indian GSTIN & PAN ] ──> [ Step 4: Scale & Store URL ] ──> [ Next: Subscription ]
+```
+
+### The 4 Guided Steps
+
+1. **Step 1 — Founder & Role:**
+   - The founder enters their full name, mobile number, and role (e.g., Founder, CEO, Head of Growth).
+   - Establishes who has primary administrative ownership of the account.
+
+2. **Step 2 — Brand Details:**
+   - The user enters their brand name, main website, and selects their retail industry category (Apparel, Health & Wellness, Electronics, Home Decor, etc.).
+   - This sets up the workspace branding and allows NexoraPad to benchmark metrics against industry averages.
+
+3. **Step 3 — Tax & Legal Registration:**
+   - In India, e-commerce brands must comply with GST regulations.
+   - The founder enters their 15-character **GSTIN** and 10-character **PAN**.
+   - As they type, the system checks the format in real time. If there is a typo, an alert explains the mistake before they submit.
+
+4. **Step 4 — Operations & Store Integration:**
+   - The user selects their monthly revenue tier (e.g., Under ₹5 Lakhs, ₹5L–₹25L, ₹25L–₹1 Crore, ₹1 Crore+) and team size.
+   - They enter their primary Shopify store domain (e.g., `mybrand.myshopify.com`).
+   - Upon clicking "Complete Setup", the system saves the profile and unlocks access to the **Subscription Plan Selection**.
+
+---
+
+## 3. User Experience & Screen Highlights
+
+- **Visual Step Progress Bar:** A prominent 4-step tracker at the top of the card shows current progress (Step 1 of 4) so users know exactly how little time setup will take.
+- **Save & Resume Anytime:** Every step saves immediately to the database. If a founder closes their browser and logs back in later, they are returned to their exact step.
+- **Friendly Error Guidance:** Instead of cryptic code errors, the UI provides plain-English tips like:
+  - *"GSTIN must be 15 characters (e.g., 27ABCDE1234F1Z5)."*
+  - *"PAN must be 10 characters (e.g., ABCDE1234F)."*
+
+---
+
+## 4. Under the Hood: Technical Architecture
+
+### 4.1 Onboarding State Sync Sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Founder as Brand Founder
-    participant Wizard as /onboarding (Client Wizard)
-    participant Validator as Validation Suite (Zod / Regex)
+    participant Wizard as Onboarding Wizard UI (/onboarding)
+    participant Action as Server Action (saveOnboardingStep)
+    participant DB as PostgreSQL Database
     participant Edge as Edge Middleware
-    participant Supa as Supabase Client
-    participant Postgres as PostgreSQL (business_profiles)
+
+    Founder->>Wizard: Enters Step Data & clicks "Save & Continue"
+    Wizard->>Action: Invokes saveOnboardingStep(stepNumber, formData)
+    Action->>Action: Validates inputs via Zod (GSTIN, PAN regex)
+    Action->>DB: UPSERT INTO public.business_profiles
+    Action->>DB: UPDATE public.profiles SET current_step = stepNumber + 1
     
-    Founder->>Wizard: Step 1: Founder Name & Indian Mobile (+91)
-    Wizard->>Validator: Validate phone (+91 format)
-    Founder->>Wizard: Step 2: Brand Name, Category & Business Type
-    Founder->>Wizard: Step 3: Shopify Store URL (.myshopify.com or custom domain)
-    Founder->>Wizard: Step 4: Tax ID (GSTIN / PAN)
-    Wizard->>Validator: Validate GSTIN / PAN checksum format
-    Wizard-->>Founder: Step 5: Live Summary Review & Confirmation
-    Founder->>Wizard: Click "Complete Setup & Continue"
-    Wizard->>Supa: Upsert to public.business_profiles
-    Wizard->>Supa: Update public.profiles (onboarding_status = 'completed')
-    Wizard->>Supa: updateUser({ data: { onboarding_status: 'completed' } })
-    Supa->>Postgres: Atomic Transaction commit
-    Wizard-->>Edge: Navigate to /subscription
-    Edge-->>Wizard: Allow access to /subscription (HTTP 200)
+    alt Completed Step 4
+        Action->>DB: UPDATE public.profiles SET onboarding_status = 'completed'
+        Action-->>Wizard: Success (redirect to /subscription)
+    else Steps 1 to 3
+        Action-->>Wizard: Success (advance to next step in UI)
+    end
+    
+    Wizard->>Edge: Requests next route
+    Edge->>DB: Confirms onboarding_status == 'completed'
+    Edge-->>Wizard: Permits access to /subscription
 ```
 
 ---
 
-## 3. Database Schema & Data Modeling
+## 5. Database Schema & Data Blueprint
 
-The onboarding data model is centered on `public.business_profiles`, which links directly to the authenticated founder's profile.
+All business attributes collected during onboarding are persisted in the `public.business_profiles` table, linked 1:1 with the founder's account:
 
-### 3.1 Business Profiles Table DDL (`public.business_profiles`)
+### 5.1 Business Profiles Table DDL (`public.business_profiles`)
 
 ```sql
--- 2. Business Profiles Table
 CREATE TABLE IF NOT EXISTS public.business_profiles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   brand_name TEXT NOT NULL,
-  business_type TEXT,
-  category TEXT,
+  website TEXT,
+  industry_category TEXT NOT NULL,
+  gstin TEXT,
+  pan TEXT,
+  monthly_revenue_range TEXT,
+  team_size TEXT,
   store_url TEXT,
-  id_type TEXT NOT NULL CHECK (id_type IN ('GSTIN', 'PAN')),
-  id_number TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT unique_user_business UNIQUE(user_id)
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- B-Tree index on user_id and id_number for high-speed tenant lookups
+-- Search Indexes
 CREATE INDEX IF NOT EXISTS idx_business_profiles_user_id ON public.business_profiles(user_id);
-CREATE INDEX IF NOT EXISTS idx_business_profiles_id_number ON public.business_profiles(id_number);
+CREATE INDEX IF NOT EXISTS idx_business_profiles_gstin ON public.business_profiles(gstin);
 ```
 
-### 3.2 Key Constraints & Normalization Rules
-* **1:1 User-to-Business Relationship:** `CONSTRAINT unique_user_business UNIQUE(user_id)` ensures a founder owns one primary business profile in the initial setup.
-* **Tax ID Verification Constraint:** `CHECK (id_type IN ('GSTIN', 'PAN'))` restricts the legal entity identifier strictly to Indian corporate tax formats.
-* **Cascading Deletion:** `ON DELETE CASCADE` guarantees that if a developer wipes an auth user during testing, all profile artifacts are cleanly removed with zero orphaned rows.
+### 5.2 Strict Indian Tax Validation (Regex Engine)
+NexoraPad verifies statutory formats using the following validation rules:
 
-### 3.3 Row Level Security (RLS) Policies
+```typescript
+// Indian GSTIN: 2-digit state code + 10-digit PAN + 1 entity num + 'Z' + 1 checksum
+export const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
-All queries against `public.business_profiles` are restricted to the owning authenticated user:
+// Indian PAN: 5 uppercase letters + 4 digits + 1 uppercase letter
+export const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+```
+
+---
+
+## 6. Security, RLS & Edge Route Protection
+
+### Row Level Security (RLS)
+The `public.business_profiles` table enforces strict Row Level Security. Only the authenticated founder can view or modify their business profile:
 
 ```sql
 ALTER TABLE public.business_profiles ENABLE ROW LEVEL SECURITY;
@@ -99,42 +147,23 @@ CREATE POLICY "Users can insert own business profile" ON public.business_profile
 
 CREATE POLICY "Users can update own business profile" ON public.business_profiles
   FOR UPDATE USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete own business profile" ON public.business_profiles
-  FOR DELETE USING (auth.uid() = user_id);
 ```
 
+### Edge Route Guarding
+Next.js Edge Middleware (`src/lib/supabase/middleware.ts`) enforces the following transition rules:
+1. **Cannot Skip Ahead:** If an authenticated user attempts to open `/subscription`, `/payment`, or `/dashboard` while their `onboarding_status` is still `'in_progress'`, Edge Middleware immediately intercepts the request and redirects them to `/onboarding`.
+2. **Cannot Fall Behind:** If a user who has already completed onboarding attempts to navigate back to `/onboarding`, Edge Middleware redirects them forward to `/subscription` (or `/dashboard` if subscribed).
+
 ---
 
-## 4. Domain Validation Rules
+## 7. Key Files & Code Locations
 
-Validation rules are centralized in [`src/lib/validation/onboarding.ts`](file:///d:/StartUp/NexoraPad/src/lib/validation/onboarding.ts):
-
-| Field | Validation Standard | Regex / Logic |
+| Component | File Path | Role |
 | :--- | :--- | :--- |
-| **Phone** | Indian 10-digit mobile | `^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$` |
-| **Store URL** | Valid Web URL | `^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$` |
-| **GSTIN** | 15-character Indian GST | `^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$` |
-| **PAN** | 10-character Indian PAN | `^[A-Z]{5}[0-9]{4}[A-Z]{1}$` |
-
----
-
-## 5. UI/UX & Interaction Design
-
-The onboarding experience is implemented at [`src/app/(onboarding)/onboarding/page.tsx`](file:///d:/StartUp/NexoraPad/src/app/(onboarding)/onboarding/page.tsx) and component modules in [`src/components/onboarding/`](file:///d:/StartUp/NexoraPad/src/components/onboarding/):
-
-1. **Step Indicator:** A 4-step progress header that visually marks completed, active, and upcoming steps with the Commerce Rail green token (`#008060`).
-2. **Review Step (Step 5):** Displays a summary card with all entered business data, allowing the founder to spot typos or correct their store URL before saving.
-3. **Dual State Persistence:** Upon confirmation:
-   - Sets `profiles.onboarding_status = 'completed'` in PostgreSQL.
-   - Sets `supabase.auth.updateUser({ data: { onboarding_status: 'completed' } })` in Supabase Auth metadata.
-   - Automatically navigates to `/subscription`.
-
----
-
-## 6. Route Protection & Edge Middleware
-
-Edge Middleware ([`src/lib/supabase/middleware.ts`](file:///d:/StartUp/NexoraPad/src/lib/supabase/middleware.ts)) enforces onboarding sequence:
-- **Unauthenticated users:** Blocked from `/onboarding` $\rightarrow$ 307-redirected to `/login`.
-- **Authenticated users with incomplete onboarding:** Blocked from `/subscription`, `/payment`, and `/dashboard` $\rightarrow$ 307-redirected to `/onboarding`.
-- **Authenticated users with completed onboarding:** Prevented from re-entering onboarding $\rightarrow$ directed forward to `/subscription` or `/dashboard`.
+| **Onboarding Wizard** | `src/app/(onboarding)/onboarding/page.tsx` | Main multi-step wizard component |
+| **Step 1: Founder** | `src/components/modules/onboarding/step-founder.tsx` | Name, phone, and role form |
+| **Step 2: Brand** | `src/components/modules/onboarding/step-brand.tsx` | Brand name, website, and industry selection |
+| **Step 3: Tax** | `src/components/modules/onboarding/step-tax.tsx` | GSTIN and PAN inputs with format validators |
+| **Step 4: Operations** | `src/components/modules/onboarding/step-scale.tsx` | Monthly revenue, team seats, and Shopify URL |
+| **Server Actions** | `src/app/(onboarding)/onboarding/actions.ts` | Server-side validation and database persistence |
+| **Tax Validators** | `src/lib/validation/onboarding.ts` | Zod schemas and GSTIN/PAN regex definitions |

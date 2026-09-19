@@ -9,6 +9,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-19 (14:25 IST)
+
+### Changed
+* Rewrote all 5 core module technical documents (`MODULE_AUTH.md`, `MODULE_ONBOARDING.md`, `MODULE_SUBSCRIPTION.md`, `MODULE_PAYMENT.md`, `MERCHANT_LIFECYCLE_OVERVIEW.md`) with a clear two-tier structure:
+  - Part 1: Intuitive plain-English guide describing what the module is, why it exists, and what it does for the merchant.
+  - Part 2: Deep technical specifications containing architecture sequence diagrams, exact PostgreSQL DDL schemas, triggers, RLS policies, and Edge Middleware rules.
+* Synchronized updated documentation files and re-bundled `NexoraPad_Core_Modules_Documentation.zip` to the Cloudflare shared file system (`D:\StartUp\GoSip\shared_files\` and `https://trucks-highway-article-locate.trycloudflare.com`).
+
+---
+
 ## 2026-09-19 (12:30 IST)
 
 ### Added

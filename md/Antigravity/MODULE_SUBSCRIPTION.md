@@ -1,168 +1,159 @@
-# Subscription & Monetization Module — Technical Specification
+﻿# Subscription Plans & Tiering Module
 
-**Document Type:** Module Technical Specification  
-**Location:** `md/Antigravity/MODULE_SUBSCRIPTION.md`  
-**Status:** Implemented & Verified in Production  
-**Version:** 1.0  
-**Target Systems:** Next.js 16 (App Router) • Supabase PostgreSQL 17.6  
-**Theme Standard:** Commerce Rail (`#008060` / `#FFFFFF`)  
-**Related ADRs:** ADR-006, ADR-007, ADR-008, ADR-009  
+> **Executive Summary:** The commercial hub where merchants choose their plan. Features 3 tailored D2C tiers in Indian Rupees (₹ INR), store and seat quota limits, an interactive traveling hover animation, transparent GST billing, and stage gating.
 
 ---
 
-## 1. Executive Summary & Business Objective
+## 1. What is this Module? (Plain English)
 
-The **Subscription & Monetization Module** governs the plan selection tier and operational entitlement quotas for D2C brands. Positioned immediately following onboarding completion (`/onboarding → /subscription`), it establishes clear monetization gates before workspace access.
+The **Subscription Plans & Tiering Module** is where brand founders choose the service tier that matches the scale of their e-commerce business.
 
-### Core Objectives
-1. **Tiered Indian Pricing in INR (₹):** Present 3 structured pricing plans tailored to Indian commerce scales with 18% GST tax invoice calculation.
-2. **Strict Operational Constraints:** Enforce project rules on maximum store connections (1 store, up to 3 stores, up to 5 stores) and team seat allocations.
-3. **Fluid Shared Traveling Highlight:** Deliver a responsive, hardware-accelerated recommendation highlight and coordinated "Recommended" marker that glides seamlessly across plan cards on hover or keyboard focus.
-4. **Commerce-First Visual Hierarchy:** Emphasize store limits and team seat capacities as hero metrics while de-emphasizing AI credits to prevent AI-gimmick dominance.
+Direct-to-consumer (D2C) brands come in all sizes:
+- A new boutique brand usually has **1 Shopify store** and a small founding team.
+- A growing venture might operate **2 to 3 stores** (e.g., separate apparel and accessories brands) with a dedicated marketing team.
+- A mature holding company might run **up to 5 stores** with regional warehouses and multiple agencies.
 
----
-
-## 2. Subscription Plans Specification
-
-All plan definitions are codified in [`src/lib/subscription/plans.ts`](file:///d:/StartUp/NexoraPad/src/lib/subscription/plans.ts):
-
-| Plan ID | Plan Name | Price (INR ₹) | 18% GST | Total Payable | Store Capacity | Team Seats | Monthly AI Credits | Target Merchant Scale |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `starter` | **Starter** | ₹2,499 / mo | ₹450 | ₹2,949 | **1 Store** | 2 Users | 50 credits | Single-store emerging brands. |
-| `growth` | **Growth** *(Recommended)* | ₹5,999 / mo | ₹1,080 | ₹7,079 | **Up to 3 Stores** | 5 Users | 250 credits | Scaling brands fighting marketing waste & RTO. |
-| `scale` | **Scale** | ₹12,999 / mo | ₹2,340 | ₹15,339 | **Up to 5 Stores** | Unlimited | 1,000 credits | High-volume merchants requiring cross-store rollups. |
-
-### Business Rules Codified
-- **Founder Master Access:** The founding user is permanently configured as the master administrator with non-revocable permissions.
-- **Store Slot Entitlements:** The subscribed plan directly dictates the maximum active stores in `organizations.max_stores`.
-- **Tax Compliance:** Automatically applies 18% GST (CGST 9% + SGST 9%) for B2B input tax credit invoices.
+This module makes pricing crystal clear. Founders can compare what is included in each plan, see transparent Indian Rupee (₹) pricing, and select the tier that fits their business before moving to payment.
 
 ---
 
-## 3. Data Contracts & Database Modeling
+## 2. What Does It Do for the User?
 
-### 3.1 TypeScript Domain Models (`src/lib/subscription/plans.ts`)
+Here is the founder's journey through this module:
+
+```text
+[ Onboarding Finished ] ──> [ Compare 3 Tiers ] ──> [ Smooth Interactive Hover ] ──> [ Select Plan ] ──> [ Next: Payment Checkout ]
+```
+
+### The 3 Subscription Tiers at a Glance
+
+| Plan Name | Price (₹ / Month) | Stores Allowed | Team Seats | Key Capabilities Included |
+| :--- | :--- | :--- | :--- | :--- |
+| **Starter** | **₹2,499** | **1 Store** | 2 Seats | • Daily Shopify order & inventory sync<br>• Core gross & net profit dashboard<br>• Standard courier RTO tracking<br>• 500 AI Intelligence credits |
+| **Growth** *(Recommended)* | **₹5,999** | **Up to 3 Stores** | 5 Seats | • Hourly sync frequency<br>• Blended Meta/Google ROAS tracking<br>• Customer cohort retention analysis<br>• Automated RTO risk alerts<br>• 2,500 AI Intelligence credits |
+| **Scale** | **₹12,999** | **Up to 5 Stores** | 15 Seats | • Real-time live webhook ingestion<br>• Multi-store unified holding consolidation<br>• Custom COGS allocation matrices<br>• Priority Slack/WhatsApp tech support<br>• 10,000 AI Intelligence credits |
+
+---
+
+## 3. User Experience & Interactive Highlights
+
+1. **Fluid Traveling Green Selection Highlight:**
+   - Instead of abruptly blinking when a user hovers between plans, a smooth green border and "Recommended" indicator glide continuously between the cards.
+   - It feels like a single physical badge traveling smoothly across the screen, creating a premium fintech feel.
+2. **De-Emphasized AI Visuals:**
+   - Rather than overwhelming founders with confusing AI terminology, the plans focus on real D2C business fundamentals: **store limits, user seats, and profit visibility**. AI capabilities are presented cleanly as credits.
+3. **Transparent Indian GST Calculation:**
+   - All prices clearly state `+ 18% GST applicable at checkout`. Brand owners with a valid GSTIN know they can claim full Input Tax Credit (ITC).
+
+---
+
+## 4. Under the Hood: Technical Architecture
+
+### 4.1 Plan Selection & State Transition Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Founder as Brand Founder
+    participant UI as Subscription Page (/subscription)
+    participant State as Client State (activePlanId)
+    participant Edge as Edge Middleware
+    participant Payment as Payment Checkout (/payment)
+
+    Founder->>UI: Hovers or focuses on a plan card
+    UI->>State: Updates activePlanId (starter | growth | scale)
+    State-->>UI: Smooth hardware-accelerated glide to target card
+    Founder->>UI: Clicks "Select Plan" CTA button
+    UI->>Payment: Navigates to /payment?plan={planId}
+    Payment->>Edge: Inspects session & onboarding status
+    Edge-->>Payment: Allows access to payment checkout
+```
+
+### 4.2 Shared Traveling Highlight Engine
+The dynamic recommendation treatment uses an absolutely positioned HTML element with hardware-accelerated CSS transforms:
+- Tracks `activePlanId` ('starter', 'growth', or 'scale').
+- Calculates target position using CSS grid coordinates.
+- Uses `translate3d()` and custom easing curve `cubic-bezier(0.2, 0.8, 0.2, 1)` for 60fps performance without DOM repaints.
+- When the cursor leaves the cards, the highlight smoothly returns to the default **Growth (Recommended)** plan.
+
+---
+
+## 5. Database Schema & Data Blueprint
+
+Subscription states and allocations are tracked in `public.subscriptions`:
+
+### 5.1 Subscriptions Table DDL (`public.subscriptions`)
+
+```sql
+CREATE TABLE IF NOT EXISTS public.subscriptions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  org_id UUID REFERENCES public.organizations(id) ON DELETE CASCADE,
+  plan_id TEXT NOT NULL,                     -- 'starter' | 'growth' | 'scale'
+  status TEXT NOT NULL DEFAULT 'inactive',  -- 'inactive' | 'active' | 'past_due' | 'canceled'
+  billing_cycle TEXT NOT NULL DEFAULT 'monthly',
+  base_price_inr NUMERIC(10, 2) NOT NULL,
+  gst_tax_inr NUMERIC(10, 2) NOT NULL,
+  total_price_inr NUMERIC(10, 2) NOT NULL,
+  store_limit INTEGER NOT NULL,              -- 1, 3, or 5
+  team_seats INTEGER NOT NULL,               -- 2, 5, or 15
+  ai_credits_monthly INTEGER NOT NULL,       -- 500, 2500, or 10000
+  current_period_start TIMESTAMPTZ,
+  current_period_end TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Search Indexes
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON public.subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON public.subscriptions(status);
+```
+
+### 5.2 Plan Specification Constants
+The pricing matrix is codified in `src/lib/constants/subscriptions.ts`:
 
 ```typescript
 export interface SubscriptionPlan {
   id: 'starter' | 'growth' | 'scale';
   name: string;
-  tagline: string;
-  priceMonthlyINR: number;
-  storesAllowed: number;
-  usersAllowed: number | 'Unlimited';
-  aiCreditsMonthly: number;
-  isPopular?: boolean;
-  badge?: string;
+  monthlyPrice: number; // in INR (₹)
+  storeLimit: number;
+  userLimit: number;
+  aiCredits: number;
+  isRecommended: boolean;
   features: string[];
-  description: string;
-}
-
-export interface BillingBreakdown {
-  subtotalINR: number;
-  gstRate: string; // '18%'
-  gstAmountINR: number;
-  totalAmountINR: number;
 }
 ```
 
-### 3.2 Relational Database Schema Blueprint (`public.subscriptions` & `public.organizations`)
+---
 
-While active subscription state is synchronized to `auth.users.raw_user_meta_data` for edge speed, the persistent multi-tenant schema is modeled in PostgreSQL:
+## 6. Security, RLS & Edge Route Protection
+
+### Row Level Security (RLS)
+The `public.subscriptions` table protects customer subscription data:
 
 ```sql
--- 1. Organizations Table (Root Tenant Entity)
-CREATE TABLE IF NOT EXISTS public.organizations (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT NOT NULL,
-  brand_id UUID REFERENCES public.business_profiles(id) ON DELETE CASCADE,
-  gst_number TEXT,
-  max_stores INTEGER NOT NULL DEFAULT 1,
-  max_users INTEGER NOT NULL DEFAULT 2,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- 2. Subscriptions Table (Active Commercial Contracts)
-CREATE TABLE IF NOT EXISTS public.subscriptions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  org_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
-  plan_id TEXT NOT NULL CHECK (plan_id IN ('starter', 'growth', 'scale')),
-  status TEXT NOT NULL CHECK (status IN ('active', 'past_due', 'canceled', 'trialing')),
-  price_monthly_inr INTEGER NOT NULL,
-  stores_allowed INTEGER NOT NULL,
-  users_allowed INTEGER, -- NULL denotes Unlimited
-  ai_credits_monthly INTEGER NOT NULL,
-  current_period_start TIMESTAMPTZ NOT NULL,
-  current_period_end TIMESTAMPTZ NOT NULL,
-  cancel_at_period_end BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT unique_org_subscription UNIQUE(org_id)
-);
-
--- RLS Policies for Tenant Protection
-ALTER TABLE public.organizations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Members can view own organization subscription" ON public.subscriptions
-  FOR SELECT USING (
-    org_id IN (
-      SELECT id FROM public.organizations WHERE brand_id IN (
-        SELECT id FROM public.business_profiles WHERE user_id = auth.uid()
-      )
-    )
-  );
+-- Users can only view their own subscription status
+CREATE POLICY "Users can view own subscription" ON public.subscriptions
+  FOR SELECT USING (auth.uid() = user_id);
+
+-- Only backend system services can insert or modify subscriptions
+CREATE POLICY "System service can manage subscriptions" ON public.subscriptions
+  FOR ALL USING (auth.role() = 'service_role');
 ```
+
+### Edge Route Guarding Rules
+- **Prerequisite Gate:** An authenticated user who has NOT completed onboarding (`onboarding_status != 'completed'`) cannot access `/subscription`. Edge Middleware automatically redirects them to `/onboarding`.
+- **Skip Protection:** A user on `/subscription` cannot skip straight to `/dashboard` by manually typing the URL. If `status != 'active'`, Edge Middleware blocks dashboard entry.
 
 ---
 
-## 4. UI/UX Interaction & Shared Animation Architecture
+## 7. Key Files & Code Locations
 
-The subscription page is located at [`src/app/(subscription)/subscription/page.tsx`](file:///d:/StartUp/NexoraPad/src/app/(subscription)/subscription/page.tsx).
-
-```mermaid
-graph LR
-    Plan1["Plan 1: Starter<br/>(1 Store • ₹2,499)"]
-    Plan2["Plan 2: Growth<br/>(Default Choice • ₹5,999)"]
-    Plan3["Plan 3: Scale<br/>(5 Stores • ₹12,999)"]
-    
-    Frame["Shared Traveling Highlight Frame<br/>[border-2 border-#008060 + Recommended Marker]"]
-    
-    Frame -.->|Hover / Focus| Plan1
-    Frame ===>|Default State| Plan2
-    Frame -.->|Hover / Focus| Plan3
-```
-
-### 4.1 Shared Traveling Highlight Engine
-- **Hardware Acceleration:** Instead of abrupt CSS class additions on individual cards, an absolutely positioned shared element wraps the active card:
-  ```tsx
-  <div
-    className="hidden md:block absolute pointer-events-none z-20 rounded-[var(--radius-lg)] border-2 border-[var(--primary)] shadow-[0_12px_32px_rgba(0,128,96,0.16)] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
-    style={{
-      transform: `translate3d(${frameStyle.left}px, ${frameStyle.top}px, 0)`,
-      width: `${frameStyle.width}px`,
-      height: `${frameStyle.height}px`,
-    }}
-  >
-    {/* Dynamic Recommended Marker */}
-    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold tracking-wider uppercase shadow-sm flex items-center gap-1.5">
-      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-      <span>Recommended</span>
-    </div>
-  </div>
-  ```
-- **Coordinated Marker Movement:** The "Recommended" marker is attached to the moving frame, gliding synchronously with the green border between cards.
-- **Receded Default Marker:** When hovering Plan 1 or Plan 3, Plan 2 renders a subtle receded badge (`opacity-70 scale-90 bg-[#FAFBFB] text-muted`), preserving its identity as the baseline recommended tier.
-- **Keyboard Navigation:** Each card has `tabIndex={0}` and triggers `setActivePlanId(plan.id)` on `onFocus`.
-- **Button Synchronization:** The active card's CTA transitions to `variant="primary"` while inactive cards remain `variant="outline"`.
-
----
-
-## 5. Security & Route Access Rules
-
-Enforced via Next.js Edge Middleware ([`src/lib/supabase/middleware.ts`](file:///d:/StartUp/NexoraPad/src/lib/supabase/middleware.ts)):
-- **Unauthenticated Users:** 307-redirected to `/login?redirect=%2Fsubscription`.
-- **Incomplete Onboarding:** 307-redirected to `/onboarding`.
-- **Active Subscribed Users:** Directed forward to `/dashboard`.
-- Clicking **"Select Plan"** navigates directly to [`/payment?plan=[id]`](file:///d:/StartUp/NexoraPad/src/app/(subscription)/payment/page.tsx).
+| Component | File Path | Role |
+| :--- | :--- | :--- |
+| **Subscription Page** | `src/app/(subscription)/subscription/page.tsx` | Main pricing presentation and interactive plan cards |
+| **Plan Constants** | `src/lib/constants/subscriptions.ts` | Source of truth for tier prices, quotas, and capabilities |
+| **Edge Guard** | `src/lib/supabase/middleware.ts` | Enforces onboarding completion before accessing plans |
