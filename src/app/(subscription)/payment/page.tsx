@@ -190,11 +190,46 @@ function PaymentContent() {
 
   if (loadingInitial) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)] gap-3">
-        <Loader2 className="w-8 h-8 text-[var(--primary)] animate-spin" />
-        <p className="text-xs text-[var(--text-muted)] font-medium">
-          Preparing checkout...
-        </p>
+      <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 animate-pulse">
+        <header className="w-full max-w-5xl mx-auto flex items-center justify-between pb-6 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-[var(--border-subtle)]" />
+            <div className="w-32 h-6 rounded bg-[var(--border-subtle)]" />
+          </div>
+          <div className="w-24 h-4 rounded bg-[var(--border-subtle)]" />
+        </header>
+
+        <main className="w-full max-w-5xl mx-auto my-auto py-6 space-y-6">
+          <div className="space-y-2">
+            <div className="w-64 h-8 rounded-lg bg-[var(--border-subtle)]" />
+            <div className="w-96 h-4 rounded bg-[var(--border-subtle)]" />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="p-6 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">
+                <div className="w-32 h-5 rounded bg-[var(--border-subtle)]" />
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="h-20 rounded-xl bg-[var(--bg-surface-subtle)]" />
+                  <div className="h-20 rounded-xl bg-[var(--bg-surface-subtle)]" />
+                  <div className="h-20 rounded-xl bg-[var(--bg-surface-subtle)]" />
+                </div>
+                <div className="h-28 rounded-xl bg-[var(--bg-surface-subtle)]" />
+              </div>
+            </div>
+            <div className="lg:col-span-5">
+              <div className="p-6 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">
+                <div className="w-40 h-6 rounded bg-[var(--border-subtle)]" />
+                <div className="h-32 rounded-xl bg-[var(--bg-surface-subtle)]" />
+                <div className="w-full h-11 rounded-xl bg-[var(--border-subtle)]" />
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer className="w-full max-w-5xl mx-auto pt-6 border-t border-[var(--border-subtle)] flex items-center justify-between">
+          <div className="w-48 h-3 rounded bg-[var(--border-subtle)]" />
+        </footer>
       </div>
     );
   }
@@ -247,16 +282,17 @@ function PaymentContent() {
               </p>
             </div>
 
-            {/* Official Digital Invoice Receipt Card */}
-            <div className="p-5 rounded-[var(--radius-md)] bg-[#FAFBFB] border border-[#E1E3E5] text-left space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#E1E3E5]">
-                <span className="font-semibold text-[var(--text-primary)] uppercase tracking-wider text-[11px]">
-                  Tax Invoice & Receipt
-                </span>
-                <span className="px-2 py-0.5 rounded bg-[#EDEEEF] font-mono text-[10px] font-semibold text-[var(--text-secondary)]">
-                  PAID
-                </span>
-              </div>
+            {/* Official Digital Invoice Receipt Card with Double-Bezel depth */}
+            <div className="double-bezel text-left">
+              <div className="double-bezel-inner space-y-3 text-xs">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#E1E3E5]">
+                  <span className="font-semibold text-[var(--text-primary)] uppercase tracking-wider text-[11px]">
+                    Tax Invoice & Receipt
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[var(--primary-tint)] font-mono text-[10px] font-bold text-[var(--primary)] border border-[var(--status-success-border)]">
+                    PAID • AUTHORIZED
+                  </span>
+                </div>
 
               <div className="flex justify-between items-center text-[var(--text-secondary)]">
                 <span>Transaction Reference</span>
@@ -303,6 +339,7 @@ function PaymentContent() {
                 </span>
               </div>
             </div>
+          </div>
 
             {/* Countdown Auto-Redirect & CTA */}
             <div className="space-y-3 pt-2">
@@ -557,23 +594,23 @@ function PaymentContent() {
                             value={upiId}
                             onChange={(e) => setUpiId(e.target.value)}
                             placeholder="merchant@okhdfcbank"
-                            className="flex-1 h-9 px-3 rounded-[var(--radius-md)] bg-white border border-[#C9CCCF] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
+                            className="flex-1 h-11 min-h-[44px] px-3.5 rounded-xl bg-white border border-[#C9CCCF] text-sm font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
                           />
-                          <div className="px-3 h-9 rounded-[var(--radius-md)] bg-white border border-[#C9CCCF] flex items-center gap-1 text-[11px] font-semibold text-[var(--primary)]">
-                            <Check className="w-3 h-3" />
+                          <div className="px-3.5 h-11 min-h-[44px] rounded-xl bg-white border border-[#C9CCCF] flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)]">
+                            <Check className="w-3.5 h-3.5" />
                             <span>Verified</span>
                           </div>
                         </div>
 
                         {/* Quick UPI Providers */}
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                          <span className="text-[10px] text-[var(--text-muted)] font-medium">Popular handles:</span>
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          <span className="text-[11px] text-[var(--text-muted)] font-medium">Popular handles:</span>
                           {['@okhdfcbank', '@okicici', '@paytm', '@ybl'].map((handle) => (
                             <button
                               key={handle}
                               type="button"
                               onClick={() => setUpiId(`merchant${handle}`)}
-                              className="px-2 py-0.5 rounded bg-white border border-[#E1E3E5] text-[10px] font-mono text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg bg-white border border-[#E1E3E5] text-xs font-mono text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors cursor-pointer min-h-[38px] flex items-center"
                             >
                               {handle}
                             </button>
@@ -582,7 +619,7 @@ function PaymentContent() {
                       </>
                     ) : (
                       /* QR Code Scan Mode */
-                      <div className="p-4 rounded-[var(--radius-md)] bg-white border border-[#E1E3E5] flex flex-col items-center justify-center text-center space-y-2">
+                      <div className="p-4 rounded-xl bg-white border border-[#E1E3E5] flex flex-col items-center justify-center text-center space-y-2">
                         <div className="w-32 h-32 p-2 rounded-lg bg-white border-2 border-[var(--primary)] flex items-center justify-center shadow-xs">
                           <QrCode className="w-24 h-24 text-[var(--text-primary)]" />
                         </div>
@@ -610,7 +647,7 @@ function PaymentContent() {
                           value={cardNumber}
                           onChange={(e) => setCardNumber(e.target.value)}
                           placeholder="•••• •••• •••• 4242"
-                          className="w-full h-9 pl-3 pr-20 rounded-[var(--radius-md)] bg-white border border-[#C9CCCF] text-xs font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
+                          className="w-full h-11 min-h-[44px] pl-3.5 pr-20 rounded-xl bg-white border border-[#C9CCCF] text-sm font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
                         />
                         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[10px] font-bold text-[var(--text-muted)]">
                           <span className="px-1.5 py-0.5 rounded bg-[#EDEEEF]">VISA</span>
@@ -629,7 +666,7 @@ function PaymentContent() {
                           value={cardExpiry}
                           onChange={(e) => setCardExpiry(e.target.value)}
                           placeholder="MM / YY"
-                          className="w-full h-9 px-3 rounded-[var(--radius-md)] bg-white border border-[#C9CCCF] text-xs font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
+                          className="w-full h-11 min-h-[44px] px-3.5 rounded-xl bg-white border border-[#C9CCCF] text-sm font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
                         />
                       </div>
 
@@ -644,7 +681,7 @@ function PaymentContent() {
                             maxLength={4}
                             onChange={(e) => setCardCvv(e.target.value)}
                             placeholder="•••"
-                            className="w-full h-9 pl-3 pr-8 rounded-[var(--radius-md)] bg-white border border-[#C9CCCF] text-xs font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
+                            className="w-full h-11 min-h-[44px] pl-3.5 pr-8 rounded-xl bg-white border border-[#C9CCCF] text-sm font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
                           />
                           <Lock className="w-3.5 h-3.5 text-[var(--text-muted)] absolute right-2.5 top-1/2 -translate-y-1/2" />
                         </div>
@@ -660,7 +697,7 @@ function PaymentContent() {
                         value={cardHolder}
                         onChange={(e) => setCardHolder(e.target.value)}
                         placeholder="Founder Full Name"
-                        className="w-full h-9 px-3 rounded-[var(--radius-md)] bg-white border border-[#C9CCCF] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
+                        className="w-full h-11 min-h-[44px] px-3.5 rounded-xl bg-white border border-[#C9CCCF] text-sm font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
                       />
                     </div>
                   </div>

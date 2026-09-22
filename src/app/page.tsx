@@ -159,26 +159,40 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)] gap-3">
-        <Loader2 className="w-8 h-8 text-[var(--primary)] animate-spin" />
-        <p className="text-xs text-[var(--text-muted)] font-medium">
-          Loading workspace...
-        </p>
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[var(--bg-canvas)] p-6">
+        <div className="w-full max-w-md space-y-4">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <div className="w-8 h-8 rounded-xl bg-[var(--primary)] flex items-center justify-center text-white font-bold text-base shadow-sm">
+              N
+            </div>
+            <span className="font-bold tracking-tight text-lg text-[var(--text-primary)]">
+              Nexora<span className="text-[var(--primary)]">Pad</span>
+            </span>
+          </div>
+          <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-4">
+            <div className="h-4 w-32 bg-[var(--border-subtle)] animate-pulse rounded" />
+            <div className="h-10 w-full bg-[var(--border-subtle)]/70 animate-pulse rounded-xl" />
+            <div className="h-4 w-48 bg-[var(--border-subtle)]/60 animate-pulse rounded" />
+          </div>
+          <p className="text-center text-xs text-[var(--text-muted)] font-medium">
+            Loading your commerce intelligence workspace...
+          </p>
+        </div>
       </div>
     );
   }
 
-  // Unauthenticated Guest Hero State
+  // Unauthenticated Guest Hero State — Asymmetrical Editorial & Bento Layout
   if (!workspace) {
     return (
-      <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8">
+      <div className="min-h-[100dvh] flex flex-col justify-between bg-[var(--bg-canvas)] p-4 sm:p-6 md:p-10">
         <header className="w-full max-w-6xl mx-auto flex items-center justify-between pb-8">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[var(--primary)] flex items-center justify-center text-white font-bold text-base shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[var(--primary)] flex items-center justify-center text-white font-extrabold text-base shadow-sm">
               N
             </div>
             <div className="flex items-center">
-              <span className="font-bold tracking-tight text-lg text-[var(--text-primary)]">
+              <span className="font-extrabold tracking-tight text-xl text-[var(--text-primary)]">
                 Nexora<span className="text-[var(--primary)]">Pad</span>
               </span>
             </div>
@@ -186,91 +200,185 @@ export default function HomePage() {
 
           <div className="flex items-center gap-3">
             <Link href="/login">
-              <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="md">
                 Sign In
               </Button>
             </Link>
             <Link href="/signup">
-              <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+              <Button
+                variant="primary"
+                size="md"
+                buttonInButton
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+              >
                 Get Started
               </Button>
             </Link>
           </div>
         </header>
 
-        <main id="main-content" className="w-full max-w-4xl mx-auto my-auto space-y-12 text-center py-8">
-          <div className="space-y-4 max-w-2xl mx-auto">
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
-              Operational Clarity & True Profit for Modern D2C Brands
-            </h1>
+        <main id="main-content" className="w-full max-w-6xl mx-auto my-auto space-y-16 py-6 md:py-12">
+          {/* Asymmetrical Split-Screen Hero */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center text-left">
+            {/* Left Column: Typographic Value Proposition */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[var(--primary-tint)] border border-[var(--status-success-border)] text-xs font-semibold text-[var(--primary)] tracking-wide">
+                <span className="pulse-dot" />
+                <span className="uppercase text-[11px] tracking-wider">Commerce Rail Operating System</span>
+              </div>
 
-            <p className="text-base text-[var(--text-secondary)] leading-relaxed max-w-xl mx-auto">
-              Centralized ingestion across Shopify, Meta Ads, payment gateways, and logistics. Stop RTO bleed, eliminate marketing waste, and understand your real net profit.
-            </p>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.12]">
+                Operational Clarity & True Profit for Modern D2C Brands
+              </h1>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-              <Link href="/signup" className="w-full sm:w-auto">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="w-full sm:w-auto px-8 shadow-[var(--shadow-xs)] font-semibold"
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                >
-                  Create Merchant Account
-                </Button>
-              </Link>
+              <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl">
+                Centralized ingestion across Shopify, Meta Ads, payment gateways, and couriers. Eliminate marketing waste, stop RTO bleed, and know your exact net margin in real time.
+              </p>
 
-              <Link href="/login" className="w-full sm:w-auto">
-                <Button variant="outline" size="lg" className="w-full sm:w-auto px-8 font-semibold">
-                  Sign In to Workspace
-                </Button>
-              </Link>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                <Link href="/signup">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    buttonInButton
+                    className="w-full sm:w-auto px-7 font-bold shadow-md"
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
+                  >
+                    Start Your Profit Engine
+                  </Button>
+                </Link>
+
+                <Link href="/login">
+                  <Button variant="outline" size="lg" className="w-full sm:w-auto px-7 font-semibold">
+                    Sign In to Workspace
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Column: Double-Bezel Live Intelligence Reconciliation Card */}
+            <div className="lg:col-span-5">
+              <div className="double-bezel hover-lift">
+                <div className="double-bezel-inner p-6 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+                    <div className="flex items-center gap-2">
+                      <span className="pulse-dot" />
+                      <span className="text-xs font-bold text-[var(--text-primary)]">
+                        Live Reconciliation Sandbox
+                      </span>
+                    </div>
+                    <Badge variant="success" className="text-[10px] font-bold">
+                      VERIFIED RLS
+                    </Badge>
+                  </div>
+
+                  <div className="space-y-2.5 text-xs">
+                    <div className="flex justify-between items-center text-[var(--text-secondary)]">
+                      <span>Gross Sales (Shopify Delivered)</span>
+                      <span className="font-mono font-bold text-[var(--text-primary)]">₹14,73,291</span>
+                    </div>
+                    <div className="flex justify-between items-center text-[var(--text-secondary)]">
+                      <span>Manufacturing COGS</span>
+                      <span className="font-mono text-[var(--status-error-text)]">- ₹4,86,180</span>
+                    </div>
+                    <div className="flex justify-between items-center text-[var(--text-secondary)]">
+                      <span>Meta & Google Ad Spend</span>
+                      <span className="font-mono text-[var(--status-error-text)]">- ₹3,21,450</span>
+                    </div>
+                    <div className="flex justify-between items-center text-[var(--text-secondary)]">
+                      <span>Courier Logistics & RTO Bleed</span>
+                      <span className="font-mono text-[var(--status-warning-text)]">- ₹1,02,840</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between">
+                    <div>
+                      <span className="text-[11px] font-medium text-[var(--text-muted)] block">True Net Profit</span>
+                      <span className="text-2xl font-black text-[var(--primary)] font-mono">₹5,62,821</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[11px] font-medium text-[var(--text-muted)] block">Net Margin</span>
+                      <span className="text-sm font-bold text-[var(--status-success-text)] font-mono">+38.2%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Operational OS Feature Highlights */}
+          {/* Asymmetric Bento 2.0 Feature Highlights */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left pt-6">
-            <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)]">
-                <TrendingUp className="w-5 h-5" />
+            {/* Bento Box 1: Col-span 2 — True Net Profit Engine */}
+            <div className="md:col-span-2 p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] hover-lift space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="w-11 h-11 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)] shadow-sm">
+                  <TrendingUp className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-mono text-[var(--text-muted)]">Single Source of Truth</span>
               </div>
-              <h3 className="font-bold text-sm text-[var(--text-primary)]">
-                True Net Profit Engine
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Automated reconciliation subtracting COGS, Meta/Google ad spend, courier logistics, gateway fees, and taxes from real delivered sales.
-              </p>
+              <div className="space-y-1.5">
+                <h3 className="font-bold text-base text-[var(--text-primary)]">
+                  Automated Multi-Channel Net Profit Reconciliation
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-xl">
+                  Reconciles gross sales against product bills-of-materials (COGS), multi-ad network spend, courier NDR losses, and gateway deductions. Stop flying blind on revenue.
+                </p>
+              </div>
             </div>
 
-            <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)]">
+            {/* Bento Box 2: Col-span 1 — RTO Prevention */}
+            <div className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] hover-lift space-y-4">
+              <div className="w-11 h-11 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)] shadow-sm">
                 <Truck className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-sm text-[var(--text-primary)]">
-                RTO & NDR Prevention
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Courier webhook ingestion and non-delivery reports (NDR) mapped directly against ad campaign spend to cut high-risk return bleed.
-              </p>
+              <div className="space-y-1.5">
+                <h3 className="font-bold text-sm text-[var(--text-primary)]">
+                  RTO & NDR Prevention
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  Real-time webhook ingestion for courier non-delivery reports (NDR). Identifies repeat-return postcodes to protect margins before dispatch.
+                </p>
+              </div>
             </div>
 
-            <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)]">
-                <ShieldCheck className="w-5 h-5" />
+            {/* Bento Box 3: Col-span 1 — Storefront Ingestion Stream */}
+            <div className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] hover-lift space-y-4">
+              <div className="w-11 h-11 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)] shadow-sm">
+                <Layers className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-sm text-[var(--text-primary)]">
-                Tenant-Isolated Architecture
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                1 GSTIN = 1 Brand = 1 Account. Built on PostgreSQL Row Level Security (RLS) guaranteeing total brand data isolation.
-              </p>
+              <div className="space-y-1.5">
+                <h3 className="font-bold text-sm text-[var(--text-primary)]">
+                  Storefront Ingestion Stream
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  Deep Shopify Admin REST and GraphQL integration with automated HMAC signature verification for seamless live order processing.
+                </p>
+              </div>
+            </div>
+
+            {/* Bento Box 4: Col-span 2 — Tenant-Isolated Architecture */}
+            <div className="md:col-span-2 p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] hover-lift space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="w-11 h-11 rounded-xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)] shadow-sm">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-mono text-[var(--text-muted)]">1 GSTIN = 1 Workspace</span>
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="font-bold text-base text-[var(--text-primary)]">
+                  Tenant-Isolated PostgreSQL Architecture
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-xl">
+                  Built on strict PostgreSQL Row Level Security (RLS) policies. Every query is scoped to your organization, guaranteeing 100% confidential data boundaries.
+                </p>
+              </div>
             </div>
           </div>
         </main>
 
         <footer className="w-full max-w-6xl mx-auto pt-8 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-muted)] gap-2">
           <span>NexoraPad • Unified Commerce Intelligence OS</span>
-          <span>Enterprise-Grade D2C Growth OS</span>
+          <span>Enterprise-Grade D2C Growth Platform</span>
         </footer>
       </div>
     );
@@ -424,19 +532,19 @@ export default function HomePage() {
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="md"
                   onClick={() => setShowDeleteModal(false)}
                   disabled={isDeleting}
                 >
-                  Cancel
+                  Close
                 </Button>
                 <Button
                   type="button"
                   variant="destructive"
-                  size="sm"
+                  size="md"
                   isLoading={isDeleting}
                   onClick={handleDeleteAllUserData}
-                  leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                  leftIcon={<Trash2 className="w-4 h-4" />}
                 >
                   Yes, Delete All My Data
                 </Button>

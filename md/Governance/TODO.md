@@ -20,6 +20,7 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **SEC-01:** Implement server-side route & stage access protection in edge middleware (`Authentication → Onboarding → Subscription → Payment → Dashboard`) preventing URL manipulation (ADR-008).
 - [x] **SUB-02:** Subscription plan shared traveling green recommendation treatment, coordinated Recommended marker, and premium fintech payment UI redesign (ADR-009).
 - [x] **UI-03:** Single-theme standardization on Commerce Rail (`#008060` & `#FFFFFF`) as universal source of truth; removed multi-theme switching and dead code (ADR-006).
+- [x] **UI-04:** 25-Skill UI/UX Systematic Overhaul: WCAG 2.2 AA 44px touch targets, double-bezel depth, asymmetric Bento layouts, motion spring curves, skeletons, toast notifications, and empty states (ADR-010).
 - [ ] **INTEG-01:** Implement Shopify Custom App connection interface & credentials encryption.
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
 - [ ] **UI-01:** Build Executive Summary Dashboard (Gross Revenue, Net Revenue, Blended ROAS, Ad Spend, True Net Profit, RTO rate).

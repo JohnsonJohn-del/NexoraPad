@@ -199,7 +199,7 @@ export function StepReview({
               onClick={() => setShowDeleteConfirm(false)}
               disabled={isDeleting}
             >
-              Cancel
+              Keep Data
             </Button>
             <Button
               type="button"
@@ -222,7 +222,7 @@ export function StepReview({
             <button
               type="button"
               onClick={() => setShowDeleteConfirm(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--status-error-text)] hover:underline cursor-pointer transition-colors p-1"
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--status-error-text)] hover:underline cursor-pointer transition-colors px-2 py-2 rounded-lg"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete My Data</span>

@@ -381,17 +381,50 @@ export default function OnboardingPage() {
 
   if (loadingInitial) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)]">
-        <Loader2 className="w-8 h-8 text-[var(--primary)] animate-spin" />
-        <p className="text-xs text-[var(--text-secondary)] mt-3">
-          Loading your onboarding workspace...
-        </p>
+      <div className="min-h-[100dvh] flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 animate-pulse">
+        <header className="w-full max-w-4xl mx-auto flex items-center justify-between pb-6">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[var(--border-subtle)]" />
+            <div className="w-24 h-5 rounded bg-[var(--border-subtle)]" />
+          </div>
+          <div className="w-20 h-9 rounded-md bg-[var(--border-subtle)]" />
+        </header>
+
+        <main className="w-full max-w-2xl mx-auto my-auto py-4 space-y-6">
+          {/* Step Indicator Skeleton */}
+          <div className="flex items-center justify-between gap-4 py-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex flex-col items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[var(--border-subtle)]" />
+                <div className="w-16 h-3 rounded bg-[var(--border-subtle)] hidden sm:block" />
+              </div>
+            ))}
+          </div>
+
+          {/* Form Card Skeleton */}
+          <div className="p-6 sm:p-8 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5">
+            <div className="space-y-2">
+              <div className="w-48 h-6 rounded bg-[var(--border-subtle)]" />
+              <div className="w-72 h-4 rounded bg-[var(--border-subtle)]" />
+            </div>
+            <div className="space-y-4 pt-2">
+              <div className="h-11 rounded-xl bg-[var(--bg-surface-subtle)]" />
+              <div className="h-11 rounded-xl bg-[var(--bg-surface-subtle)]" />
+              <div className="h-11 rounded-xl bg-[var(--bg-surface-subtle)]" />
+            </div>
+            <div className="w-36 h-11 rounded-xl bg-[var(--border-subtle)] ml-auto" />
+          </div>
+        </main>
+
+        <footer className="w-full max-w-4xl mx-auto pt-6 border-t border-[var(--border-subtle)] flex items-center justify-between">
+          <div className="w-48 h-3 rounded bg-[var(--border-subtle)]" />
+        </footer>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 transition-colors">
+    <div className="min-h-[100dvh] flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 transition-colors">
       {/* Top Application Header */}
       <header className="w-full max-w-4xl mx-auto flex items-center justify-between pb-6">
         <div className="flex items-center gap-2.5">
@@ -408,8 +441,9 @@ export default function OnboardingPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded-md hover:bg-[var(--bg-surface-subtle)] border border-transparent hover:border-[var(--border-subtle)] transition-colors cursor-pointer"
+            className="min-h-[44px] flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded-lg hover:bg-[var(--bg-surface-subtle)] border border-transparent hover:border-[var(--border-subtle)] transition-colors cursor-pointer"
             title="Sign Out"
+            aria-label="Sign Out of session"
           >
             <LogOut className="w-4 h-4" />
             <span className="hidden sm:inline">Sign Out</span>

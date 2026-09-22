@@ -9,6 +9,36 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-22 (20:25 IST)
+
+### Added
+* Motion & animation physics tokens (`--duration-fast`, `--duration-normal`, `--ease-spring`, `--ease-out`) and concentric border-radius tokens (`--radius-card-outer: 18px`, `--radius-card-inner: 12px`) in `src/app/globals.css`.
+* `framer-motion` package integrated for physics-based spring transitions.
+* New UI component primitives:
+  - `src/components/ui/skeleton.tsx`: Layout-shaped pulse skeletons (`Skeleton`, `MetricCardSkeleton`, `FormFieldSkeleton`, `TableRowSkeleton`).
+  - `src/components/ui/empty-state.tsx`: Standardized empty state component with 44px icon container and clear action CTA.
+  - `src/components/ui/toast.tsx`: Application-wide `ToastProvider` and `useToast` hook with polite ARIA accessibility.
+
+### Changed
+* **UI Primitives Hardening:**
+  - `Button`: All button sizes (`sm`, `md`, `lg`) enforced with WCAG 2.2 AA compliant 44×44px minimum touch targets, `buttonInButton` micro-interaction variant, and tactile `active:scale-[0.98]`.
+  - `Card`: Added `doubleBezel` prop and `interactive` state.
+  - `Input`: Enlarged password show/hide button to 40×40px hit area, rounded corners to `rounded-xl`, and polite error announcements.
+* **Landing Page (`src/app/page.tsx`):**
+  - Replaced center-bias layout with Asymmetrical Editorial Hero featuring a live Double-Bezel Reconciliation Card with real D2C margin breakdowns.
+  - Replaced symmetric 3-column features with an Asymmetric Bento 2.0 Grid with perpetual live pulse dots and organic messy figures.
+  - Replaced naked spinner with layout-accurate skeleton loader.
+* **Temporary Dashboard (`src/components/temporary-dashboard/temporary-dashboard-view.tsx`):**
+  - Upgraded metrics grid to an Asymmetrical Bento Grid with a Double-Bezel 30-Day True Net Profit hero card (₹3,41,890 / 23.1% margin).
+  - Enforced 44px min-height touch targets on all interactive actions.
+* **Onboarding & Subscription Pages:**
+  - Hardened checkbox touch target hit areas to 44px in `step-review.tsx` and `signup/page.tsx`.
+  - Replaced ambiguous "Cancel" actions with clear, merchant-focused labels ("Keep Data", "Close").
+  - Replaced naked loading spinners with layout-accurate skeleton loaders in Onboarding, Subscription, and Payment checkout.
+  - Upgraded payment receipt card with Double-Bezel depth and 44px input touch targets.
+
+---
+
 ## 2026-09-19 (14:25 IST)
 
 ### Changed

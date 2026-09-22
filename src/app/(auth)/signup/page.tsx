@@ -285,7 +285,7 @@ export default function SignUpPage() {
             />
 
             <div className="space-y-1 pt-1">
-              <label className="flex items-start gap-2.5 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
+              <label className="min-h-[44px] px-2 py-1.5 rounded-lg hover:bg-[var(--bg-surface-subtle)] flex items-center gap-3 text-xs text-[var(--text-secondary)] cursor-pointer select-none transition-colors">
                 <input
                   type="checkbox"
                   checked={agreedToTerms}
@@ -293,7 +293,7 @@ export default function SignUpPage() {
                     setAgreedToTerms(e.target.checked);
                     if (errors.terms) setErrors((prev) => ({ ...prev, terms: '' }));
                   }}
-                  className="mt-0.5 w-4 h-4 rounded-[var(--radius-xs)] border-[var(--border-strong)] text-[var(--primary)] focus:ring-[var(--primary-ring)] cursor-pointer"
+                  className="w-4 h-4 rounded-[var(--radius-xs)] border-[var(--border-strong)] text-[var(--primary)] focus:ring-[var(--primary-ring)] cursor-pointer shrink-0"
                 />
                 <span className="leading-snug">
                   I agree to the{' '}

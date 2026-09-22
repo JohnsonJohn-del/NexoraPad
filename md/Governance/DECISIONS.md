@@ -7,6 +7,46 @@
 
 ---
 
+## ADR-010: 25-Skill UI/UX Systematic Overhaul & Ergonomic Accessibility Hardening
+* **Decision ID:** `ADR-010`
+* **Date:** 2026-09-22
+* **Status:** `Accepted`
+
+### Context
+A systematic audit across 25 UI/UX and design skill categories (including WCAG 2.2 AA accessibility, layout design, motion physics, and user feedback) identified key refinement opportunities across the application:
+1. Touch Target Compliance (WCAG 2.5.5 AA): Interactive controls (buttons, inputs, and checkboxes) required guaranteed minimum hit areas of 44×44px on mobile viewports.
+2. Motion & Feedback: Interactive elements lacked spring easing tokens, sticky hover effects occurred on mobile touch devices, and naked loading spinners lacked layout-shaped skeleton representations.
+3. Spatial Layout & Depth: The hero layout exhibited centered bias; symmetric feature grids needed conversion into an Asymmetric Bento 2.0 system with Double-Bezel elevation depth and organic e-commerce data.
+4. Microcopy & UX Polish: Ambiguous actions (such as generic "Cancel" buttons) needed clear, merchant-focused alternatives.
+
+### Decision
+1. **Design Tokens & Motion Ergonomics (`src/app/globals.css`):**
+   - Introduced motion duration and spring easing tokens (`--duration-fast`, `--duration-normal`, `--ease-spring`, `--ease-out`).
+   - Defined concentric corner radius tokens (`--radius-card-outer: 18px`, `--radius-card-inner: 12px`) and `.double-bezel` depth classes.
+   - Restricted hover-lift styles to fine pointer devices (`@media (hover: hover) and (pointer: fine)`) to eliminate sticky mobile hover artifacts.
+   - Enforced `min-h-[100dvh]` across viewports to eliminate dynamic address bar jumping.
+2. **Accessible Component Primitives (`src/components/ui/`):**
+   - **`Button`**: Enforced 44px minimum touch targets on all interactive sizes (`sm: min-h-[44px] min-w-[44px]`, `md: min-h-[44px]`, `lg: min-h-[48px]`), added tactile `active:scale-[0.98]` micro-interaction, `buttonInButton` compound variant, and `data-slot="button"`.
+   - **`Card`**: Added `doubleBezel` prop and `interactive` hover state.
+   - **`Input`**: Enlarged password visibility toggle to 40×40px, rounded corners to `rounded-xl`, and added polite live region alerts.
+   - **`Skeleton` [NEW]**: Added layout-accurate pulse loaders (`Skeleton`, `MetricCardSkeleton`, `FormFieldSkeleton`, `TableRowSkeleton`).
+   - **`EmptyState` [NEW]**: Standardized friendly empty state pattern with 44px icon containers and clear action CTAs.
+   - **`Toast` [NEW]**: Integrated application-wide `ToastProvider` and `useToast` hook for non-intrusive operational confirmations.
+3. **Screen Upgrades (Landing Page & Temporary Dashboard):**
+   - Transformed landing page hero into an Asymmetrical Editorial Layout featuring a live Double-Bezel Reconciliation Card with organic messy metrics.
+   - Replaced symmetric 3-column features with an Asymmetric Bento 2.0 Grid (Hero Net Profit, RTO Bleed Prevention, Normalized Stream, and PostgreSQL RLS Architecture).
+   - Upgraded Temporary Dashboard to an Asymmetrical Bento Grid with a Double-Bezel 30-Day True Net Profit hero card, live pulse indicators, and 44px action buttons.
+4. **Onboarding & Subscription Forms Touch Hardening:**
+   - Wrapped terms checkboxes in 44px touch targets.
+   - Replaced ambiguous "Cancel" actions with descriptive labels ("Keep Data", "Close").
+   - Replaced all naked loading spinners across Onboarding, Subscription, and Payment checkout with layout-accurate skeleton loaders.
+
+### Reason
+* Guarantees WCAG 2.2 AA accessibility compliance.
+* Elevates user trust and interface polish while strictly preserving the single Commerce Rail theme.
+
+---
+
 ## ADR-009: Subscription Shared Traveling Highlight & Premium Fintech Payment Redesign
 * **Decision ID:** `ADR-009`
 * **Date:** 2026-09-18

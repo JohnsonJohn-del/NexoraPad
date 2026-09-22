@@ -144,11 +144,47 @@ export default function SubscriptionPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)] gap-3">
-        <Loader2 className="w-8 h-8 text-[var(--primary)] animate-spin" />
-        <p className="text-xs text-[var(--text-muted)] font-medium">
-          Loading subscription options...
-        </p>
+      <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 animate-pulse">
+        <header className="w-full max-w-6xl mx-auto flex items-center justify-between pb-8">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[var(--border-subtle)]" />
+            <div className="w-24 h-5 rounded bg-[var(--border-subtle)]" />
+          </div>
+          <div className="w-20 h-9 rounded-lg bg-[var(--border-subtle)]" />
+        </header>
+
+        <main className="w-full max-w-6xl mx-auto my-auto space-y-10 py-6">
+          <div className="text-center space-y-3 max-w-2xl mx-auto">
+            <div className="w-64 h-8 rounded-lg bg-[var(--border-subtle)] mx-auto" />
+            <div className="w-96 h-4 rounded bg-[var(--border-subtle)] mx-auto" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="p-6 sm:p-7 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-6"
+              >
+                <div className="space-y-3">
+                  <div className="w-28 h-6 rounded bg-[var(--border-subtle)]" />
+                  <div className="w-48 h-4 rounded bg-[var(--border-subtle)]" />
+                  <div className="w-32 h-9 rounded bg-[var(--border-subtle)]" />
+                </div>
+                <div className="h-20 rounded-lg bg-[var(--bg-surface-subtle)]" />
+                <div className="space-y-2">
+                  <div className="w-full h-3 rounded bg-[var(--border-subtle)]" />
+                  <div className="w-3/4 h-3 rounded bg-[var(--border-subtle)]" />
+                  <div className="w-5/6 h-3 rounded bg-[var(--border-subtle)]" />
+                </div>
+                <div className="w-full h-11 rounded-xl bg-[var(--border-subtle)]" />
+              </div>
+            ))}
+          </div>
+        </main>
+
+        <footer className="w-full max-w-6xl mx-auto pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between">
+          <div className="w-48 h-3 rounded bg-[var(--border-subtle)]" />
+        </footer>
       </div>
     );
   }

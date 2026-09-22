@@ -5,11 +5,15 @@ import { cn } from '@/lib/utils';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   elevation?: 'flat' | 'raised' | 'floating';
+  doubleBezel?: boolean;
+  interactive?: boolean;
 }
 
 export function Card({
   className,
   elevation = 'raised',
+  doubleBezel = false,
+  interactive = false,
   children,
   ...props
 }: CardProps) {
@@ -19,11 +23,31 @@ export function Card({
     floating: 'bg-[var(--bg-surface-raised)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)]',
   };
 
+  const interactiveStyles = interactive
+    ? 'cursor-pointer hover-lift hover:border-[var(--primary)] hover:shadow-[var(--shadow-card-hover)]'
+    : '';
+
+  if (doubleBezel) {
+    return (
+      <div
+        data-slot="card"
+        className={cn('double-bezel', interactive && 'cursor-pointer hover-lift', className)}
+        {...props}
+      >
+        <div className={cn('double-bezel-inner p-6 md:p-8', interactiveStyles)}>
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
+      data-slot="card"
       className={cn(
-        'rounded-[var(--radius-lg)] p-6 md:p-8 transition-colors transition-shadow',
+        'rounded-2xl p-6 md:p-8 transition-colors transition-shadow duration-150',
         elevationStyles[elevation],
+        interactiveStyles,
         className
       )}
       {...props}
