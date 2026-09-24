@@ -32,14 +32,19 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 ---
 
 ## 4. Application Structure
-* **Frontend Application (`src/app/`):** Next.js App Router with TypeScript strict mode, React 19, and Tailwind CSS v4 design tokens.
-* **Theme & Styling (`src/app/globals.css`):** Commerce Rail as the single universal source of truth (`:root`). Motion curves, concentric corner radii, and double-bezel depth classes configured.
+* **Application Structure:**
+  - `src/app/(dashboard)/dashboard/`: Multi-section operational dashboard with persistent sidebar shell (`layout.tsx`), Executive Overview (`page.tsx`), Products & Inventory (`products/page.tsx`), Customer Orders (`orders/page.tsx`), Logistics & Shipments (`logistics/page.tsx`), and Marketing Ad Spend (`marketing/page.tsx`).
+  - `src/components/dashboard/`: Persistent navigation rail (`dashboard-sidebar.tsx`), top bar (`dashboard-header.tsx`), Asymmetric Bento Grid (`metrics-bento-grid.tsx`), and interactive creation modals in `modals/` (`add-product-modal`, `adjust-stock-modal`, `create-order-modal`, `add-shipment-modal`, `log-marketing-modal`).
+  - `src/lib/services/commerce-service.ts`: Dynamic Supabase aggregation service computing True Net Profit, Net Margin %, Blended ROAS, Shipping/RTO bleed, and full CRUD.
+  - `src/types/commerce.ts`: Strict TypeScript contracts for commerce models and inputs.
 * **Component Primitives (`src/components/`):** Reusable UI (`ui/`), layouts (`layout/`), auth widgets (`auth/`), and onboarding steps (`onboarding/`). Includes WCAG 2.2 AA compliant `Button` (44px min hit areas), `Card` with double-bezel depth, `Input` with enlarged toggle, `Skeleton` loaders, `EmptyState`, and `ToastProvider`.
 * **Validation & Domain Utilities (`src/lib/validation/`):** `auth.ts` (email/password strength), `onboarding.ts` (Indian Mobile, GSTIN, PAN, URL), `utils.ts`.
 * **Infrastructure Layer (`src/lib/supabase/`):** Supabase SSR browser client (`client.ts`) and server client (`server.ts`).
 * **Governance Layer:** Fully established in [`md/Governance/`](file:///d:/StartUp/NexoraPad/md/Governance) (`PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
 * **Documentation Layer:** Centralized in [`md/Antigravity/`](file:///d:/StartUp/NexoraPad/md/Antigravity) including master context [PROJECT_CONTEXT.md](file:///d:/StartUp/NexoraPad/md/Antigravity/PROJECT_CONTEXT.md), [requirements.md](file:///d:/StartUp/NexoraPad/md/Antigravity/requirements.md), and PRDs.
-* **Database Migrations (`supabase/migrations/`):** User profile and onboarding schema in `20260915_auth_onboarding_schema.sql`.
+* **Database Migrations (`supabase/migrations/`):**
+  - `20260915_auth_onboarding_schema.sql`: User profile and onboarding schema.
+  - `20260924_commerce_operations_schema.sql`: Multi-tenant commerce schema (`products`, `inventory_logs`, `orders`, `order_items`, `shipments`, `marketing_spends`) with RLS and automated stock deduction triggers.
 
 ---
 
@@ -62,13 +67,12 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 - [x] Subscription plan system implemented with 3 Indian pricing plans (Starter ₹2,499, Growth ₹5,999, Scale ₹12,999) adhering to store limits (1, 3, 5), role-based admin controls, and AI credit allowances (`src/lib/subscription/plans.ts`).
 - [x] Decoupled payment simulation engine with 7 distinguishable failure states and recovery recommendations (`src/lib/payment/payment-simulation.ts`).
 - [x] Subscription selection page (`/subscription`) and payment checkout/simulation page (`/payment`).
-- [x] Isolated plug-and-play temporary sample dashboard (`/dashboard` with components in `src/components/temporary-dashboard/`).
-- [x] End-to-end flow routing: `Signup/Login → Onboarding → Subscription → Payment → Dashboard` (ADR-007).
 - [x] Server-side route and stage-based access protection in edge middleware (`src/lib/supabase/middleware.ts`) blocking URL tampering with zero-latency HTTP 307 redirects and dual state sync (ADR-008).
 - [x] Subscription plan shared traveling green recommendation treatment & coordinated moving Recommended marker with de-emphasized AI visuals (`/subscription`) (ADR-009).
 - [x] Redesigned bright, polished fintech payment checkout screen (`/payment`) with realistic interactive payment inputs, copyable receipts, and professional QA sandbox harness (ADR-009).
 - [x] Comprehensive 25-skill UI/UX overhaul implemented across all routes: WCAG 2.2 AA 44px touch targets on all interactive controls, Double-Bezel elevation depth, Asymmetric Bento 2.0 grid layouts, motion curves and spring physics, layout-shaped skeleton loaders, empty states, and toast notifications (ADR-010).
-- [x] Validated production build (`npm run build` compiling all 12 routes) and typecheck passing with 0 errors.
+- [x] Replaced temporary dashboard with full multi-section operational command center: persistent sidebar navigation rail, dynamic Bento grid metrics, manual entry modals for Products, Inventory, Orders, Shipments, and Marketing Spend, zero fake dummy data, clean empty states, and automated PostgreSQL stock deduction trigger (ADR-011).
+- [x] Validated production build (`npm run build` compiling all 16 routes) and typecheck passing with 0 errors.
 
 ---
 

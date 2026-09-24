@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
@@ -18,6 +18,7 @@ export interface ToastItem {
 
 interface ToastContextType {
   toast: (item: Omit<ToastItem, 'id'>) => void;
+  showToast: (title: string, type?: 'success' | 'error' | 'info', description?: string) => void;
   removeToast: (id: string) => void;
 }
 
@@ -42,8 +43,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [removeToast]
   );
 
+  const showToast = useCallback(
+    (title: string, type: 'success' | 'error' | 'info' = 'success', description?: string) => {
+      toast({ title, type, description });
+    },
+    [toast]
+  );
+
   return (
-    <ToastContext.Provider value={{ toast, removeToast }}>
+    <ToastContext.Provider value={{ toast, showToast, removeToast }}>
       {children}
       <div
         aria-live="polite"
@@ -107,6 +115,7 @@ export function useToast() {
   if (!context) {
     return {
       toast: () => {},
+      showToast: () => {},
       removeToast: () => {},
     };
   }

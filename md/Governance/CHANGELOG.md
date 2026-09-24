@@ -9,6 +9,39 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-24 (06:00 IST)
+
+### Added
+* **PostgreSQL Commerce Operations Schema (`supabase/migrations/20260924_commerce_operations_schema.sql`):**
+  - 6 production tables with tenant-level Row Level Security (`org_id` / `user_id = auth.uid()`): `products`, `inventory_logs`, `orders`, `order_items`, `shipments`, and `marketing_spends`.
+  - Automated PostgreSQL inventory deduction trigger `trigger_deduct_inventory_on_order_item` syncing stock levels and audit logs on order item creation.
+* **TypeScript Contracts (`src/types/commerce.ts`):** Complete strict interfaces for `Product`, `CreateProductInput`, `InventoryLog`, `Order`, `OrderItem`, `CreateOrderInput`, `Shipment`, `CreateShipmentInput`, `MarketingSpend`, `CreateMarketingSpendInput`, and `DashboardMetrics`.
+* **Commerce Operations Service (`src/lib/services/commerce-service.ts`):** Dynamic Supabase aggregation computing Gross Revenue, COGS, Shipping, Marketing Ad Spend, True Net Profit, Net Margin %, Blended ROAS, and RTO Bleed rate from live database rows.
+* **Persistent Dashboard Shell & Navigation (`src/components/dashboard/`):**
+  - `dashboard-sidebar.tsx`: Persistent desktop rail and responsive mobile slide-out drawer with active route pills, Commerce Rail styling, merchant account footer, and 44px sign-out button.
+  - `dashboard-header.tsx`: Sticky top header with route breadcrumbs, live PostgreSQL connection status dot, and contextual action CTA buttons.
+  - `metrics-bento-grid.tsx`: Dynamic Asymmetric Bento Grid featuring Double-Bezel True Net Profit hero card, Gross Revenue, Blended ROAS, Shipping/RTO Bleed, and Inventory Health.
+* **Operational Creation Modals (`src/components/dashboard/modals/`):**
+  - `add-product-modal.tsx`: Title, SKU, category, COGS, selling price, initial stock, and reorder point with live gross margin calculation.
+  - `adjust-stock-modal.tsx`: Real-time stock level modifier with audit reason tracking.
+  - `create-order-modal.tsx`: Multi-item order builder with automated item price calculation, payment rail selection (COD, Prepaid, UPI, Card), and stock verification.
+  - `add-shipment-modal.tsx`: Courier partner selector (Delhivery, Blue Dart, Shadowfax, etc.), tracking AWB number, shipping fees, and logistics state.
+  - `log-marketing-modal.tsx`: Ad spend logger for Meta, Google, Influencer, and other ad networks with date and campaign name.
+* **Multi-Section Subroutes (`src/app/(dashboard)/dashboard/`):**
+  - `products/page.tsx`: Full product catalog table with live stock levels, margin % badges, and instant "Adjust Stock" modal triggers.
+  - `orders/page.tsx`: Customer orders ledger with payment status pills, line item summaries, gross totals, and manual order creation.
+  - `logistics/page.tsx`: Courier shipments tracking ledger with AWB numbers, freight costs, and status badges.
+  - `marketing/page.tsx`: Ad spend ledger with platform icons, campaign names, and date filters.
+
+### Changed
+* **Executive Overview Dashboard (`src/app/(dashboard)/dashboard/page.tsx`):** Rebuilt into a dynamic command center displaying `<MetricsBentoGrid>`, a Quick Operations manual entry bar, and a Recent Orders ledger. Strictly renders clean, friendly empty states when zero records exist without fake dummy data.
+* **Toast Notification Utility (`src/components/ui/toast.tsx`):** Added `showToast(title, type, description)` convenience method to `ToastContextType`.
+
+### Removed
+* Completely deleted temporary placeholder dashboard (`src/components/temporary-dashboard/temporary-dashboard-view.tsx`).
+
+---
+
 ## 2026-09-22 (20:25 IST)
 
 ### Added

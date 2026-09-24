@@ -16,15 +16,13 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **AUTH-01:** Implement authentication flows (Login, Sign-Up, Google OAuth with PKCE, Password Reset, Auth Callback).
 - [x] **AUTH-02:** Implement Brand / Merchant progressive onboarding flow (Contact, Category, Store URL, GSTIN/PAN capture, live DB review).
 - [x] **SUB-01:** Implement 3-tier Indian pricing subscription selection (`/subscription`), decoupled payment simulation engine with 7 failure states, and checkout page (`/payment`) (ADR-007).
-- [x] **DASH-01:** Implement plug-and-play isolated temporary sample dashboard at `/dashboard` with sample metrics and store connection slots.
-- [x] **SEC-01:** Implement server-side route & stage access protection in edge middleware (`Authentication → Onboarding → Subscription → Payment → Dashboard`) preventing URL manipulation (ADR-008).
-- [x] **SUB-02:** Subscription plan shared traveling green recommendation treatment, coordinated Recommended marker, and premium fintech payment UI redesign (ADR-009).
-- [x] **UI-03:** Single-theme standardization on Commerce Rail (`#008060` & `#FFFFFF`) as universal source of truth; removed multi-theme switching and dead code (ADR-006).
-- [x] **UI-04:** 25-Skill UI/UX Systematic Overhaul: WCAG 2.2 AA 44px touch targets, double-bezel depth, asymmetric Bento layouts, motion spring curves, skeletons, toast notifications, and empty states (ADR-010).
+- [x] **DASH-01:** Replaced temporary sample dashboard with full production commerce operations command desk (persistent sidebar shell, executive overview, products/inventory, orders, logistics, and marketing spend).
+- [x] **UI-01:** Build Executive Summary Dashboard with live Asymmetric Bento Grid (Gross Revenue, COGS, Blended ROAS, Shipping/RTO Bleed, True Net Profit, and margin %).
+- [x] **UI-02:** Build Product Performance & Inventory Ledger (SKU, Category, COGS, Selling Price, Margin %, Live Stock Levels, and Stock Adjustment Modal).
+- [x] **OPS-01:** Build manual operational entry modals for Products, Inventory Adjustments, Customer Orders, Logistics Shipments, and Marketing Ad Spend (ADR-011).
+- [x] **DB-03:** Author multi-tenant PostgreSQL commerce schema migration (`20260924_commerce_operations_schema.sql`) with RLS and automated stock deduction triggers.
 - [ ] **INTEG-01:** Implement Shopify Custom App connection interface & credentials encryption.
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
-- [ ] **UI-01:** Build Executive Summary Dashboard (Gross Revenue, Net Revenue, Blended ROAS, Ad Spend, True Net Profit, RTO rate).
-- [ ] **UI-02:** Build Product Performance & Profitability Table (SKU, Sales, Margin, Ad Attributed Spend, Stock status).
 
 
 ---

@@ -7,6 +7,46 @@
 
 ---
 
+## ADR-011: Commerce Operations Data-Driven Dashboard & Manual Entry Architecture
+* **Decision ID:** `ADR-011`
+* **Date:** 2026-09-24
+* **Status:** `Accepted`
+
+### Context
+The temporary sample dashboard (`TemporaryDashboardView`) was a placeholder to validate the onboarding, subscription, and payment pipeline. A complete, production-ready operational dashboard was required that:
+1. Provides a persistent, responsive Commerce Rail side navigation rail.
+2. Supports dedicated sub-sections for Overview, Products & Inventory, Customer Orders, Logistics & Shipments, and Marketing Ad Spend.
+3. Provides interactive manual entry dialogs allowing merchants to log products (with COGS and stock thresholds), adjust inventory, create orders (with automatic stock deduction ETL), log courier waybills/AWBs, and track marketing campaign expenses.
+4. Strictly computes all metrics (True Net Profit, COGS, Blended ROAS, Shipping Expenses, RTO rate) from real database rows with zero hardcoded dummy figures, displaying friendly empty states with action CTAs when collections are empty.
+
+### Decision
+1. **Schema & Multi-Tenant Database Layer (`supabase/migrations/20260924_commerce_operations_schema.sql`):**
+   - Created normalized tables: `public.products`, `public.inventory_logs`, `public.orders`, `public.order_items`, `public.shipments`, and `public.marketing_spends`.
+   - Applied multi-tenant Row Level Security (RLS) on all tables scoped to `auth.uid() = user_id`.
+   - Created PostgreSQL trigger `trigger_deduct_inventory_on_order_item` to automatically deduct product stock and log inventory adjustments upon order item insertion.
+2. **Operations Service Layer (`src/lib/services/commerce-service.ts`):**
+   - Implemented real-time dynamic aggregator `fetchDashboardMetrics()` calculating Gross Sales, COGS, Shipping, Marketing Spend, True Net Profit, and Blended ROAS.
+   - Provided CRUD functions for products, inventory adjustments, orders, shipments, and marketing spend.
+3. **Commerce Rail Dashboard Shell & Sub-Routes:**
+   - Built `DashboardSidebar` with persistent desktop rail, mobile drawer, active path indicators, and merchant account menu.
+   - Built sub-routes:
+     - `/dashboard`: Executive Command Center with `<MetricsBentoGrid>`, manual action buttons, and recent order stream.
+     - `/dashboard/products`: Catalog table with SKU, COGS, selling price, stock alerts, and quick inventory adjustment.
+     - `/dashboard/orders`: Customer orders ledger with items and payment status.
+     - `/dashboard/logistics`: Shipment waybill tracking and NDR/RTO state monitoring.
+     - `/dashboard/marketing`: Ad spend ledger with platform breakdown.
+4. **Interactive Creation Modals:**
+   - Implemented `AddProductModal`, `AdjustStockModal`, `CreateOrderModal`, `AddShipmentModal`, and `LogMarketingModal` with WCAG 2.2 AA compliant touch targets and instant toast feedback.
+5. **Zero Hardcoded Data & Empty States:**
+   - All pages dynamically query Supabase. When 0 rows exist, an `<EmptyState>` with a primary CTA is rendered.
+   - Completely deleted `src/components/temporary-dashboard/`.
+
+### Reason
+* Transitions NexoraPad from a mock prototype into a functional, multi-tenant D2C operations engine.
+* Guarantees financial reconciliation accuracy by tying every dashboard metric directly to database transactions.
+
+---
+
 ## ADR-010: 25-Skill UI/UX Systematic Overhaul & Ergonomic Accessibility Hardening
 * **Decision ID:** `ADR-010`
 * **Date:** 2026-09-22

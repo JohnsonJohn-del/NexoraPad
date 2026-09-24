@@ -7,6 +7,48 @@
 
 ---
 
+## 2026-09-24 06:00 IST
+
+* **Branch:** `main`
+* **Session Objective:** Remove the temporary placeholder dashboard (`TemporaryDashboardView`) and replace it with a comprehensive, production-grade commerce operations command desk featuring persistent side navigation, 4 dedicated sub-modules (Products & Inventory, Customer Orders, Logistics & Shipments, Marketing Ad Spend), interactive creation modals for manual data entry, live PostgreSQL aggregation with automated stock deduction triggers, and strict compliance with all 25 UI/UX principles (WCAG 2.2 AA 44px touch targets, Double-Bezel depth, Asymmetric Bento grid, and clean empty states without dummy data).
+
+### Work Completed
+1. **PostgreSQL Commerce Operations Migration (`supabase/migrations/20260924_commerce_operations_schema.sql`):**
+   - Authored multi-tenant schema with Row Level Security (`org_id` / `user_id = auth.uid()`):
+     - `public.products`: SKU, title, category, cogs, selling_price, current_stock, reorder_point.
+     - `public.inventory_logs`: change_quantity, previous_stock, new_stock, reason (`initial_stock`, `manual_adjustment`, `order_deduction`, `restock`, `return_restock`).
+     - `public.orders`: order_number, customer_name, customer_email, customer_phone, payment_method, payment_status, total_amount.
+     - `public.order_items`: order_id, product_id, quantity, unit_price, total_price.
+     - `public.shipments`: order_id, courier_partner, tracking_number, status, shipping_fee, rto_charges.
+     - `public.marketing_spends`: date, platform, campaign_name, spend_amount.
+   - Built automatic PostgreSQL trigger `trigger_deduct_inventory_on_order_item` that decrements `products.current_stock` and logs an entry in `inventory_logs` when new order items are inserted.
+2. **TypeScript Domain Models (`src/types/commerce.ts`):**
+   - Created strict TypeScript interfaces and input contracts for all 6 tables and the unified `DashboardMetrics` summary type.
+3. **Commerce Operations Service (`src/lib/services/commerce-service.ts`):**
+   - Implemented dynamic database aggregations calculating Gross Revenue, COGS, Shipping Fees, Marketing Spend, True Net Profit, Net Margin %, Blended ROAS, and RTO Bleed rate.
+   - Built full CRUD operations for manual entry: `createProduct`, `adjustInventory`, `createOrder`, `createShipment`, `logMarketingSpend`.
+4. **Interactive Creation Modals (`src/components/dashboard/modals/`):**
+   - Built 5 accessible modal dialogs with 44px min-touch targets, input validation, live financial previews (gross margin %, line item totals), and polite toast notifications.
+5. **Dashboard Shell & Layout Architecture (`src/components/dashboard/` & `src/app/(dashboard)/dashboard/`):**
+   - `dashboard-sidebar.tsx`: Persistent desktop rail and mobile drawer with active navigation highlights, store identity, and accessible sign-out button.
+   - `dashboard-header.tsx`: Sticky top bar with breadcrumbs, PostgreSQL status indicator, and dynamic module action CTA.
+   - `metrics-bento-grid.tsx`: Asymmetric Bento Grid featuring a Double-Bezel True Net Profit hero card, Gross Revenue, Blended ROAS, Shipping/RTO Bleed, and Inventory Health.
+   - Replaced temporary dashboard with subroutes:
+     - `/dashboard`: Executive summary with live Bento grid, quick operations entry bar, recent orders ledger, and empty states when empty.
+     - `/dashboard/products`: Catalog ledger with SKU, costs, selling prices, margins, stock levels, and instant stock adjustment dialog.
+     - `/dashboard/orders`: Order management ledger with customer contact, line items, totals, payment status, and order creator dialog.
+     - `/dashboard/logistics`: Shipping ledger with courier tracking, AWB numbers, freight costs, and delivery statuses.
+     - `/dashboard/marketing`: Ad spend ledger with platform badges, campaign names, and date tracking.
+6. **Code Cleanup & Toast Expansion:**
+   - Deleted `src/components/temporary-dashboard/temporary-dashboard-view.tsx`.
+   - Updated `src/components/ui/toast.tsx` with `showToast` helper.
+7. **Architectural Decision Record:**
+   - Documented `ADR-011` in `md/Governance/DECISIONS.md`.
+8. **Verification:**
+   - Executed `npm run build` using Next.js 16 and Turbopack. All 16 routes compiled with zero errors and zero linter warnings.
+
+---
+
 ## 2026-09-22 20:25 IST
 
 * **Branch:** `main`
