@@ -106,7 +106,7 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
       </Card>
 
       {/* Card 4: Logistics & RTO Bleed */}
-      <Card className="p-4 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-2 hover-lift flex flex-col justify-between">
+      <Card className="md:col-span-2 p-4 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-2 hover-lift flex flex-col justify-between">
         <div className="flex items-center justify-between text-xs text-[var(--text-muted)] font-medium">
           <span>Shipping & Logistics Cost</span>
           <Truck className="w-4 h-4 text-[var(--status-warning-text)]" />
@@ -125,7 +125,7 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
       </Card>
 
       {/* Card 5: Inventory Health & Active SKUs */}
-      <Card className="p-4 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-2 hover-lift flex flex-col justify-between">
+      <Card className="md:col-span-2 p-4 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-2 hover-lift flex flex-col justify-between">
         <div className="flex items-center justify-between text-xs text-[var(--text-muted)] font-medium">
           <span>Inventory Health</span>
           <Package className="w-4 h-4 text-[var(--primary)]" />

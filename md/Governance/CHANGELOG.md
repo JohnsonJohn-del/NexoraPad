@@ -9,6 +9,33 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-24 (06:30 IST)
+
+### Added
+* **Merchant Profile & Settings Route (`src/app/(dashboard)/dashboard/profile/page.tsx`):**
+  - High-density Double-Bezel profile hero with brand avatar, verified status badges, and store URL link.
+  - Business & Tax Information editor: edit Brand Name, Storefront URL, Business Category, Business Entity Type, and Indian Tax Credentials (GSTIN / PAN with uppercase validation).
+  - Personal & Operator Profile editor: edit Full Name, Role Title, and Contact Phone Number with display of authenticated email.
+  - Account Security section: update login password with real-time strength validation and Supabase Auth session updates.
+  - Two-Factor Authentication (2FA) roadmap status card.
+  - Safe session management & sign out confirmation trigger.
+* **Sidebar Profile Quick Access Widget (`src/components/dashboard/dashboard-sidebar.tsx`):**
+  - Integrated interactive Merchant Profile button at the bottom of the sidebar displaying brand avatar initials, brand title, "Profile & Settings" label, and active route highlight.
+
+### Removed
+* **Removed Redundant Header & Sidebar UI Elements:**
+  - Removed "NexoraPad STARTER WORKSPACE" card from top of dashboard sidebar (`src/components/dashboard/dashboard-sidebar.tsx`).
+  - Removed "PostgreSQL Active" indicator pill from dashboard top header (`src/components/dashboard/dashboard-header.tsx`).
+  - Removed raw "MERCHANT ACCOUNT / email / Sign Out" block from the face of the dashboard sidebar (`src/components/dashboard/dashboard-sidebar.tsx`).
+
+### Changed
+* **Bento Grid Layout Balance (`src/components/dashboard/metrics-bento-grid.tsx`):**
+  - Adjusted row 2 cards (Shipping/RTO Bleed & Inventory Health) to `md:col-span-2` for a gapless, symmetrical 4-column Bento grid.
+* **Authentication Validation (`src/lib/validation/auth.ts`):**
+  - Added and exported `validatePassword` utility function.
+
+---
+
 ## 2026-09-24 (06:15 IST)
 
 ### Changed

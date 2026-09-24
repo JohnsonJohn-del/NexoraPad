@@ -105,6 +105,8 @@ export default function DashboardOverviewPage({
               <div className="md:col-span-2 h-44 rounded-2xl bg-[var(--border-subtle)]" />
               <div className="h-44 rounded-2xl bg-[var(--border-subtle)]" />
               <div className="h-44 rounded-2xl bg-[var(--border-subtle)]" />
+              <div className="md:col-span-2 h-32 rounded-2xl bg-[var(--border-subtle)]" />
+              <div className="md:col-span-2 h-32 rounded-2xl bg-[var(--border-subtle)]" />
             </div>
             <div className="h-64 rounded-2xl bg-[var(--border-subtle)]" />
           </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Menu, Database, ShieldCheck } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export interface DashboardHeaderProps {
@@ -42,15 +42,7 @@ export function DashboardHeader({
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)] font-medium">
-          <Database className="w-3.5 h-3.5 text-[var(--primary)]" />
-          <span>PostgreSQL Active</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] pulse-dot" />
-        </div>
-
-        {action && <div>{action}</div>}
-      </div>
+      {action && <div className="flex items-center gap-3">{action}</div>}
     </header>
   );
 }

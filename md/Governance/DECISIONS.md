@@ -7,6 +7,38 @@
 
 ---
 
+## ADR-012: Merchant Profile Architecture & Sidebar Ergonomics Overhaul
+* **Decision ID:** `ADR-012`
+* **Date:** 2026-09-24
+* **Status:** `Accepted`
+
+### Context
+User review identified unnecessary visual noise and architectural misplacement in the dashboard:
+1. "NexoraPad STARTER WORKSPACE" card in the sidebar was taking up prominent real estate without providing actionable value.
+2. "PostgreSQL Active" database status pill in the top header exposed internal infrastructure status to store operators.
+3. Raw "Sign Out" button placed prominently at the bottom of the sidebar degraded the software feel and risked accidental sign-outs.
+4. Merchants required a dedicated Profile & Settings area to view and edit their Brand Name, GSTIN/PAN tax credentials, store URL, business category, operator details, change their login password, and manage their session safely.
+
+### Decision
+1. **Removed Redundant Surface Elements:**
+   - Completely removed "NexoraPad STARTER WORKSPACE" from `DashboardSidebar`.
+   - Completely removed "PostgreSQL Active" status pill from `DashboardHeader`.
+   - Removed raw "MERCHANT ACCOUNT / email / Sign Out" button from `DashboardSidebar`.
+2. **Interactive Sidebar Profile Widget:**
+   - Created a persistent, clickable Merchant Profile card at the bottom of the sidebar with brand avatar initials, store title, "Profile & Settings" label, and active indicator for `/dashboard/profile`.
+3. **Dedicated Profile & Settings Route (`/dashboard/profile`):**
+   - Built full view/edit panels for Business & Tax information (Brand Name, GSTIN/PAN, Category, Storefront URL, Business Structure).
+   - Built Personal & Operator profile editor (Full Name, Role Title, Phone).
+   - Built secure password update form with client-side strength evaluation and Supabase Auth updates.
+   - Built 2FA status indicator and roadmap notice.
+   - Placed polite Session Management with safe Sign Out confirmation inside the Profile page.
+
+### Reason
+* Protects visual cleanliness while elevating founder ergonomics to modern SaaS standards (Stripe/Linear/Shopify pattern).
+* Provides direct self-service editing for all business credentials and security settings without requiring customer support.
+
+---
+
 ## ADR-011: Commerce Operations Data-Driven Dashboard & Manual Entry Architecture
 * **Decision ID:** `ADR-011`
 * **Date:** 2026-09-24

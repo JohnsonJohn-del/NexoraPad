@@ -52,3 +52,13 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
     label,
   };
 }
+
+export function validatePassword(password: string): { isValid: boolean; error?: string } {
+  if (!password || password.length < 8) {
+    return { isValid: false, error: 'Password must be at least 8 characters long.' };
+  }
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+    return { isValid: false, error: 'Password must contain both letters and numbers.' };
+  }
+  return { isValid: true };
+}

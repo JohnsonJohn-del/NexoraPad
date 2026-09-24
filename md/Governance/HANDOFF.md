@@ -7,6 +7,33 @@
 
 ---
 
+## 2026-09-24 06:30 IST
+
+* **Branch:** `main`
+* **Session Objective:** Implement user feedback regarding dashboard UI elements: remove the "NexoraPad STARTER WORKSPACE" card from the sidebar, remove the "PostgreSQL Active" pill from the header, remove the raw "Sign Out" button from the bottom of the sidebar, replace it with an interactive Merchant Profile widget linking to a comprehensive Profile & Settings page (`/dashboard/profile`), and audit the project for UI/UX enhancements.
+
+### Work Completed
+1. **Cleaned Header & Sidebar Surfaces:**
+   - Removed "NexoraPad STARTER WORKSPACE" card (`src/components/dashboard/dashboard-sidebar.tsx`).
+   - Removed "PostgreSQL Active" database status pill (`src/components/dashboard/dashboard-header.tsx`).
+   - Removed raw "MERCHANT ACCOUNT / email / Sign Out" button from sidebar face (`src/components/dashboard/dashboard-sidebar.tsx`).
+2. **Sidebar Profile Widget:**
+   - Added an interactive Merchant Profile component at the bottom of the sidebar displaying brand avatar initials, brand title, "Profile & Settings" label, chevron, and active route highlight (`/dashboard/profile`).
+3. **Comprehensive Profile & Settings Route (`src/app/(dashboard)/dashboard/profile/page.tsx`):**
+   - High-density Double-Bezel profile hero with brand avatar, verified status badges, and store URL external link.
+   - Business & Tax Information editor: edit Brand Name, Storefront URL, Business Category, Business Entity Type, and Indian Tax Credentials (GSTIN / PAN with uppercase validation).
+   - Personal & Operator Profile editor: edit Full Name, Role Title, and Contact Phone Number with display of authenticated email.
+   - Account Security section: update login password with real-time strength validation and Supabase Auth session updates.
+   - Two-Factor Authentication (2FA) roadmap status card.
+   - Safe session management & sign out confirmation trigger.
+4. **UI/UX Audit Enhancements:**
+   - Balanced Row 2 of `<MetricsBentoGrid>` to `md:col-span-2` each, eliminating empty columns and creating a gapless, symmetrical 4-column Bento grid.
+   - Exported `validatePassword` in `src/lib/validation/auth.ts`.
+5. **Verification:**
+   - Executed `npm run build` using Next.js 16 and Turbopack. All 17 routes compiled cleanly with zero errors.
+
+---
+
 ## 2026-09-24 06:15 IST
 
 * **Branch:** `main`

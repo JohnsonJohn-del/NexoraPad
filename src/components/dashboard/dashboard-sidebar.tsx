@@ -10,19 +10,18 @@ import {
   ShoppingBag,
   Truck,
   Megaphone,
-  LogOut,
   X,
-  ShieldCheck,
-  ExternalLink,
+  User,
+  ChevronRight,
 } from 'lucide-react';
 
 export interface DashboardSidebarProps {
   brandName: string;
   userEmail: string;
-  planName: string;
+  planName?: string;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
-  onSignOut: () => void;
+  onSignOut?: () => void;
 }
 
 export function DashboardSidebar({
@@ -91,17 +90,6 @@ export function DashboardSidebar({
           </button>
         </div>
 
-        {/* Brand Profile Card */}
-        <div className="p-3 rounded-xl bg-[var(--primary-tint)]/40 border border-[var(--status-success-border)] flex items-center justify-between">
-          <div className="truncate pr-2">
-            <p className="text-xs font-bold text-[var(--text-primary)] truncate">{brandName}</p>
-            <p className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold">
-              {planName} Workspace
-            </p>
-          </div>
-          <div className="w-2 h-2 rounded-full bg-[var(--primary)] pulse-dot shrink-0" />
-        </div>
-
         {/* Navigation Links */}
         <nav aria-label="Dashboard Navigation" className="space-y-1">
           {navItems.map((item) => {
@@ -130,25 +118,32 @@ export function DashboardSidebar({
         </nav>
       </div>
 
-      {/* Account & Sign Out */}
-      <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
-        <div className="text-xs truncate">
-          <span className="block text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold">
-            Merchant Account
-          </span>
-          <span className="font-mono text-[11px] text-[var(--text-secondary)] truncate block">
-            {userEmail}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] border border-[var(--border-subtle)] hover:border-[var(--status-error-border)] transition-colors cursor-pointer"
+      {/* Merchant Profile & Settings at Bottom */}
+      <div className="pt-3 border-t border-[var(--border-subtle)]">
+        <Link
+          href="/dashboard/profile"
+          onClick={onCloseMobile}
+          className={cn(
+            'flex items-center gap-3 p-2.5 rounded-xl transition-all duration-200 min-h-[48px] group border outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)]',
+            pathname === '/dashboard/profile'
+              ? 'bg-[var(--primary-tint)] border-[var(--primary)] text-[var(--primary)] shadow-xs'
+              : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)]'
+          )}
         >
-          <LogOut className="w-4 h-4" />
-          <span>Sign Out</span>
-        </button>
+          <div className="w-9 h-9 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] font-bold text-sm flex items-center justify-center shrink-0 border border-[var(--primary)]/20 group-hover:scale-105 transition-transform">
+            {brandName ? brandName.charAt(0).toUpperCase() : 'M'}
+          </div>
+          <div className="truncate flex-1 min-w-0 text-left">
+            <p className="text-xs font-bold truncate text-[var(--text-primary)]">
+              {brandName || 'My D2C Brand'}
+            </p>
+            <p className="text-[11px] text-[var(--text-muted)] truncate flex items-center gap-1">
+              <User className="w-3 h-3 text-[var(--primary)] shrink-0" />
+              <span>Profile & Settings</span>
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--primary)] group-hover:translate-x-0.5 transition-all shrink-0" />
+        </Link>
       </div>
     </div>
   );
