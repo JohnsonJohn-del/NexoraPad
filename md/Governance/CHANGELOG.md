@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-09-24 (06:15 IST)
+
+### Changed
+* **Subscription Plan Cards UI (`src/app/(subscription)/subscription/page.tsx`):**
+  - **Fixed "Recommended" Badge:** Permanently anchored the Recommended marker solely on the second pricing card (Growth plan, `plan.id === 'growth'`). Eliminated traveling marker behavior so it no longer follows hover across other cards.
+  - **Illuminating Blurry Green Background Aura:** Replaced the plain, hard solid green border with a multi-layered, diffused, ambient blurry green aura (`blur-2xl` bloom, radial mesh streaks, and `blur-[1.5px]` perimeter halo) that glides seamlessly across cards in the background.
+  - **Card Pop-Up / Pull-Up Physics:** Upgraded active card hover physics so hovered cards smoothly pop up and pull forward (`md:-translate-y-3 md:scale-[1.015]` with layered elevation shadow `shadow-[0_20px_40px_-15px_rgba(0,128,96,0.15)]`), returning smoothly down to resting state when unhovered.
+  - **Measurement Stability:** Refactored `updateFramePosition` to compute layout offsets via `offsetLeft`, `offsetTop`, `offsetWidth`, and `offsetHeight`, making background glow transitions immune to CSS transforms.
+
+---
+
 ## 2026-09-24 (06:00 IST)
 
 ### Added

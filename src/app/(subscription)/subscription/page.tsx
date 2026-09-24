@@ -49,13 +49,11 @@ export default function SubscriptionPage() {
     const container = containerRef.current;
     const targetCard = cardRefs.current[targetPlanId];
     if (container && targetCard) {
-      const containerRect = container.getBoundingClientRect();
-      const cardRect = targetCard.getBoundingClientRect();
       setFrameStyle({
-        left: cardRect.left - containerRect.left,
-        top: cardRect.top - containerRect.top,
-        width: cardRect.width,
-        height: cardRect.height,
+        left: targetCard.offsetLeft,
+        top: targetCard.offsetTop,
+        width: targetCard.offsetWidth,
+        height: targetCard.offsetHeight,
         ready: true,
       });
     }
@@ -236,27 +234,33 @@ export default function SubscriptionPage() {
           onMouseLeave={() => setActivePlanId('growth')}
           className="relative grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
         >
-          {/* Shared Traveling Green Treatment Frame & Coordinated Recommended Marker */}
+          {/* Shared Traveling Illuminating Blurry Green Background Aura */}
           {frameStyle.ready && (
             <div
-              className="hidden md:block absolute pointer-events-none z-20 rounded-[var(--radius-lg)] border-2 border-[var(--primary)] shadow-[0_12px_32px_rgba(0,128,96,0.16)] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              className="hidden md:block absolute pointer-events-none z-0 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]"
               style={{
                 transform: `translate3d(${frameStyle.left}px, ${frameStyle.top}px, 0)`,
                 width: `${frameStyle.width}px`,
                 height: `${frameStyle.height}px`,
               }}
             >
-              {/* The Coordinated Dynamic Recommended Marker */}
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold tracking-wider uppercase shadow-sm flex items-center gap-1.5 transition-transform duration-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                <span>Recommended</span>
-              </div>
+              {/* 1. Deep ambient green glow / bloom (outer aura) */}
+              <div className="absolute -inset-3 sm:-inset-4 rounded-[26px] bg-gradient-to-tr from-[#008060]/30 via-[#10b981]/25 to-[#059669]/20 blur-2xl opacity-80" />
+
+              {/* 2. Seamless strains of blurry green (radiant light streaks / aura mesh) */}
+              <div className="absolute -inset-1.5 rounded-[22px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#10b981]/35 via-[#008060]/20 to-transparent blur-lg opacity-85" />
+
+              {/* 3. Soft blurry flat green perimeter border in the background (not harsh, glowing/diffused) */}
+              <div className="absolute inset-0 rounded-[var(--radius-lg)] p-[1.5px] bg-gradient-to-b from-[#008060]/60 via-[#10b981]/40 to-[#008060]/50 shadow-[0_0_25px_rgba(0,128,96,0.25),inset_0_0_15px_rgba(0,128,96,0.1)] filter blur-[1.5px]" />
+
+              {/* 4. Subtle ambient green flare beam at top edge */}
+              <div className="absolute -top-1 left-1/4 right-1/4 h-2.5 rounded-full bg-[#10b981] blur-md opacity-60" />
             </div>
           )}
 
           {SUBSCRIPTION_PLANS.map((plan) => {
             const isActive = activePlanId === plan.id;
-            const isDefaultRecommended = plan.id === 'growth';
+            const isGrowthPlan = plan.id === 'growth';
 
             return (
               <div
@@ -267,29 +271,17 @@ export default function SubscriptionPage() {
                 tabIndex={0}
                 onMouseEnter={() => setActivePlanId(plan.id)}
                 onFocus={() => setActivePlanId(plan.id)}
-                className={`relative flex flex-col justify-between p-6 sm:p-7 rounded-[var(--radius-lg)] border transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] ${
+                className={`relative z-10 flex flex-col justify-between p-6 sm:p-7 rounded-[var(--radius-lg)] border bg-[var(--bg-surface)] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] ${
                   isActive
-                    ? 'border-transparent bg-[var(--bg-surface)] shadow-[var(--shadow-md)] md:-translate-y-1'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]'
+                    ? 'border-[var(--primary)]/35 shadow-[0_20px_40px_-15px_rgba(0,128,96,0.15),0_10px_25px_-5px_rgba(0,0,0,0.06)] md:-translate-y-3 md:scale-[1.015]'
+                    : 'border-[var(--border-subtle)] shadow-[var(--shadow-card)] translate-y-0 scale-100 hover:border-[var(--border-strong)]'
                 }`}
               >
-                {/* Mobile Fallback Recommended Badge (for narrow screens where cards stack vertically) */}
-                {isActive && (
-                  <div className="md:hidden absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold tracking-wider uppercase shadow-sm">
-                    Recommended
-                  </div>
-                )}
-
-                {/* Receded Default Marker on Plan 2 when hovered away */}
-                {isDefaultRecommended && (
-                  <div
-                    className={`hidden md:block absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase transition-all duration-300 pointer-events-none ${
-                      isActive
-                        ? 'opacity-0 scale-75'
-                        : 'opacity-70 scale-90 bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
-                    }`}
-                  >
-                    Default Choice
+                {/* The "Recommended" Badge: STRICTLY FIXED to Plan 2 (Growth) ONLY */}
+                {isGrowthPlan && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[var(--primary)] text-white text-[11px] font-bold tracking-wider uppercase shadow-[0_2px_10px_rgba(0,128,96,0.3)] flex items-center gap-1.5 z-20 pointer-events-none">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    <span>Recommended</span>
                   </div>
                 )}
 

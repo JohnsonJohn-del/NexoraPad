@@ -7,6 +7,32 @@
 
 ---
 
+## 2026-09-24 06:15 IST
+
+* **Branch:** `main`
+* **Session Objective:** Refine subscription plan card interaction per user review (`ErrorInUi.mp4`): fix the "Recommended" marker permanently to the second pricing option (Growth plan) so it never follows the cursor across cards, replace the plain green frame with an illuminating blurry green background aura with ambient halo and light strains, and enhance card pop-up / pull-up hover physics.
+
+### Work Completed
+1. **Permanently Anchored Recommended Marker (`src/app/(subscription)/subscription/page.tsx`):**
+   - Removed the dynamic marker from the shared traveling frame.
+   - Pinned the Recommended badge strictly to `plan.id === 'growth'` (second pricing option).
+   - Removed mobile active card badge duplicate and removed the receded "Default Choice" badge.
+2. **Illuminating Blurry Green Ambient Aura in Background:**
+   - Replaced plain green 2px solid border frame with multi-tiered ambient background aura:
+     - Outer bloom: `blur-2xl` gradient aura (`#008060` to `#10b981`).
+     - Strains of blurry green: radial ellipse gradient mesh streaks with `blur-lg`.
+     - Perimeter glow: `blur-[1.5px]` gradient outline with subtle box-shadow.
+     - Top ambient flare: `blur-md` emerald accent beam.
+3. **Card Pop-Up / Pull-Up Animation:**
+   - Enhanced hovered card elevation: `md:-translate-y-3 md:scale-[1.015]` with `shadow-[0_20px_40px_-15px_rgba(0,128,96,0.15)]` and refined `border-[var(--primary)]/35`.
+   - Cards smoothly return down to resting state when unhovered.
+4. **Stable Layout Geometry:**
+   - Switched `updateFramePosition` to layout metrics (`offsetLeft`, `offsetTop`, `offsetWidth`, `offsetHeight`), ensuring CSS `translateY` transforms on cards do not introduce jitter or feedback loops.
+5. **Verification:**
+   - Ran `npm run build` with Turbopack. All 16 routes compiled cleanly with 0 errors.
+
+---
+
 ## 2026-09-24 06:00 IST
 
 * **Branch:** `main`
