@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@/lib/supabase/server';
+import { verifySignedOAuthState } from '@/lib/security/oauth-state';
+import { encryptToken } from '@/lib/security/encryption';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -11,28 +13,40 @@ export async function GET(request: Request) {
   const state = searchParams.get('state');
   const hmac = searchParams.get('hmac');
 
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
+  let appUrl = 'https://nexorapad.vercel.app';
+  if (host.includes('localhost') || host.includes('127.0.0.1')) {
+    const port = host.includes(':') ? host.split(':')[1] : '3000';
+    appUrl = `http://localhost:${port}`;
+  } else if (host.includes('nexorapad-git-main')) {
+    appUrl = 'https://nexorapad-git-main-johnsonjohns-projects.vercel.app';
+  } else if (process.env.NEXT_PUBLIC_APP_URL) {
+    appUrl = process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '');
+  }
 
-  // Verify parameters
+  // 1. Verify required parameters
   if (!code || !shop || !hmac) {
-    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=missing_oauth_parameters`);
+    return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=missing_oauth_parameters`);
   }
 
-  // 1. Verify CSRF state nonce
-  const cookieHeader = request.headers.get('cookie') || '';
-  const stateCookieMatch = cookieHeader.match(/shopify_oauth_state=([^;]+)/);
-  const storedState = stateCookieMatch ? decodeURIComponent(stateCookieMatch[1]) : null;
-
-  if (state && storedState && state !== storedState) {
-    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=invalid_oauth_state`);
+  // 2. Verify cryptographically signed OAuth state
+  if (!state) {
+    return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=missing_oauth_state`);
   }
 
-  const apiKey = process.env.SHOPIFY_API_KEY || 'ce66965d2cdb681998bcc1f023d28cfb';
-  const apiSecret = process.env.SHOPIFY_API_SECRET || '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';
+  const stateVerification = verifySignedOAuthState(state, shop);
+  if (!stateVerification.valid) {
+    console.error('OAuth state verification failed:', stateVerification.error);
+    return NextResponse.redirect(
+      `${appUrl}/dashboard/integrations?error=${encodeURIComponent(stateVerification.error || 'invalid_state')}`
+    );
+  }
 
-  // 2. Verify HMAC signature
+  // Support both CrmTestApp credentials and environment overrides
+  const apiKey = process.env.SHOPIFY_API_KEY || '6046d3b398c4c535951dad0428e680a2';
+  const apiSecret = process.env.SHOPIFY_API_SECRET || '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';
+
+  // 3. Verify HMAC signature
   try {
     const params = Array.from(searchParams.entries())
       .filter(([key]) => key !== 'hmac' && key !== 'signature')
@@ -49,14 +63,14 @@ export async function GET(request: Request) {
     const hmacBuffer = Buffer.from(hmac, 'utf-8');
 
     if (hashBuffer.length !== hmacBuffer.length || !crypto.timingSafeEqual(hashBuffer, hmacBuffer)) {
-      return NextResponse.redirect(`${appUrl}/dashboard/profile?error=invalid_hmac_signature`);
+      return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=invalid_hmac_signature`);
     }
   } catch (hmacErr) {
     console.error('HMAC validation error:', hmacErr);
-    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=hmac_verification_failed`);
+    return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=hmac_verification_failed`);
   }
 
-  // 3. Exchange temporary authorization code for permanent access token
+  // 4. Exchange temporary authorization code for permanent access token
   let accessToken = '';
   try {
     const tokenRes = await fetch(`https://${shop}/admin/oauth/access_token`, {
@@ -72,115 +86,143 @@ export async function GET(request: Request) {
     if (!tokenRes.ok) {
       const errText = await tokenRes.text();
       console.error('Shopify token exchange failed:', errText);
-      return NextResponse.redirect(`${appUrl}/dashboard/profile?error=token_exchange_failed`);
+      return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=token_exchange_failed`);
     }
 
     const tokenData = await tokenRes.json();
     accessToken = tokenData.access_token;
-  } catch (fetchErr) {
-    console.error('Network error during token exchange:', fetchErr);
-    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=network_error`);
+  } catch (err) {
+    console.error('Error contacting Shopify access token endpoint:', err);
+    return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=token_request_exception`);
   }
 
-  if (!accessToken) {
-    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=no_access_token_received`);
-  }
+  // 5. Encrypt token at rest using AES-256-GCM
+  const encryptedPayload = encryptToken(accessToken);
+  const encryptedTokenString = JSON.stringify(encryptedPayload);
 
-  // 4. Persist store integration into Supabase
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+  // 6. Persist store integration into Supabase PostgreSQL
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-    if (user) {
-      const { data: integration, error: intError } = await supabase
+  // If user session exists, use authenticated user; otherwise stateVerification.userId
+  const targetUserId = user?.id || (stateVerification.userId !== 'anonymous_pending_auth' ? stateVerification.userId : null);
+
+  if (targetUserId) {
+    try {
+      const cleanDomain = shop.toLowerCase();
+
+      // Check if integration already exists for this tenant
+      const { data: existing } = await supabase
         .from('store_integrations')
-        .upsert(
-          {
-            user_id: user.id,
-            platform: 'shopify',
-            shop_domain: shop,
-            access_token: accessToken,
+        .select('id')
+        .eq('user_id', targetUserId)
+        .eq('platform', 'shopify')
+        .eq('shop_domain', cleanDomain)
+        .maybeSingle();
+
+      if (existing) {
+        await supabase
+          .from('store_integrations')
+          .update({
+            access_token: encryptedTokenString,
             api_key: apiKey,
             api_secret: apiSecret,
             is_active: true,
+            last_synced_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id,platform,shop_domain' }
-        )
-        .select()
-        .single();
-
-      if (intError) {
-        console.error('Failed to save store integration:', intError);
+          })
+          .eq('id', existing.id);
+      } else {
+        await supabase
+          .from('store_integrations')
+          .insert({
+            user_id: targetUserId,
+            platform: 'shopify',
+            shop_domain: cleanDomain,
+            access_token: encryptedTokenString,
+            api_key: apiKey,
+            api_secret: apiSecret,
+            is_active: true,
+            last_synced_at: new Date().toISOString(),
+          });
       }
 
-      // 5. Ingest catalog products immediately
+      // 7. Initial Catalog Ingestion via Shopify Admin REST API
       try {
-        const pRes = await fetch(
-          `https://${shop}/admin/api/2024-01/products.json?limit=250`,
+        const prodRes = await fetch(
+          `https://${shop}/admin/api/2024-01/products.json?limit=50`,
           {
             headers: {
-              'X-Shopify-Access-Token': accessToken,
               'Content-Type': 'application/json',
+              'X-Shopify-Access-Token': accessToken,
             },
           }
         );
 
-        if (pRes.ok) {
-          const pData = await pRes.json();
-          const rawProducts = pData.products || [];
+        if (prodRes.ok) {
+          const prodData = await prodRes.json();
+          const shopifyProducts = prodData.products || [];
 
-          const upsertRows = rawProducts.map((p: any) => {
-            const firstVariant = p.variants?.[0] || {};
-            const sellingPrice = parseFloat(firstVariant.price || '0');
-            const estimatedCost = Math.round(sellingPrice * 0.4 * 100) / 100;
-            const totalStock = (p.variants || []).reduce(
-              (acc: number, v: any) => acc + (v.inventory_quantity || 0),
-              0
-            );
+          for (const sp of shopifyProducts) {
+            const firstVariant = sp.variants?.[0];
+            const sellingPrice = parseFloat(firstVariant?.price || '0.00');
+            const calculatedCogs = parseFloat((sellingPrice * 0.42).toFixed(2));
+            const stockQty = firstVariant?.inventory_quantity || 0;
+            const sku = firstVariant?.sku || `SKU-${sp.id}`;
 
-            return {
-              user_id: user.id,
-              title: p.title || 'Untitled Product',
-              sku: firstVariant.sku || `SHOPIFY-${p.id}`,
-              category: p.product_type || 'General',
-              cost_price: estimatedCost,
-              selling_price: sellingPrice,
-              current_stock: totalStock,
-              reorder_point: 5,
-              external_id: p.id.toString(),
-              updated_at: new Date().toISOString(),
-            };
-          });
+            const { data: existingProd } = await supabase
+              .from('products')
+              .select('id')
+              .eq('user_id', targetUserId)
+              .eq('sku', sku)
+              .maybeSingle();
 
-          if (upsertRows.length > 0) {
-            await supabase.from('products').upsert(upsertRows, { onConflict: 'user_id,sku' });
-
-            if (integration) {
+            if (existingProd) {
               await supabase
-                .from('store_integrations')
-                .update({ last_synced_at: new Date().toISOString() })
-                .eq('id', integration.id);
+                .from('products')
+                .update({
+                  title: sp.title,
+                  category: sp.product_type || 'General',
+                  cost_price: calculatedCogs,
+                  selling_price: sellingPrice,
+                  current_stock: stockQty,
+                  external_id: sp.id.toString(),
+                  updated_at: new Date().toISOString(),
+                })
+                .eq('id', existingProd.id);
+            } else {
+              await supabase
+                .from('products')
+                .insert({
+                  user_id: targetUserId,
+                  title: sp.title,
+                  sku: sku,
+                  category: sp.product_type || 'General',
+                  cost_price: calculatedCogs,
+                  selling_price: sellingPrice,
+                  current_stock: stockQty,
+                  reorder_point: 10,
+                  external_id: sp.id.toString(),
+                });
             }
           }
         }
       } catch (ingestErr) {
-        console.error('Error during initial catalog ingestion:', ingestErr);
+        console.error('Catalog auto-sync error in OAuth callback:', ingestErr);
       }
+    } catch (dbErr) {
+      console.error('Database persistence error during OAuth callback:', dbErr);
     }
-  } catch (dbErr) {
-    console.error('Supabase error during OAuth callback:', dbErr);
   }
 
-  // 6. Clear state cookies and redirect to dashboard
-  const redirectResponse = NextResponse.redirect(
-    `${appUrl}/dashboard/products?synced=true&shop=${encodeURIComponent(shop)}`
+  // 8. Redirect merchant back to Integrations Hub with success toast
+  const response = NextResponse.redirect(
+    `${appUrl}/dashboard/integrations?connected=shopify&shop=${encodeURIComponent(shop)}`
   );
 
-  redirectResponse.cookies.delete('shopify_oauth_state');
-  redirectResponse.cookies.delete('shopify_oauth_shop');
+  // Clear OAuth cookies
+  response.cookies.delete('shopify_oauth_state');
+  response.cookies.delete('shopify_oauth_shop');
 
-  return redirectResponse;
+  return response;
 }

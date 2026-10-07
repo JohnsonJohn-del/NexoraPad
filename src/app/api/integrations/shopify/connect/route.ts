@@ -1,10 +1,43 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { encryptToken } from '@/lib/security/encryption';
 
 const TEST_STORE_DOMAIN = 'crmteststore-7wh6pdbr.myshopify.com';
 const TEST_STORE_TOKEN = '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';
-const TEST_STORE_API_KEY = 'ce66965d2cdb681998bcc1f023d28cfb';
-const TEST_STORE_API_SECRET = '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';
+const TEST_STORE_API_KEY = '6046d3b398c4c535951dad0428e680a2';
+const TEST_STORE_API_SECRET = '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';
+
+export async function GET() {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized user session.' }, { status: 401 });
+    }
+
+    const { data: integrations, error } = await supabase
+      .from('store_integrations')
+      .select('id, platform, shop_domain, is_active, last_synced_at, created_at')
+      .eq('user_id', user.id)
+      .eq('platform', 'shopify')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({
+      integrations: integrations || [],
+      integration: integrations?.[0] || null,
+    });
+  } catch (err: any) {
+    return NextResponse.json({ error: err?.message || 'Failed to fetch integrations' }, { status: 500 });
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -76,30 +109,59 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Upsert integration record into public.store_integrations
-    const { data: integration, error: intError } = await supabase
+    // Encrypt token at rest using AES-256-GCM
+    const encryptedPayload = encryptToken(accessToken);
+    const encryptedTokenString = JSON.stringify(encryptedPayload);
+
+    // 2. Safe check-then-insert/update into public.store_integrations
+    const cleanDomain = shopDomain.toLowerCase();
+    const { data: existing } = await supabase
       .from('store_integrations')
-      .upsert(
-        {
-          user_id: user.id,
-          platform: 'shopify',
-          shop_domain: shopDomain,
-          access_token: accessToken,
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('platform', 'shopify')
+      .eq('shop_domain', cleanDomain)
+      .maybeSingle();
+
+    let integrationId = existing?.id;
+
+    if (existing) {
+      const { data: updated, error: updErr } = await supabase
+        .from('store_integrations')
+        .update({
+          access_token: encryptedTokenString,
           api_key: apiKey || null,
           api_secret: apiSecret || null,
           is_active: true,
           updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'user_id,platform,shop_domain' }
-      )
-      .select()
-      .single();
+        })
+        .eq('id', existing.id)
+        .select()
+        .single();
 
-    if (intError) {
-      return NextResponse.json(
-        { error: `Failed to persist store integration: ${intError.message}` },
-        { status: 500 }
-      );
+      if (updErr) {
+        return NextResponse.json({ error: updErr.message }, { status: 500 });
+      }
+      integrationId = updated.id;
+    } else {
+      const { data: inserted, error: insErr } = await supabase
+        .from('store_integrations')
+        .insert({
+          user_id: user.id,
+          platform: 'shopify',
+          shop_domain: cleanDomain,
+          access_token: encryptedTokenString,
+          api_key: apiKey || null,
+          api_secret: apiSecret || null,
+          is_active: true,
+        })
+        .select()
+        .single();
+
+      if (insErr) {
+        return NextResponse.json({ error: insErr.message }, { status: 500 });
+      }
+      integrationId = inserted.id;
     }
 
     // 3. Immediately run product ingestion pipeline
@@ -117,44 +179,58 @@ export async function POST(request: Request) {
         const pData = await pRes.json();
         const rawProducts = pData.products || [];
 
-        const upsertRows = rawProducts.map((p: any) => {
-          const firstVariant = p.variants?.[0] || {};
-          const sellingPrice = parseFloat(firstVariant.price || '0');
-          const estimatedCost = Math.round(sellingPrice * 0.4 * 100) / 100;
-          const totalStock = (p.variants || []).reduce(
-            (acc: number, v: any) => acc + (v.inventory_quantity || 0),
-            0
-          );
+        for (const p of rawProducts) {
+          const firstVariant = p.variants?.[0];
+          const sellingPrice = parseFloat(firstVariant?.price || '0.00');
+          const costPrice = parseFloat((sellingPrice * 0.42).toFixed(2));
+          const stockQty = firstVariant?.inventory_quantity || 0;
+          const sku = firstVariant?.sku || `SKU-${p.id}`;
 
-          return {
-            user_id: user.id,
-            title: p.title || 'Untitled Product',
-            sku: firstVariant.sku || `SHOPIFY-${p.id}`,
-            category: p.product_type || 'General',
-            cost_price: estimatedCost,
-            selling_price: sellingPrice,
-            current_stock: totalStock,
-            reorder_point: 5,
-            external_id: p.id.toString(),
-            updated_at: new Date().toISOString(),
-          };
-        });
-
-        if (upsertRows.length > 0) {
-          const { error: upsertErr } = await supabase
+          const { data: existingProd } = await supabase
             .from('products')
-            .upsert(upsertRows, { onConflict: 'user_id,sku' });
+            .select('id')
+            .eq('user_id', user.id)
+            .eq('sku', sku)
+            .maybeSingle();
 
-          if (!upsertErr) {
-            syncedCount = upsertRows.length;
-            // Update last_synced_at
+          if (existingProd) {
             await supabase
-              .from('store_integrations')
-              .update({ last_synced_at: new Date().toISOString() })
-              .eq('id', integration.id);
+              .from('products')
+              .update({
+                title: p.title,
+                category: p.product_type || 'General',
+                cost_price: costPrice,
+                selling_price: sellingPrice,
+                current_stock: stockQty,
+                external_id: p.id.toString(),
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', existingProd.id);
           } else {
-            console.error('Failed to upsert products during connect:', upsertErr);
+            await supabase
+              .from('products')
+              .insert({
+                user_id: user.id,
+                title: p.title,
+                sku: sku,
+                category: p.product_type || 'General',
+                cost_price: costPrice,
+                selling_price: sellingPrice,
+                current_stock: stockQty,
+                reorder_point: 10,
+                external_id: p.id.toString(),
+              });
           }
+        }
+
+        syncedCount = rawProducts.length;
+
+        // Update last_synced_at
+        if (integrationId) {
+          await supabase
+            .from('store_integrations')
+            .update({ last_synced_at: new Date().toISOString() })
+            .eq('id', integrationId);
         }
       }
     } catch (syncErr) {
@@ -166,7 +242,6 @@ export async function POST(request: Request) {
       shopDomain,
       shopName,
       syncedCount,
-      integration,
     });
   } catch (err: any) {
     return NextResponse.json(
@@ -188,11 +263,20 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { error: deleteErr } = await supabase
+    const body = await request.json().catch(() => ({}));
+    const shopDomain = (body.shopDomain || '').trim().toLowerCase();
+
+    let query = supabase
       .from('store_integrations')
       .delete()
       .eq('user_id', user.id)
       .eq('platform', 'shopify');
+
+    if (shopDomain) {
+      query = query.eq('shop_domain', shopDomain);
+    }
+
+    const { error: deleteErr } = await query;
 
     if (deleteErr) {
       return NextResponse.json({ error: deleteErr.message }, { status: 500 });

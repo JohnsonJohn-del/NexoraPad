@@ -7,6 +7,38 @@
 
 ---
 
+## ADR-016: Multi-Tenant Hardened Shopify Integration Engine
+* **Decision ID:** `ADR-016`
+* **Date:** 2026-10-07
+* **Status:** `Accepted`
+
+### Context
+To support multi-store D2C brands and prevent cross-tenant IDOR, store substitution, and credential theft, NexoraPad requires a hardened integration engine with token encryption at rest, cryptographic state validation, server-side store context enforcement, Admin GraphQL support with backoff retries, and HMAC-verified webhook ingestion.
+
+### Decision
+1. **AES-256-GCM Token Encryption Vault (`src/lib/security/encryption.ts`):**
+   - Implemented authenticated encryption for all access tokens stored in `public.store_integrations`.
+   - Never expose raw tokens to client-side code.
+2. **Signed Cryptographic OAuth State Nonces (`src/lib/security/oauth-state.ts`):**
+   - Bind `userId`, `shopDomain`, random nonce, and timestamp with HMAC SHA-256 signatures and 10-minute TTL.
+   - Prevents OAuth CSRF, confused deputy attacks, and cross-tenant store claiming.
+3. **Shopify Context Enforcer & GraphQL Client (`src/lib/integrations/shopify/`):**
+   - Built `ShopifyContextEnforcer` requiring explicit tenant ownership verification before resolving decrypted credentials.
+   - Built `ShopifyGraphQLClient` targeting 2025-01 Admin API with query cost tracking and automatic exponential backoff on HTTP 429.
+4. **Shopify Webhooks Ingestion (`/api/webhooks/shopify`):**
+   - Implemented route handler validating raw-body HMAC SHA-256 signatures with constant-time comparison.
+   - Implemented automatic store deactivation and credential wiping on `app/uninstalled`.
+5. **Dedicated Integrations Hub (`/dashboard/integrations`):**
+   - Promotes active connected store to top status card with telemetry, manual sync button, direct admin link, and disconnect action.
+   - Features upcoming integration catalog (Meta Ads, Razorpay, Shiprocket, Google Ads).
+
+### Reason
+* Guarantees bank-grade tenant isolation and credential protection.
+* Prevents cross-store data leakage at application and database layers.
+* Aligns with Shopify Partner App distribution security requirements.
+
+---
+
 ## ADR-014: Official Shopify App OAuth 2.0 Handshake Flow
 * **Decision ID:** `ADR-014`
 * **Date:** 2026-10-07

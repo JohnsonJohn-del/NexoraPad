@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { decryptToken } from '@/lib/security/encryption';
 
 export async function POST(request: Request) {
   try {
@@ -15,32 +16,44 @@ export async function POST(request: Request) {
 
     const body = await request.json().catch(() => ({}));
     let shopDomain = (body.shopDomain || '').trim();
-    let accessToken = (body.accessToken || '').trim();
 
-    // 1. Fetch user's Shopify store integration if not explicitly provided
-    let integrationId: string | null = null;
-    if (!shopDomain || !accessToken) {
-      const { data: integration, error: intError } = await supabase
-        .from('store_integrations')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('platform', 'shopify')
-        .eq('is_active', true)
-        .maybeSingle();
+    // 1. Fetch user's Shopify store integration
+    let query = supabase
+      .from('store_integrations')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('platform', 'shopify')
+      .eq('is_active', true);
 
-      if (intError || !integration) {
-        return NextResponse.json(
-          {
-            error:
-              'No active Shopify store integration found for this account. Please connect your store in Profile settings first.',
-          },
-          { status: 404 }
-        );
+    if (shopDomain) {
+      query = query.eq('shop_domain', shopDomain.toLowerCase());
+    }
+
+    const { data: integrations, error: intError } = await query;
+
+    if (intError || !integrations || integrations.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            'No active Shopify store integration found for this account. Please connect your store in Integrations settings first.',
+        },
+        { status: 404 }
+      );
+    }
+
+    const integration = integrations[0];
+    shopDomain = integration.shop_domain;
+    let accessToken = integration.access_token;
+    const integrationId = integration.id;
+
+    // Decrypt token if encrypted JSON payload
+    try {
+      if (accessToken.startsWith('{') && accessToken.includes('cipherText')) {
+        const payload = JSON.parse(accessToken);
+        accessToken = decryptToken(payload);
       }
-
-      shopDomain = integration.shop_domain;
-      accessToken = integration.access_token;
-      integrationId = integration.id;
+    } catch (e) {
+      // Fallback to raw token
     }
 
     // 2. Query Shopify Admin REST API for products
@@ -63,58 +76,65 @@ export async function POST(request: Request) {
     const data = await res.json();
     const products = data.products || [];
 
-    // 3. Map to NexoraPad schema
-    const upsertRows = products.map((p: any) => {
+    // 3. Map to NexoraPad schema and save safely
+    let syncedCount = 0;
+    for (const p of products) {
       const firstVariant = p.variants?.[0] || {};
       const sellingPrice = parseFloat(firstVariant.price || '0');
-      // Default standard D2C gross margin ~60% (COGS ~40%)
       const estimatedCost = Math.round(sellingPrice * 0.4 * 100) / 100;
       const totalStock = (p.variants || []).reduce(
         (acc: number, v: any) => acc + (v.inventory_quantity || 0),
         0
       );
+      const sku = firstVariant.sku || `SHOPIFY-${p.id}`;
 
-      return {
-        user_id: user.id,
-        title: p.title || 'Untitled Product',
-        sku: firstVariant.sku || `SHOPIFY-${p.id}`,
-        category: p.product_type || 'General',
-        cost_price: estimatedCost,
-        selling_price: sellingPrice,
-        current_stock: totalStock,
-        reorder_point: 5,
-        external_id: p.id.toString(),
-        updated_at: new Date().toISOString(),
-      };
-    });
-
-    if (upsertRows.length > 0) {
-      const { error: upsertError } = await supabase
+      const { data: existingProd } = await supabase
         .from('products')
-        .upsert(upsertRows, { onConflict: 'user_id,sku' });
-
-      if (upsertError) {
-        return NextResponse.json({ error: upsertError.message }, { status: 500 });
-      }
-    }
-
-    // 4. Update last_synced_at if integration record exists
-    if (integrationId) {
-      await supabase
-        .from('store_integrations')
-        .update({ last_synced_at: new Date().toISOString() })
-        .eq('id', integrationId);
-    } else {
-      await supabase
-        .from('store_integrations')
-        .update({ last_synced_at: new Date().toISOString() })
+        .select('id')
         .eq('user_id', user.id)
-        .eq('shop_domain', shopDomain);
+        .eq('sku', sku)
+        .maybeSingle();
+
+      if (existingProd) {
+        await supabase
+          .from('products')
+          .update({
+            title: p.title || 'Untitled Product',
+            category: p.product_type || 'General',
+            cost_price: estimatedCost,
+            selling_price: sellingPrice,
+            current_stock: totalStock,
+            external_id: p.id.toString(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', existingProd.id);
+      } else {
+        await supabase
+          .from('products')
+          .insert({
+            user_id: user.id,
+            title: p.title || 'Untitled Product',
+            sku: sku,
+            category: p.product_type || 'General',
+            cost_price: estimatedCost,
+            selling_price: sellingPrice,
+            current_stock: totalStock,
+            reorder_point: 5,
+            external_id: p.id.toString(),
+          });
+      }
+      syncedCount++;
     }
+
+    // 4. Update last_synced_at
+    await supabase
+      .from('store_integrations')
+      .update({ last_synced_at: new Date().toISOString() })
+      .eq('id', integrationId);
 
     return NextResponse.json({
       success: true,
-      syncedCount: upsertRows.length,
+      syncedCount,
       shopDomain,
     });
   } catch (err: any) {

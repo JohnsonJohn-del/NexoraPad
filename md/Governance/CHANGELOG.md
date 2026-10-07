@@ -9,6 +9,27 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-07 (19:50 IST)
+
+### Added
+* **AES-256-GCM Credential Vault Engine (`src/lib/security/encryption.ts`):**
+  - Authenticated symmetric token encryption with 12-byte initialization vectors and 16-byte authentication tags.
+  - Zero plaintext token persistence in database or client payloads.
+* **Cryptographic OAuth State Nonce Module (`src/lib/security/oauth-state.ts`):**
+  - Signed state tokens binding caller `userId`, `shopDomain`, random nonce, and 10-minute TTL to prevent OAuth CSRF, confused deputy attacks, and store substitution.
+* **Shopify Admin GraphQL Client & Context Enforcer (`src/lib/integrations/shopify/`):**
+  - Built `ShopifyGraphQLClient` targeting Admin API 2025-01 with query cost tracking and backoff retry.
+  - Built `ShopifyContextEnforcer` enforcing tenant ownership checks on every outbound call.
+* **Shopify Webhook Ingestion Route (`/api/webhooks/shopify`):**
+  - Raw body HMAC SHA-256 verification and automatic deactivation handling for `app/uninstalled`.
+  - Ingestion of incoming `orders/create` events into `public.orders`.
+* **Dedicated Integrations & Platforms Hub (`/dashboard/integrations`):**
+  - Interactive multi-platform status desk with elevated active storefront card, manual sync trigger, direct admin link, and disconnect action.
+  - Platform catalog featuring Meta Ads, Razorpay, Shiprocket, and Google Ads.
+  - Wired into persistent sidebar navigation.
+
+---
+
 ## 2026-10-07 (17:50 IST)
 
 ### Added

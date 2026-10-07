@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   Truck,
   Megaphone,
+  Blocks,
   X,
   User,
   ChevronRight,
@@ -60,6 +61,11 @@ export function DashboardSidebar({
       title: 'Marketing Ad Spend',
       href: '/dashboard/marketing',
       icon: Megaphone,
+    },
+    {
+      title: 'Integrations & Platforms',
+      href: '/dashboard/integrations',
+      icon: Blocks,
     },
   ];
 

@@ -1,0 +1,113 @@
+import { NextResponse } from 'next/server';
+import crypto from 'crypto';
+import { createClient } from '@/lib/supabase/server';
+
+export async function POST(request: Request) {
+  try {
+    const rawBody = await request.text();
+    const hmacHeader = request.headers.get('x-shopify-hmac-sha256') || '';
+    const topic = request.headers.get('x-shopify-topic') || '';
+    const shopDomain = request.headers.get('x-shopify-shop-domain') || '';
+    const webhookId = request.headers.get('x-shopify-webhook-id') || '';
+
+    if (!hmacHeader || !rawBody) {
+      return NextResponse.json({ error: 'Missing webhook signature or payload' }, { status: 401 });
+    }
+
+    const apiSecret = process.env.SHOPIFY_API_SECRET || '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';
+
+    // 1. Verify HMAC SHA-256 signature
+    const generatedHash = crypto
+      .createHmac('sha256', apiSecret)
+      .update(rawBody, 'utf8')
+      .digest('base64');
+
+    const sigBuffer = Buffer.from(hmacHeader, 'utf8');
+    const genBuffer = Buffer.from(generatedHash, 'utf8');
+
+    if (sigBuffer.length !== genBuffer.length || !crypto.timingSafeEqual(sigBuffer, genBuffer)) {
+      console.warn(`[Shopify Webhook] Invalid HMAC signature for shop: ${shopDomain}, topic: ${topic}`);
+      return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 });
+    }
+
+    const cleanDomain = shopDomain.trim().toLowerCase();
+    const supabase = await createClient();
+
+    // 2. Handle specific webhook topics
+    switch (topic) {
+      case 'app/uninstalled': {
+        console.log(`[Shopify Webhook] Store uninstalled: ${cleanDomain}`);
+        // Deactivate store integration and invalidate credentials
+        await supabase
+          .from('store_integrations')
+          .update({
+            is_active: false,
+            access_token: 'DEACTIVATED_ON_UNINSTALL',
+            updated_at: new Date().toISOString(),
+          })
+          .eq('shop_domain', cleanDomain)
+          .eq('platform', 'shopify');
+        break;
+      }
+
+      case 'app/scopes_update': {
+        console.log(`[Shopify Webhook] Scopes updated for store: ${cleanDomain}`);
+        // Invalidate or update last_synced_at
+        await supabase
+          .from('store_integrations')
+          .update({
+            updated_at: new Date().toISOString(),
+          })
+          .eq('shop_domain', cleanDomain)
+          .eq('platform', 'shopify');
+        break;
+      }
+
+      case 'orders/create': {
+        try {
+          const orderData = JSON.parse(rawBody);
+          // Find the tenant owning this store
+          const { data: storeIntegration } = await supabase
+            .from('store_integrations')
+            .select('user_id')
+            .eq('shop_domain', cleanDomain)
+            .eq('platform', 'shopify')
+            .eq('is_active', true)
+            .maybeSingle();
+
+          if (storeIntegration?.user_id) {
+            const userId = storeIntegration.user_id;
+            const orderNumber = orderData.name || `#${orderData.order_number}`;
+            const totalAmount = parseFloat(orderData.total_price || '0.00');
+
+            // Ingest order
+            await supabase.from('orders').upsert({
+              user_id: userId,
+              order_number: orderNumber,
+              customer_name: orderData.customer ? `${orderData.customer.first_name || ''} ${orderData.customer.last_name || ''}`.trim() : 'Guest Customer',
+              customer_email: orderData.email || null,
+              customer_phone: orderData.phone || null,
+              total_amount: totalAmount,
+              payment_method: orderData.financial_status === 'paid' ? 'PREPAID' : 'COD',
+              status: 'CONFIRMED',
+              external_id: orderData.id?.toString(),
+            }, { onConflict: 'user_id,order_number' });
+          }
+        } catch (orderParseErr) {
+          console.error('[Shopify Webhook] Error parsing order payload:', orderParseErr);
+        }
+        break;
+      }
+
+      default:
+        console.log(`[Shopify Webhook] Unhandled topic '${topic}' from ${cleanDomain}`);
+        break;
+    }
+
+    // Always acknowledge receipt to Shopify within 2000ms
+    return NextResponse.json({ received: true, webhookId, topic }, { status: 200 });
+  } catch (err: any) {
+    console.error('[Shopify Webhook Error]:', err);
+    return NextResponse.json({ error: 'Internal server error processing webhook' }, { status: 500 });
+  }
+}

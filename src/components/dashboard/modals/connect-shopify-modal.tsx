@@ -53,8 +53,9 @@ export function ConnectShopifyModal({
       shop = `${shop}.myshopify.com`;
     }
 
-    // Redirect to OAuth initiation endpoint
-    window.location.href = `/api/auth/shopify?shop=${encodeURIComponent(shop)}`;
+    // Redirect to OAuth initiation endpoint with caller origin
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    window.location.href = `/api/auth/shopify?shop=${encodeURIComponent(shop)}${origin ? `&origin=${encodeURIComponent(origin)}` : ''}`;
   };
 
   const handleConnectTestStore = async () => {

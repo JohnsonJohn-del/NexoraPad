@@ -1,14 +1,24 @@
 import { NextResponse } from 'next/server';
-import crypto from 'crypto';
+import { createClient } from '@/lib/supabase/server';
+import { createSignedOAuthState } from '@/lib/security/oauth-state';
 
 const SHOPIFY_DOMAIN_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9\-]*\.myshopify\.com$/;
+
+// Comprehensive e-commerce scopes supported by CrmTestApp
 const DEFAULT_SCOPES = [
   'read_products',
   'write_products',
   'read_orders',
+  'write_orders',
   'read_inventory',
+  'write_inventory',
   'read_customers',
+  'write_customers',
   'read_analytics',
+  'read_draft_orders',
+  'read_fulfillments',
+  'read_marketing_events',
+  'read_reports',
 ].join(',');
 
 export async function GET(request: Request) {
@@ -34,18 +44,39 @@ export async function GET(request: Request) {
       );
     }
 
-    const apiKey = process.env.SHOPIFY_API_KEY || 'ce66965d2cdb681998bcc1f023d28cfb';
-    const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+    // Authenticate current user session
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    const userId = user?.id || 'anonymous_pending_auth';
+
+    // Generate cryptographically signed state token binding user + shop
+    const state = createSignedOAuthState(userId, shop);
+
+    // Resolve canonical whitelisted callback URL
+    const originParam = (searchParams.get('origin') || '').trim();
+    const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
+
+    let appUrl = 'https://nexorapad.vercel.app';
+    if (originParam && (originParam.includes('localhost') || originParam.includes('127.0.0.1'))) {
+      appUrl = originParam.replace(/\/+$/, '');
+    } else if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      const port = host.includes(':') ? host.split(':')[1] : '3000';
+      appUrl = `http://localhost:${port}`;
+    } else if (host.includes('nexorapad-git-main')) {
+      appUrl = 'https://nexorapad-git-main-johnsonjohns-projects.vercel.app';
+    } else if (process.env.NEXT_PUBLIC_APP_URL) {
+      appUrl = process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '');
+    }
+
     const redirectUri = `${appUrl}/api/auth/shopify/callback`;
 
-    // Generate cryptographic state nonce for CSRF protection
-    const state = crypto.randomBytes(16).toString('hex');
+    // CrmTestApp Client ID
+    const apiKey = process.env.SHOPIFY_API_KEY || '6046d3b398c4c535951dad0428e680a2';
 
     const authUrl = `https://${shop}/admin/oauth/authorize?client_id=${apiKey}&scope=${DEFAULT_SCOPES}&redirect_uri=${encodeURIComponent(
       redirectUri
-    )}&state=${state}`;
+    )}&state=${encodeURIComponent(state)}`;
 
     const response = NextResponse.redirect(authUrl);
 
