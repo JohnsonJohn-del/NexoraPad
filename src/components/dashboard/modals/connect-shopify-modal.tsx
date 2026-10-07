@@ -7,12 +7,9 @@ import { useToast } from '@/components/ui/toast';
 import {
   X,
   ShoppingBag,
-  ExternalLink,
-  Sparkles,
   KeyRound,
   CheckCircle2,
   AlertCircle,
-  RefreshCw,
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react';
@@ -30,10 +27,14 @@ export function ConnectShopifyModal({
 }: ConnectShopifyModalProps) {
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [connectingTest, setConnectingTest] = useState(false);
-  const [activeTab, setActiveTab] = useState<'oauth' | 'quick' | 'custom'>('oauth');
+  const [activeTab, setActiveTab] = useState<'oauth' | 'custom'>('oauth');
 
-  const [oauthShop, setOauthShop] = useState('crmteststore-7wh6pdbr.myshopify.com');
+  // OAuth Form States - Explicit user inputs, zero hardcoded defaults
+  const [oauthShop, setOauthShop] = useState('');
+  const [oauthApiKey, setOauthApiKey] = useState('');
+  const [oauthApiSecret, setOauthApiSecret] = useState('');
+
+  // Custom Token Form States
   const [shopDomain, setShopDomain] = useState('');
   const [accessToken, setAccessToken] = useState('');
   const [apiKey, setApiKey] = useState('');
@@ -42,10 +43,11 @@ export function ConnectShopifyModal({
 
   if (!isOpen) return null;
 
-  const handleStartOAuth = () => {
+  const handleStartOAuth = (e: React.FormEvent) => {
+    e.preventDefault();
     let shop = oauthShop.trim();
     if (!shop) {
-      setError('Please provide your Shopify store domain.');
+      setError('Please enter your Shopify store domain (e.g. your-store.myshopify.com).');
       return;
     }
     shop = shop.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
@@ -53,40 +55,26 @@ export function ConnectShopifyModal({
       shop = `${shop}.myshopify.com`;
     }
 
-    // Redirect to OAuth initiation endpoint with caller origin
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    window.location.href = `/api/auth/shopify?shop=${encodeURIComponent(shop)}${origin ? `&origin=${encodeURIComponent(origin)}` : ''}`;
-  };
-
-  const handleConnectTestStore = async () => {
-    try {
-      setConnectingTest(true);
-      setError(null);
-
-      const res = await fetch('/api/integrations/shopify/connect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isTestStore: true }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to connect test store.');
-      }
-
-      showToast(
-        'Shopify Store Connected',
-        'success',
-        `Linked ${data.shopDomain} and ingested ${data.syncedCount} catalog products.`
-      );
-      onConnected({ shopDomain: data.shopDomain, syncedCount: data.syncedCount });
-      onClose();
-    } catch (err: any) {
-      setError(err?.message || 'Failed to connect test store.');
-      showToast('Connection Error', 'error', err?.message);
-    } finally {
-      setConnectingTest(false);
+    const trimmedApiKey = oauthApiKey.trim();
+    if (!trimmedApiKey) {
+      setError('Please provide your Shopify App Client ID / API Key.');
+      return;
     }
+
+    const trimmedApiSecret = oauthApiSecret.trim();
+
+    setError(null);
+
+    // Redirect to OAuth initiation endpoint with merchant's explicit domain & app credentials
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const params = new URLSearchParams({
+      shop,
+      apiKey: trimmedApiKey,
+      ...(trimmedApiSecret ? { apiSecret: trimmedApiSecret } : {}),
+      ...(origin ? { origin } : {}),
+    });
+
+    window.location.href = `/api/auth/shopify?${params.toString()}`;
   };
 
   const handleConnectCustomStore = async (e: React.FormEvent) => {
@@ -148,7 +136,7 @@ export function ConnectShopifyModal({
                 Connect Shopify Storefront
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
-                Complete integration via Shopify App OAuth or 1-click test link
+                Authenticate your store via Shopify App OAuth or custom Admin API token
               </p>
             </div>
           </div>
@@ -174,19 +162,7 @@ export function ConnectShopifyModal({
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Shopify App OAuth</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('quick')}
-            className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'quick'
-                ? 'border-[#008060] text-[#008060]'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Direct 1-Click Sync</span>
+            <span>Shopify App OAuth (Recommended)</span>
           </button>
           <button
             type="button"
@@ -198,7 +174,7 @@ export function ConnectShopifyModal({
             }`}
           >
             <KeyRound className="w-3.5 h-3.5" />
-            <span>Manual Credentials</span>
+            <span>Manual Admin Token</span>
           </button>
         </div>
 
@@ -211,95 +187,69 @@ export function ConnectShopifyModal({
           )}
 
           {activeTab === 'oauth' ? (
-            <div className="space-y-4">
+            <form onSubmit={handleStartOAuth} className="space-y-4">
               <div className="p-4 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[var(--text-primary)]">
-                    Official Shopify App Handshake
+                    Direct Shopify App Handshake
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#008060]/15 text-[#008060] border border-[#008060]/30">
-                    Recommended
+                    Zero Fallbacks
                   </span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Connect NexoraPad directly through the Shopify App platform. Clicking below opens Shopify Admin to authorize permissions and automatically stores the session in PostgreSQL.
+                  Provide your store domain and Shopify App credentials. NexoraPad will initiate a cryptographically signed HMAC OAuth handshake to authorize permissions with your store.
                 </p>
 
-                <div className="pt-2">
+                <div className="space-y-3 pt-1">
                   <Input
                     label="Shopify Store Domain"
-                    placeholder="your-store.myshopify.com"
+                    placeholder="e.g. your-store.myshopify.com"
                     value={oauthShop}
                     onChange={(e) => setOauthShop(e.target.value)}
                     required
+                  />
+
+                  <Input
+                    label="Shopify App Client ID (API Key)"
+                    placeholder="e.g. 6046d3b398c4c535951dad..."
+                    value={oauthApiKey}
+                    onChange={(e) => setOauthApiKey(e.target.value)}
+                    required
+                  />
+
+                  <Input
+                    label="Shopify App Client Secret"
+                    type="password"
+                    placeholder="e.g. shpss_c12e23b9b51648..."
+                    value={oauthApiSecret}
+                    onChange={(e) => setOauthApiSecret(e.target.value)}
+                    helperText="Required for HMAC verification and secure token exchange."
                   />
                 </div>
 
                 <ul className="text-xs text-[var(--text-muted)] space-y-1.5 pt-2">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
-                    <span>No token copying required — handled automatically</span>
+                    <span>State nonce is HMAC SHA-256 protected with 10-minute TTL</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
-                    <span>HMAC SHA256 verified security handshake</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
-                    <span>Instant automatic ingestion of 17 catalog products</span>
+                    <span>Tokens are stored tenant-isolated and encrypted at rest</span>
                   </li>
                 </ul>
               </div>
 
               <Button
-                type="button"
+                type="submit"
                 variant="primary"
                 size="md"
-                onClick={handleStartOAuth}
                 className="w-full bg-[#008060] hover:bg-[#007054] text-white font-bold"
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
-                Connect with Shopify App
+                Initiate Shopify OAuth
               </Button>
-            </div>
-          ) : activeTab === 'quick' ? (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--text-primary)]">
-                    Direct Pre-Verified Ingestion
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#008060]/15 text-[#008060] border border-[#008060]/30">
-                    Instant
-                  </span>
-                </div>
-                <p className="text-xs text-[var(--text-secondary)] font-mono bg-[var(--bg-surface)] p-2.5 rounded-lg border border-[var(--border-subtle)] break-all">
-                  crmteststore-7wh6pdbr.myshopify.com
-                </p>
-                <ul className="text-xs text-[var(--text-muted)] space-y-1.5 pt-1">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
-                    <span>Syncs 17 products directly without navigating away</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
-                    <span>Sets up live inventory quantities and variant SKUs</span>
-                  </li>
-                </ul>
-              </div>
-
-              <Button
-                type="button"
-                variant="primary"
-                size="md"
-                onClick={handleConnectTestStore}
-                isLoading={connectingTest}
-                className="w-full bg-[#008060] hover:bg-[#007054] text-white font-bold"
-                leftIcon={<RefreshCw className={`w-4 h-4 ${connectingTest ? 'animate-spin' : ''}`} />}
-              >
-                Ingest 17 Catalog Products
-              </Button>
-            </div>
+            </form>
           ) : (
             <form onSubmit={handleConnectCustomStore} className="space-y-4">
               <Input
@@ -361,3 +311,4 @@ export function ConnectShopifyModal({
     </div>
   );
 }
+

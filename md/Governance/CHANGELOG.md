@@ -9,6 +9,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-07 (20:25 IST)
+
+### Changed
+* **Removed All Hardcoded Fallbacks:**
+  - Removed static fallback store domains (`crmteststore-7wh6pdbr.myshopify.com`) and default API credentials across OAuth initiation (`/api/auth/shopify`), callback (`/api/auth/shopify/callback`), and connection endpoints (`/api/integrations/shopify/connect`).
+  - Added strict parameter validation returning HTTP 400 when store domain or API key is absent.
+* **Shopify App Credential Prompting UI (`ConnectShopifyModal`):**
+  - Updated OAuth connection modal tab to explicitly prompt merchants for their **Shopify Store Domain**, **Shopify App Client ID (API Key)**, and **Shopify App Client Secret**.
+  - Removed the legacy "Direct 1-Click Sync" / Test Store tab completely to guarantee that no implicit test stores are connected.
+* **Cryptographic State Credential Nonce (`src/lib/security/oauth-state.ts`):**
+  - Extended signed OAuth state generation to securely embed merchant-specified `apiKey` and `apiSecret` with HMAC SHA-256 integrity and 10-minute expiry.
+
+---
+
 ## 2026-10-07 (19:50 IST)
 
 ### Added

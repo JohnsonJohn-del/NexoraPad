@@ -11,6 +11,8 @@ export interface OAuthStatePayload {
   shopDomain: string;
   nonce: string;
   timestamp: number;
+  apiKey?: string;
+  apiSecret?: string;
 }
 
 /**
@@ -19,7 +21,12 @@ export interface OAuthStatePayload {
  * 2. Store substitution / confused deputy attacks
  * 3. Cross-tenant account linking
  */
-export function createSignedOAuthState(userId: string, shopDomain: string): string {
+export function createSignedOAuthState(
+  userId: string,
+  shopDomain: string,
+  apiKey?: string,
+  apiSecret?: string
+): string {
   const nonce = crypto.randomBytes(16).toString('hex');
   const timestamp = Date.now();
 
@@ -28,6 +35,8 @@ export function createSignedOAuthState(userId: string, shopDomain: string): stri
     shopDomain: shopDomain.trim().toLowerCase(),
     nonce,
     timestamp,
+    apiKey: apiKey?.trim() || undefined,
+    apiSecret: apiSecret?.trim() || undefined,
   };
 
   const serialized = Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -45,7 +54,7 @@ export function createSignedOAuthState(userId: string, shopDomain: string): stri
 export function verifySignedOAuthState(
   stateToken: string,
   expectedShopDomain: string
-): { valid: boolean; userId?: string; error?: string } {
+): { valid: boolean; userId?: string; apiKey?: string; apiSecret?: string; error?: string } {
   if (!stateToken || !stateToken.includes('.')) {
     return { valid: false, error: 'Malformed OAuth state token' };
   }
@@ -92,5 +101,10 @@ export function verifySignedOAuthState(
     };
   }
 
-  return { valid: true, userId: payload.userId };
+  return {
+    valid: true,
+    userId: payload.userId,
+    apiKey: payload.apiKey,
+    apiSecret: payload.apiSecret,
+  };
 }

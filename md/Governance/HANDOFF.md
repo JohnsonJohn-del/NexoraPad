@@ -7,6 +7,37 @@
 
 ---
 
+## 2026-10-07 20:25 IST
+
+* **Branch:** `main`
+* **Session Objective:** Eliminate all hardcoded fallbacks and silent test credentials (`crmteststore-7wh6pdbr.myshopify.com`, static API keys/secrets) across the Shopify authentication and integration flow. Update the connection modal and endpoints to explicitly prompt the merchant for their store domain, App Client ID / API Key, and App Secret with strict validation.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **OAuth State Nonce Enhancement (`src/lib/security/oauth-state.ts`):**
+   - Extended `createSignedOAuthState(userId, shopDomain, apiKey?, apiSecret?)` and `verifySignedOAuthState()` to securely carry user-provided client credentials inside the HMAC SHA-256 signed state payload with a 10-minute TTL.
+   - Eliminates need for hardcoded server secrets when arbitrary external apps connect.
+2. **OAuth Initiation Route Hardening (`src/app/api/auth/shopify/route.ts`):**
+   - Removed all default fallbacks for store domain. Returns clean HTTP 400 JSON error if `shop` parameter is missing.
+   - Removed hardcoded fallback Client ID. Reads from `apiKey` query param or `process.env.SHOPIFY_API_KEY`, returning HTTP 400 if missing.
+   - Passes user-provided `apiSecret` securely into the signed state nonce.
+3. **OAuth Callback Route Hardening (`src/app/api/auth/shopify/callback/route.ts`):**
+   - Removed all fallback API keys and secrets.
+   - Extracts and verifies `apiKey` and `apiSecret` directly from the cryptographically signed state token.
+   - Redirects with clear error description if app credentials are not resolved.
+4. **Connect Route Fallbacks Removed (`src/app/api/integrations/shopify/connect/route.ts`):**
+   - Purged `TEST_STORE_DOMAIN`, `TEST_STORE_TOKEN`, `TEST_STORE_API_KEY`, and `TEST_STORE_API_SECRET`.
+   - Removed the `isTestStore` bypass branch. Requires explicit `shopDomain` and `accessToken`.
+5. **Modal UI Overhaul (`src/components/dashboard/modals/connect-shopify-modal.tsx`):**
+   - Removed pre-filled default store domain (`crmteststore...`). Initialized to empty string.
+   - Added explicit form fields for **Shopify Store Domain**, **Shopify App Client ID (API Key)**, and **Shopify App Client Secret**.
+   - Removed the legacy "Direct 1-Click Sync" / Test Store tab completely, leaving two clear modes: Shopify App OAuth (Recommended) and Manual Admin Token.
+   - Enforces frontend validation preventing submission when domain or API key is absent.
+6. **Build & Type Safety Validation:**
+   - Ran `npm run build` using Next.js 16.3.5 Turbopack. All 23 routes compiled with 0 errors.
+
+---
+
 ## 2026-10-07 19:50 IST
 
 * **Branch:** `main`

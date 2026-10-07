@@ -4,7 +4,6 @@ import { createSignedOAuthState } from '@/lib/security/oauth-state';
 
 const SHOPIFY_DOMAIN_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9\-]*\.myshopify\.com$/;
 
-// Comprehensive e-commerce scopes supported by CrmTestApp
 const DEFAULT_SCOPES = [
   'read_products',
   'write_products',
@@ -25,10 +24,15 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     let shop = (searchParams.get('shop') || '').trim().toLowerCase();
+    const apiKeyParam = (searchParams.get('apiKey') || '').trim();
+    const apiSecretParam = (searchParams.get('apiSecret') || '').trim();
 
-    // Default to test store if none provided
+    // 1. Validate Store Domain (NO FALLBACK)
     if (!shop) {
-      shop = 'crmteststore-7wh6pdbr.myshopify.com';
+      return NextResponse.json(
+        { error: 'Shopify store domain is required. Please provide your store domain (e.g. your-store.myshopify.com).' },
+        { status: 400 }
+      );
     }
 
     // Clean domain format
@@ -44,16 +48,33 @@ export async function GET(request: Request) {
       );
     }
 
-    // Authenticate current user session
+    // 2. Validate API Key / Client ID (NO FALLBACK)
+    const apiKey = apiKeyParam || process.env.SHOPIFY_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        {
+          error:
+            'Shopify API Key / Client ID is required. Please provide your Client ID or API Key from your Shopify Dev/Partner Dashboard.',
+        },
+        { status: 400 }
+      );
+    }
+
+    // Optional user-supplied API Secret
+    const apiSecret = apiSecretParam || process.env.SHOPIFY_API_SECRET;
+
+    // 3. Authenticate current user session
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     const userId = user?.id || 'anonymous_pending_auth';
 
-    // Generate cryptographically signed state token binding user + shop
-    const state = createSignedOAuthState(userId, shop);
+    // 4. Generate cryptographically signed state token embedding user, shop, and app keys
+    const state = createSignedOAuthState(userId, shop, apiKey, apiSecret);
 
-    // Resolve canonical whitelisted callback URL
+    // 5. Resolve canonical whitelisted callback URL
     const originParam = (searchParams.get('origin') || '').trim();
     const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
 
@@ -71,30 +92,19 @@ export async function GET(request: Request) {
 
     const redirectUri = `${appUrl}/api/auth/shopify/callback`;
 
-    // CrmTestApp Client ID
-    const apiKey = process.env.SHOPIFY_API_KEY || '6046d3b398c4c535951dad0428e680a2';
-
     const authUrl = `https://${shop}/admin/oauth/authorize?client_id=${apiKey}&scope=${DEFAULT_SCOPES}&redirect_uri=${encodeURIComponent(
       redirectUri
     )}&state=${encodeURIComponent(state)}`;
 
     const response = NextResponse.redirect(authUrl);
 
-    // Store state and shop domain in secure HTTP-only cookies
+    // Store state in secure HTTP-only cookie
     response.cookies.set('shopify_oauth_state', state, {
       path: '/',
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 60 * 10, // 10 minutes
-    });
-
-    response.cookies.set('shopify_oauth_shop', shop, {
-      path: '/',
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 10,
     });
 
     return response;

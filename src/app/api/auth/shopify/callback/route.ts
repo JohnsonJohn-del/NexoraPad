@@ -42,11 +42,17 @@ export async function GET(request: Request) {
     );
   }
 
-  // Support both CrmTestApp credentials and environment overrides
-  const apiKey = process.env.SHOPIFY_API_KEY || '6046d3b398c4c535951dad0428e680a2';
-  const apiSecret = process.env.SHOPIFY_API_SECRET || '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';
+  // 3. Resolve API credentials from signed state or environment (NO HARDCODED FALLBACKS)
+  const apiKey = stateVerification.apiKey || process.env.SHOPIFY_API_KEY;
+  const apiSecret = stateVerification.apiSecret || process.env.SHOPIFY_API_SECRET;
 
-  // 3. Verify HMAC signature
+  if (!apiKey || !apiSecret) {
+    return NextResponse.redirect(
+      `${appUrl}/dashboard/integrations?error=missing_app_credentials_please_provide_api_key_and_secret`
+    );
+  }
+
+  // 4. Verify HMAC signature
   try {
     const params = Array.from(searchParams.entries())
       .filter(([key]) => key !== 'hmac' && key !== 'signature')
@@ -70,7 +76,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=hmac_verification_failed`);
   }
 
-  // 4. Exchange temporary authorization code for permanent access token
+  // 5. Exchange temporary authorization code for permanent access token
   let accessToken = '';
   try {
     const tokenRes = await fetch(`https://${shop}/admin/oauth/access_token`, {
@@ -96,22 +102,20 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=token_request_exception`);
   }
 
-  // 5. Encrypt token at rest using AES-256-GCM
+  // 6. Encrypt token at rest using AES-256-GCM
   const encryptedPayload = encryptToken(accessToken);
   const encryptedTokenString = JSON.stringify(encryptedPayload);
 
-  // 6. Persist store integration into Supabase PostgreSQL
+  // 7. Persist store integration into Supabase PostgreSQL
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  // If user session exists, use authenticated user; otherwise stateVerification.userId
   const targetUserId = user?.id || (stateVerification.userId !== 'anonymous_pending_auth' ? stateVerification.userId : null);
 
   if (targetUserId) {
     try {
       const cleanDomain = shop.toLowerCase();
 
-      // Check if integration already exists for this tenant
       const { data: existing } = await supabase
         .from('store_integrations')
         .select('id')
@@ -147,7 +151,7 @@ export async function GET(request: Request) {
           });
       }
 
-      // 7. Initial Catalog Ingestion via Shopify Admin REST API
+      // 8. Initial Catalog Ingestion via Shopify Admin REST API
       try {
         const prodRes = await fetch(
           `https://${shop}/admin/api/2024-01/products.json?limit=50`,
@@ -215,14 +219,11 @@ export async function GET(request: Request) {
     }
   }
 
-  // 8. Redirect merchant back to Integrations Hub with success toast
+  // 9. Redirect merchant back to Integrations Hub with success toast
   const response = NextResponse.redirect(
     `${appUrl}/dashboard/integrations?connected=shopify&shop=${encodeURIComponent(shop)}`
   );
 
-  // Clear OAuth cookies
   response.cookies.delete('shopify_oauth_state');
-  response.cookies.delete('shopify_oauth_shop');
-
   return response;
 }
