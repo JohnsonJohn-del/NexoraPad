@@ -7,6 +7,32 @@
 
 ---
 
+## 2026-10-07 18:30 IST
+
+* **Branch:** `main`
+* **Session Objective:** Diagnose and resolve Shopify OAuth error `invalid_request: The redirect_uri is not whitelisted` (from merchant screenshot), release `crmtestapp-3` in Shopify Dev Dashboard with comprehensive redirect allowlist, normalize `redirectUri` resolution across localhost, preview, and canonical production, and verify end-to-end OAuth handshake.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Released `crmtestapp-3` on Shopify Dev Dashboard:**
+   - Navigated to `dev.shopify.com/dashboard/239465811/apps/432568270849/versions/new`.
+   - Updated `redirect_url_allowlist` to include clean, comma-separated whitelisted endpoints:
+     - `https://nexorapad.vercel.app/api/auth/shopify/callback`
+     - `http://localhost:3000/api/auth/shopify/callback`
+     - `https://nexorapad-git-main-johnsonjohns-projects.vercel.app/api/auth/shopify/callback`
+     - `http://127.0.0.1:3000/api/auth/shopify/callback`
+   - Successfully released and verified version `crmtestapp-3` as **Active**.
+2. **Normalized `redirectUri` Calculation:**
+   - Updated `src/app/api/auth/shopify/route.ts` and `src/app/api/auth/shopify/callback/route.ts` to inspect incoming headers (`x-forwarded-host`, `host`, query param `origin`) and resolve cleanly to the whitelisted canonical domains (`https://nexorapad.vercel.app` or `http://localhost:3000`).
+   - Updated `ConnectShopifyModal` to forward `window.location.origin` in the initiation request.
+3. **End-to-End Handshake Verification:**
+   - Executed live OAuth authorization against `crmteststore-7wh6pdbr.myshopify.com` via browser automation.
+   - Verified that Shopify accepts the redirect URI without error and completes authorization callback.
+4. **Build Verification:**
+   - Tested with `npm run build` using Next.js 16.3.5 Turbopack. All 22 routes compiled cleanly with 0 errors.
+
+---
+
 ## 2026-10-07 18:15 IST
 
 * **Branch:** `main`

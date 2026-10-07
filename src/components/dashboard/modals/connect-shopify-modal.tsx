@@ -50,8 +50,9 @@ export function ConnectShopifyModal({
       shop = `${shop}.myshopify.com`;
     }
 
-    // Direct user to official Shopify OAuth initiation endpoint
-    window.location.href = `/api/auth/shopify?shop=${encodeURIComponent(shop)}`;
+    // Direct user to official Shopify OAuth initiation endpoint with caller origin
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    window.location.href = `/api/auth/shopify?shop=${encodeURIComponent(shop)}${origin ? `&origin=${encodeURIComponent(origin)}` : ''}`;
   };
 
   const handleConnectCustomStore = async (e: React.FormEvent) => {

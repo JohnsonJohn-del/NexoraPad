@@ -45,9 +45,23 @@ export async function GET(request: Request) {
 
     // CrmTestApp Client ID from Shopify Dev Dashboard
     const apiKey = process.env.SHOPIFY_API_KEY || '6046d3b398c4c535951dad0428e680a2';
-    const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+    
+    // Resolve callback URL matching whitelisted redirect URLs in Shopify Dev Dashboard
+    const originParam = (searchParams.get('origin') || '').trim();
+    const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
+
+    let appUrl = 'https://nexorapad.vercel.app';
+    if (originParam && (originParam.includes('localhost') || originParam.includes('127.0.0.1'))) {
+      appUrl = originParam.replace(/\/+$/, '');
+    } else if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      const port = host.includes(':') ? host.split(':')[1] : '3000';
+      appUrl = `http://localhost:${port}`;
+    } else if (host.includes('nexorapad-git-main')) {
+      appUrl = 'https://nexorapad-git-main-johnsonjohns-projects.vercel.app';
+    } else if (process.env.NEXT_PUBLIC_APP_URL) {
+      appUrl = process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '');
+    }
+
     const redirectUri = `${appUrl}/api/auth/shopify/callback`;
 
     // Generate cryptographic state nonce for CSRF protection

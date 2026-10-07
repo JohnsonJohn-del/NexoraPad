@@ -11,9 +11,16 @@ export async function GET(request: Request) {
   const state = searchParams.get('state');
   const hmac = searchParams.get('hmac');
 
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || '';
+  let appUrl = 'https://nexorapad.vercel.app';
+  if (host.includes('localhost') || host.includes('127.0.0.1')) {
+    const port = host.includes(':') ? host.split(':')[1] : '3000';
+    appUrl = `http://localhost:${port}`;
+  } else if (host.includes('nexorapad-git-main')) {
+    appUrl = 'https://nexorapad-git-main-johnsonjohns-projects.vercel.app';
+  } else if (process.env.NEXT_PUBLIC_APP_URL) {
+    appUrl = process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '');
+  }
 
   // Verify parameters
   if (!code || !shop || !hmac) {
