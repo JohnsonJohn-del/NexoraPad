@@ -13,6 +13,7 @@ import {
   X,
   User,
   ChevronRight,
+  Blocks,
 } from 'lucide-react';
 
 export interface DashboardSidebarProps {
@@ -60,6 +61,11 @@ export function DashboardSidebar({
       title: 'Marketing Ad Spend',
       href: '/dashboard/marketing',
       icon: Megaphone,
+    },
+    {
+      title: 'Integrations & Platforms',
+      href: '/dashboard/integrations',
+      icon: Blocks,
     },
   ];
 

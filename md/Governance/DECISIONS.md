@@ -7,6 +7,37 @@
 
 ---
 
+## ADR-015: Dedicated Integrations & Platforms Hub, CrmTestApp OAuth & Safe Upsert Protocol
+* **Decision ID:** `ADR-015`
+* **Date:** 2026-10-07
+* **Status:** `Accepted`
+
+### Context
+Merchants require a central hub to manage external data pipelines (Shopify first, followed by Meta Ads, Razorpay, Shiprocket, and Google Ads). Additionally, PostgREST's `.upsert(..., { onConflict })` method failed with error `"Failed to persist store integration: there is no unique or exclusion constraint matching the ON CONFLICT specification"` when composite indices on `store_integrations` and `products` did not perfectly match the PostgREST clause. Furthermore, testing storefronts required seamless OAuth handshake through the live Shopify Dev App `CrmTestApp` without manual copy-pasting of tokens or temporary test store UI hacks.
+
+### Decision
+1. **Centralized Integrations Hub (`/dashboard/integrations`):**
+   - Added a persistent "Integrations & Platforms" item to the sidebar.
+   - Connected storefronts automatically elevate to the top section of the page with live telemetry, direct Shopify Admin links, manual sync trigger, and disconnection controls.
+   - Displays ecosystem integration readiness for upcoming channels.
+2. **Safe PostgreSQL Mutation Protocol:**
+   - Switched from `.upsert({ onConflict })` to a 2-step select-then-insert/update pattern.
+   - If an integration or product already exists for the tenant, perform a clean `.update()`; otherwise perform a clean `.insert()`.
+   - Eliminates database index mismatch runtime exceptions.
+3. **Shopify Dev App Integration (`CrmTestApp`):**
+   - Configured Client ID `6046d3b398c4c535951dad0428e680a2` and Client Secret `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`.
+   - Released version `crmtestapp-2` on Shopify Dev Dashboard with redirect URLs matching production and local development.
+   - Expanded scopes to all 13 standard commerce capabilities for catalog, inventory, order, and marketing sync.
+4. **Clean UI Standards:**
+   - Removed temporary "1-Click Test Store" UI completely; authentication is strictly handled via automated OAuth or manual store credentials.
+
+### Reason
+* Guarantees database reliability without requiring destructive DDL alterations.
+* Provides a scalable architecture for future multi-platform integrations.
+* Delivers frictionless OAuth authentication adhering to Shopify's app distribution standards.
+
+---
+
 ## ADR-014: Official Shopify App OAuth 2.0 Handshake Flow
 * **Decision ID:** `ADR-014`
 * **Date:** 2026-10-07
