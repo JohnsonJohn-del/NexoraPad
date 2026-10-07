@@ -9,16 +9,6 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-10-07 (18:30 IST)
-
-### Fixed
-* **Shopify OAuth Whitelist Mismatch (`invalid_request: The redirect_uri is not whitelisted`):**
-  - Released version `crmtestapp-3` in Shopify Dev Dashboard containing clean, comma-separated redirect URLs for production (`https://nexorapad.vercel.app`), local development (`http://localhost:3000`, `http://127.0.0.1:3000`), and branch previews.
-  - Normalized `redirectUri` resolution in `/api/auth/shopify` and `/api/auth/shopify/callback` to match the exact whitelisted canonical origin based on host headers and query parameters.
-  - Updated `ConnectShopifyModal` to forward client window origin to authentication endpoints.
-
----
-
 ## 2026-10-07 (18:15 IST)
 
 ### Added
