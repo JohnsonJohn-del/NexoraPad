@@ -7,6 +7,34 @@
 
 ---
 
+## 2026-10-07 17:05 IST
+
+* **Branch:** `main`
+* **Session Objective:** Implement interactive storefront connection workflow, build `/api/integrations/shopify/connect` route handler for store linking & verification, wire `ConnectShopifyModal` into `/dashboard/profile` and `/dashboard/products`, enable 1-click test store integration (`crmteststore-7wh6pdbr.myshopify.com`), and verify complete Next.js 16 build.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Shopify Connection API Route (`/api/integrations/shopify/connect`):**
+   - Implemented route handler authenticating user session via Supabase SSR.
+   - Verifies store credentials against Shopify Admin REST API (`/shop.json`).
+   - Upserts store record into `public.store_integrations` under tenant RLS.
+   - Automatically runs initial product catalog ingestion and updates `last_synced_at`.
+   - Supports `DELETE` method for disconnecting storefront.
+2. **Interactive Store Connection Modal (`ConnectShopifyModal`):**
+   - Built double-bezel modal with 1-click test store integration option and custom credentials form.
+   - Includes validation feedback, error banners, and toast notifications.
+3. **Products Ledger Catalog Sync (`/dashboard/products`):**
+   - Added "Sync Shopify" button in header action and empty state.
+   - Integrated automatic table refresh upon sync completion.
+   - Auto-opens connection modal if no store is linked.
+4. **Merchant Profile Store Management (`/dashboard/profile`):**
+   - Replaced static empty state with interactive "Connect Shopify Store" action.
+   - Added "Disconnect" action to connected store view.
+5. **Verification & Build:**
+   - Ran `npm run build` using Next.js 16.3.5 Turbopack. All 19 routes compiled cleanly in 3.2s with 0 errors.
+
+---
+
 ## 2026-10-07 16:10 IST
 
 * **Branch:** `main`

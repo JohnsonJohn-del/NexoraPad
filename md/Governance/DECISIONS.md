@@ -7,6 +7,32 @@
 
 ---
 
+## ADR-013: Shopify Storefront Connection & Real-Time Sync Pipeline
+* **Decision ID:** `ADR-013`
+* **Date:** 2026-10-07
+* **Status:** `Accepted`
+
+### Context
+Merchants require an intuitive mechanism to connect their Shopify storefronts, authenticate API access tokens, and synchronize live product catalogs and inventory metrics into NexoraPad's PostgreSQL ledger without manual data re-entry.
+
+### Decision
+1. **Interactive Store Connection Modal (`ConnectShopifyModal`):**
+   - Implemented a modal supporting both 1-click test store integration (`crmteststore-7wh6pdbr.myshopify.com`) and custom storefront credentials.
+   - Designed with emerald green accents (`#008060`) and WCAG-compliant touch targets.
+2. **Dedicated Store Connection Route Handler (`/api/integrations/shopify/connect`):**
+   - Handles `POST` requests to verify Shopify Admin REST API credentials against `/shop.json`, securely persists the connection to `store_integrations` under multi-tenant RLS (`auth.uid() = user_id`), and triggers an immediate catalog ingestion.
+   - Handles `DELETE` requests for clean storefront disconnection.
+3. **Resilient Catalog Synchronization Route (`/api/integrations/shopify/sync`):**
+   - Next.js Route Handler querying `/admin/api/2024-01/products.json?limit=250` and mapping variants to `public.products` (COGS estimated at 40%, stock summed from all variants, unique SKU enforcement).
+4. **Direct Access Points in UI:**
+   - Embedded in both `/dashboard/profile` (integrations card with active telemetry, sync button, and disconnect) and `/dashboard/products` (sync button in header action and empty state).
+
+### Reason
+* Eliminates cold-start friction for brand owners.
+* Guarantees strict tenant isolation and zero dummy data discipline.
+
+---
+
 ## ADR-012: Merchant Profile Architecture & Sidebar Ergonomics Overhaul
 * **Decision ID:** `ADR-012`
 * **Date:** 2026-09-24

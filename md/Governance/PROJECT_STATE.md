@@ -34,7 +34,8 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 ## 4. Application Structure
 * **Application Structure:**
   - `src/app/(dashboard)/dashboard/`: Multi-section operational dashboard with persistent sidebar shell (`layout.tsx`), Executive Overview (`page.tsx`), Products & Inventory (`products/page.tsx`), Customer Orders (`orders/page.tsx`), Logistics & Shipments (`logistics/page.tsx`), Marketing Ad Spend (`marketing/page.tsx`), and Merchant Profile & Settings (`profile/page.tsx`).
-  - `src/components/dashboard/`: Persistent navigation rail (`dashboard-sidebar.tsx`) with merchant profile access widget, top bar (`dashboard-header.tsx`), Asymmetric Bento Grid (`metrics-bento-grid.tsx`), and interactive creation modals in `modals/` (`add-product-modal`, `adjust-stock-modal`, `create-order-modal`, `add-shipment-modal`, `log-marketing-modal`).
+  - `src/components/dashboard/`: Persistent navigation rail (`dashboard-sidebar.tsx`) with merchant profile access widget, top bar (`dashboard-header.tsx`), Asymmetric Bento Grid (`metrics-bento-grid.tsx`), and interactive creation modals in `modals/` (`add-product-modal`, `adjust-stock-modal`, `create-order-modal`, `add-shipment-modal`, `log-marketing-modal`, `connect-shopify-modal`).
+  - `src/app/api/integrations/shopify/`: Dedicated storefront connection and synchronization Route Handlers (`connect/route.ts`, `sync/route.ts`).
   - `src/lib/services/commerce-service.ts`: Dynamic Supabase aggregation service computing True Net Profit, Net Margin %, Blended ROAS, Shipping/RTO bleed, and full CRUD.
   - `src/types/commerce.ts`: Strict TypeScript contracts for commerce models and inputs.
 * **Component Primitives (`src/components/`):** Reusable UI (`ui/`), layouts (`layout/`), auth widgets (`auth/`), and onboarding steps (`onboarding/`). Includes WCAG 2.2 AA compliant `Button` (44px min hit areas), `Card` with double-bezel depth, `Input` with enlarged toggle, `Skeleton` loaders, `EmptyState`, and `ToastProvider`.
@@ -45,6 +46,7 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 * **Database Migrations (`supabase/migrations/`):**
   - `20260915_auth_onboarding_schema.sql`: User profile and onboarding schema.
   - `20260924_commerce_operations_schema.sql`: Multi-tenant commerce schema (`products`, `inventory_logs`, `orders`, `order_items`, `shipments`, `marketing_spends`) with RLS and automated stock deduction triggers.
+  - `20261007_commerce_and_shopify_schema.sql`: Extended commerce schema with `external_id` references, `store_integrations` table with RLS, and stock deduction trigger.
 
 ---
 

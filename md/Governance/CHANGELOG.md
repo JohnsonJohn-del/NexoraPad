@@ -9,6 +9,22 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-07 (17:05 IST)
+
+### Added
+* **Shopify Store Connection & Sync Endpoint (`/api/integrations/shopify/connect`):**
+  - Route handler verifying Shopify Admin REST API credentials against `/shop.json`, upserting `store_integrations` record, and initiating catalog ingestion.
+  - Supports `DELETE` method to safely disconnect storefronts.
+* **Interactive Store Connection Modal (`ConnectShopifyModal`):**
+  - Double-bezel modal with 1-click test store integration (`crmteststore-7wh6pdbr.myshopify.com`) and custom credentials mode.
+* **Catalog Sync Integration in Products Ledger (`/dashboard/products`):**
+  - Added "Sync Shopify" button in header action bar and empty state.
+  - Automatic reload of products table displaying synced SKUs, selling prices, estimated COGS, and stock levels.
+* **Storefront Management in Profile (`/dashboard/profile`):**
+  - Integrated `ConnectShopifyModal` into empty state and added "Disconnect" action to connected store card.
+
+---
+
 ## 2026-10-07 (16:10 IST)
 
 ### Added

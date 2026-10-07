@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const supabase = await createClient();
     const {
@@ -10,32 +10,44 @@ export async function POST() {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized user session.' }, { status: 401 });
     }
 
-    // 1. Fetch user's Shopify store integration
-    const { data: integration, error: intError } = await supabase
-      .from('store_integrations')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('platform', 'shopify')
-      .eq('is_active', true)
-      .maybeSingle();
+    const body = await request.json().catch(() => ({}));
+    let shopDomain = (body.shopDomain || '').trim();
+    let accessToken = (body.accessToken || '').trim();
 
-    if (intError || !integration) {
-      return NextResponse.json(
-        { error: 'No active Shopify store integration found for this account.' },
-        { status: 404 }
-      );
+    // 1. Fetch user's Shopify store integration if not explicitly provided
+    let integrationId: string | null = null;
+    if (!shopDomain || !accessToken) {
+      const { data: integration, error: intError } = await supabase
+        .from('store_integrations')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('platform', 'shopify')
+        .eq('is_active', true)
+        .maybeSingle();
+
+      if (intError || !integration) {
+        return NextResponse.json(
+          {
+            error:
+              'No active Shopify store integration found for this account. Please connect your store in Profile settings first.',
+          },
+          { status: 404 }
+        );
+      }
+
+      shopDomain = integration.shop_domain;
+      accessToken = integration.access_token;
+      integrationId = integration.id;
     }
-
-    const { shop_domain, access_token } = integration;
 
     // 2. Query Shopify Admin REST API for products
-    const shopifyUrl = `https://${shop_domain}/admin/api/2024-01/products.json?limit=250`;
+    const shopifyUrl = `https://${shopDomain}/admin/api/2024-01/products.json?limit=250`;
     const res = await fetch(shopifyUrl, {
       headers: {
-        'X-Shopify-Access-Token': access_token,
+        'X-Shopify-Access-Token': accessToken,
         'Content-Type': 'application/json',
       },
     });
@@ -43,7 +55,7 @@ export async function POST() {
     if (!res.ok) {
       const errorText = await res.text();
       return NextResponse.json(
-        { error: `Shopify API returned error status ${res.status}: ${errorText}` },
+        { error: `Shopify API returned error status ${res.status}: ${errorText.slice(0, 200)}` },
         { status: 502 }
       );
     }
@@ -86,16 +98,24 @@ export async function POST() {
       }
     }
 
-    // 4. Update last_synced_at
-    await supabase
-      .from('store_integrations')
-      .update({ last_synced_at: new Date().toISOString() })
-      .eq('id', integration.id);
+    // 4. Update last_synced_at if integration record exists
+    if (integrationId) {
+      await supabase
+        .from('store_integrations')
+        .update({ last_synced_at: new Date().toISOString() })
+        .eq('id', integrationId);
+    } else {
+      await supabase
+        .from('store_integrations')
+        .update({ last_synced_at: new Date().toISOString() })
+        .eq('user_id', user.id)
+        .eq('shop_domain', shopDomain);
+    }
 
     return NextResponse.json({
       success: true,
       syncedCount: upsertRows.length,
-      shopDomain: shop_domain,
+      shopDomain,
     });
   } catch (err: any) {
     return NextResponse.json(

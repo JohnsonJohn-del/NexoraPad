@@ -30,7 +30,10 @@ import {
   ShoppingBag,
   RefreshCw,
   Store,
+  Plus,
+  Trash2,
 } from 'lucide-react';
+import { ConnectShopifyModal } from '@/components/dashboard/modals/connect-shopify-modal';
 
 export default function ProfilePage({
   onOpenMobileSidebar,
@@ -51,6 +54,8 @@ export default function ProfilePage({
   const [shopifyIntegration, setShopifyIntegration] = useState<any>(null);
   const [syncedProductCount, setSyncedProductCount] = useState<number>(0);
   const [syncingShopify, setSyncingShopify] = useState(false);
+  const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
+  const [disconnectingShopify, setDisconnectingShopify] = useState(false);
 
   // User Profile State
   const [userId, setUserId] = useState('');
@@ -171,6 +176,27 @@ export default function ProfilePage({
       showToast('Sync Failed', 'error', err?.message || 'Failed to sync Shopify products.');
     } finally {
       setSyncingShopify(false);
+    }
+  };
+
+  // Handle Shopify Disconnect
+  const handleDisconnectShopify = async () => {
+    try {
+      setDisconnectingShopify(true);
+      const res = await fetch('/api/integrations/shopify/connect', {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to disconnect store.');
+      }
+      showToast('Storefront Disconnected', 'info', 'Shopify integration was safely disconnected.');
+      setShopifyIntegration(null);
+      await loadProfile();
+    } catch (err: any) {
+      showToast('Disconnect Failed', 'error', err?.message || 'Failed to disconnect store.');
+    } finally {
+      setDisconnectingShopify(false);
     }
   };
 
@@ -711,16 +737,28 @@ export default function ProfilePage({
                   </div>
                 </div>
 
-                <a
-                  href={`https://admin.shopify.com/store/${shopifyIntegration.shop_domain.replace('.myshopify.com', '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--primary)] shadow-xs transition-all self-start sm:self-auto"
-                >
-                  <Store className="w-3.5 h-3.5 text-[#008060]" />
-                  <span>Open Shopify Admin</span>
-                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
-                </a>
+                <div className="flex items-center gap-2 self-start sm:self-auto">
+                  <a
+                    href={`https://admin.shopify.com/store/${shopifyIntegration.shop_domain.replace('.myshopify.com', '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--primary)] shadow-xs transition-all"
+                  >
+                    <Store className="w-3.5 h-3.5 text-[#008060]" />
+                    <span>Open Admin</span>
+                    <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleDisconnectShopify}
+                    disabled={disconnectingShopify}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] border border-transparent hover:border-[var(--status-error-border)] transition-colors min-h-[36px]"
+                    title="Disconnect Shopify integration"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{disconnectingShopify ? 'Disconnecting...' : 'Disconnect'}</span>
+                  </button>
+                </div>
               </div>
 
               {/* Integration Metadata & Telemetry */}
@@ -759,14 +797,28 @@ export default function ProfilePage({
               </div>
             </div>
           ) : (
-            <div className="p-6 rounded-2xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-center space-y-2">
-              <ShoppingBag className="w-8 h-8 text-[var(--text-muted)] mx-auto" />
-              <h4 className="text-sm font-bold text-[var(--text-primary)]">
-                No Store Connected Yet
-              </h4>
-              <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
-                Connect your Shopify store to automatically ingest products, track orders, and compute real-time margins.
-              </p>
+            <div className="p-8 rounded-2xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-center space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#008060]/10 text-[#008060] flex items-center justify-center mx-auto border border-[#008060]/20 shadow-xs">
+                <ShoppingBag className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-sm font-bold text-[var(--text-primary)]">
+                  No Storefront Connected Yet
+                </h4>
+                <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
+                  Connect your Shopify store (or 1-click test store) to automatically ingest products, track orders, and compute real-time margins.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={() => setIsConnectModalOpen(true)}
+                className="bg-[#008060] hover:bg-[#007054] text-white font-bold mx-auto"
+                leftIcon={<Plus className="w-4 h-4" />}
+              >
+                Connect Shopify Store
+              </Button>
             </div>
           )}
         </Card>
@@ -816,6 +868,14 @@ export default function ProfilePage({
           </div>
         </Card>
       </div>
+
+      <ConnectShopifyModal
+        isOpen={isConnectModalOpen}
+        onClose={() => setIsConnectModalOpen(false)}
+        onConnected={async () => {
+          await loadProfile();
+        }}
+      />
     </div>
   );
 }

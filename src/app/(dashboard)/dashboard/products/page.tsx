@@ -7,9 +7,11 @@ import { Product } from '@/types/commerce';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { AddProductModal } from '@/components/dashboard/modals/add-product-modal';
 import { AdjustStockModal } from '@/components/dashboard/modals/adjust-stock-modal';
+import { ConnectShopifyModal } from '@/components/dashboard/modals/connect-shopify-modal';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useToast } from '@/components/ui/toast';
 import {
   Package,
   PackagePlus,
@@ -17,6 +19,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   RefreshCw,
+  ShoppingBag,
 } from 'lucide-react';
 
 export default function ProductsPage({
@@ -24,9 +27,12 @@ export default function ProductsPage({
 }: {
   onOpenMobileSidebar?: () => void;
 }) {
+  const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
+  const [syncingShopify, setSyncingShopify] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isConnectShopifyOpen, setIsConnectShopifyOpen] = useState(false);
   const [adjustingProduct, setAdjustingProduct] = useState<Product | null>(null);
 
   const loadData = useCallback(async () => {
@@ -46,6 +52,37 @@ export default function ProductsPage({
     loadData();
   }, [loadData]);
 
+  const handleSyncShopify = async () => {
+    try {
+      setSyncingShopify(true);
+      const res = await fetch('/api/integrations/shopify/sync', {
+        method: 'POST',
+      });
+      const data = await res.json();
+
+      if (res.status === 404) {
+        // No store connected yet - prompt to connect
+        setIsConnectShopifyOpen(true);
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to sync Shopify products.');
+      }
+
+      showToast(
+        'Catalog Synchronized',
+        'success',
+        `Successfully synced ${data.syncedCount} products from ${data.shopDomain}.`
+      );
+      await loadData();
+    } catch (err: any) {
+      showToast('Sync Failed', 'error', err?.message || 'Could not sync Shopify catalog.');
+    } finally {
+      setSyncingShopify(false);
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col min-h-0">
       <DashboardHeader
@@ -53,15 +90,27 @@ export default function ProductsPage({
         subtitle="Catalog SKU cost basis, selling prices, and live stock tracking"
         onOpenMobileSidebar={onOpenMobileSidebar || (() => {})}
         action={
-          <Button
-            variant="primary"
-            size="md"
-            leftIcon={<PackagePlus className="w-4 h-4" />}
-            onClick={() => setIsAddOpen(true)}
-            className="text-xs font-semibold"
-          >
-            Add Product
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon={<ShoppingBag className="w-4 h-4 text-[#008060]" />}
+              onClick={handleSyncShopify}
+              isLoading={syncingShopify}
+              className="text-xs font-semibold border-[var(--border-subtle)] hover:border-[#008060]"
+            >
+              Sync Shopify
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<PackagePlus className="w-4 h-4" />}
+              onClick={() => setIsAddOpen(true)}
+              className="text-xs font-semibold"
+            >
+              Add Product
+            </Button>
+          </div>
         }
       />
 
@@ -72,14 +121,23 @@ export default function ProductsPage({
             <div className="h-64 rounded-xl bg-[var(--border-subtle)]" />
           </div>
         ) : products.length === 0 ? (
-          <div className="my-auto py-12">
+          <div className="my-auto py-12 flex flex-col items-center gap-4">
             <EmptyState
               icon={<Package className="w-6 h-6" />}
               title="No products in catalog yet"
-              description="Add your first SKU to establish cost of goods sold (COGS) and manage live inventory stock levels."
+              description="Add your first SKU to establish cost of goods sold (COGS) and manage live inventory stock levels, or sync directly from Shopify."
               actionLabel="Add First Product"
               onAction={() => setIsAddOpen(true)}
             />
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon={<ShoppingBag className="w-4 h-4 text-[#008060]" />}
+              onClick={() => setIsConnectShopifyOpen(true)}
+              className="text-xs font-semibold border-[var(--border-subtle)] hover:border-[#008060]"
+            >
+              Connect & Sync Shopify Store
+            </Button>
           </div>
         ) : (
           <Card className="rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden">
@@ -87,14 +145,25 @@ export default function ProductsPage({
               <span className="text-xs font-bold text-[var(--text-primary)]">
                 {products.length} {products.length === 1 ? 'Product SKU' : 'Product SKUs'} Active
               </span>
-              <button
-                type="button"
-                onClick={loadData}
-                className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] min-h-[44px] px-2"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Refresh</span>
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleSyncShopify}
+                  disabled={syncingShopify}
+                  className="inline-flex items-center gap-1.5 text-xs text-[#008060] hover:text-[#007054] font-semibold min-h-[44px] px-2"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${syncingShopify ? 'animate-spin' : ''}`} />
+                  <span>Sync Shopify</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={loadData}
+                  className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] min-h-[44px] px-2"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Refresh</span>
+                </button>
+              </div>
             </div>
 
             <div className="overflow-x-auto">
@@ -190,6 +259,14 @@ export default function ProductsPage({
         product={adjustingProduct}
         onClose={() => setAdjustingProduct(null)}
         onStockUpdated={() => loadData()}
+      />
+
+      <ConnectShopifyModal
+        isOpen={isConnectShopifyOpen}
+        onClose={() => setIsConnectShopifyOpen(false)}
+        onConnected={async () => {
+          await loadData();
+        }}
       />
     </div>
   );

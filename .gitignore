@@ -74,4 +74,6 @@ temp/
 # Temporary & Generated Audits / CLI Scratch
 md/Skill-Audits/
 md/Antigravity/OpenCode/
+*.mp4
+*.mov
 
