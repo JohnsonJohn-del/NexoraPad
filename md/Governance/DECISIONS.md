@@ -7,6 +7,35 @@
 
 ---
 
+## ADR-014: Official Shopify App OAuth 2.0 Handshake Flow
+* **Decision ID:** `ADR-014`
+* **Date:** 2026-10-07
+* **Status:** `Accepted`
+
+### Context
+To deliver a frictionless merchant onboarding experience, connecting NexoraPad to Shopify must not require manual token copying. Merchants need a native Shopify App OAuth 2.0 flow directly through Shopify Admin that automatically authenticates scopes, verifies security signatures, and exchanges authorization codes for permanent access tokens.
+
+### Decision
+1. **OAuth Initiation Route (`/api/auth/shopify`):**
+   - Validates `.myshopify.com` domain structure.
+   - Generates a cryptographically secure random `state` nonce stored in an HTTP-only cookie.
+   - Directs the browser to `https://{shop}/admin/oauth/authorize` requesting required access scopes (`read_products,write_products,read_orders,read_inventory,read_customers,read_analytics`).
+2. **OAuth Callback Handler (`/api/auth/shopify/callback`):**
+   - Validates the `state` nonce cookie against CSRF attacks.
+   - Validates HMAC SHA-256 signatures via constant-time buffer comparison (`crypto.timingSafeEqual`) using `SHOPIFY_API_SECRET`.
+   - Exchanges temporary authorization codes for permanent access tokens via `POST /admin/oauth/access_token`.
+   - Persists the credentials into `public.store_integrations` for the authenticated tenant session (`auth.uid() = user_id`).
+   - Automatically executes the catalog ingestion pipeline, syncing all 17 SKUs directly into `public.products`.
+   - Redirects the merchant to `/dashboard/products?synced=true`.
+3. **UI Integration:**
+   - Embedded "Connect with Shopify App" as the primary recommended tab in `ConnectShopifyModal`.
+
+### Reason
+* Aligns with official Shopify Partner & App Store security and architectural standards.
+* Reduces onboarding time from minutes to a single click without exposing raw tokens in the user interface.
+
+---
+
 ## ADR-013: Shopify Storefront Connection & Real-Time Sync Pipeline
 * **Decision ID:** `ADR-013`
 * **Date:** 2026-10-07

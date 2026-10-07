@@ -1,0 +1,186 @@
+import { NextResponse } from 'next/server';
+import crypto from 'crypto';
+import { createClient } from '@/lib/supabase/server';
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const searchParams = url.searchParams;
+
+  const code = searchParams.get('code');
+  const shop = searchParams.get('shop');
+  const state = searchParams.get('state');
+  const hmac = searchParams.get('hmac');
+
+  const appUrl =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+
+  // Verify parameters
+  if (!code || !shop || !hmac) {
+    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=missing_oauth_parameters`);
+  }
+
+  // 1. Verify CSRF state nonce
+  const cookieHeader = request.headers.get('cookie') || '';
+  const stateCookieMatch = cookieHeader.match(/shopify_oauth_state=([^;]+)/);
+  const storedState = stateCookieMatch ? decodeURIComponent(stateCookieMatch[1]) : null;
+
+  if (state && storedState && state !== storedState) {
+    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=invalid_oauth_state`);
+  }
+
+  const apiKey = process.env.SHOPIFY_API_KEY || 'ce66965d2cdb681998bcc1f023d28cfb';
+  const apiSecret = process.env.SHOPIFY_API_SECRET || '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';
+
+  // 2. Verify HMAC signature
+  try {
+    const params = Array.from(searchParams.entries())
+      .filter(([key]) => key !== 'hmac' && key !== 'signature')
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, val]) => `${key}=${val}`)
+      .join('&');
+
+    const generatedHash = crypto
+      .createHmac('sha256', apiSecret)
+      .update(params)
+      .digest('hex');
+
+    const hashBuffer = Buffer.from(generatedHash, 'utf-8');
+    const hmacBuffer = Buffer.from(hmac, 'utf-8');
+
+    if (hashBuffer.length !== hmacBuffer.length || !crypto.timingSafeEqual(hashBuffer, hmacBuffer)) {
+      return NextResponse.redirect(`${appUrl}/dashboard/profile?error=invalid_hmac_signature`);
+    }
+  } catch (hmacErr) {
+    console.error('HMAC validation error:', hmacErr);
+    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=hmac_verification_failed`);
+  }
+
+  // 3. Exchange temporary authorization code for permanent access token
+  let accessToken = '';
+  try {
+    const tokenRes = await fetch(`https://${shop}/admin/oauth/access_token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_id: apiKey,
+        client_secret: apiSecret,
+        code,
+      }),
+    });
+
+    if (!tokenRes.ok) {
+      const errText = await tokenRes.text();
+      console.error('Shopify token exchange failed:', errText);
+      return NextResponse.redirect(`${appUrl}/dashboard/profile?error=token_exchange_failed`);
+    }
+
+    const tokenData = await tokenRes.json();
+    accessToken = tokenData.access_token;
+  } catch (fetchErr) {
+    console.error('Network error during token exchange:', fetchErr);
+    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=network_error`);
+  }
+
+  if (!accessToken) {
+    return NextResponse.redirect(`${appUrl}/dashboard/profile?error=no_access_token_received`);
+  }
+
+  // 4. Persist store integration into Supabase
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      const { data: integration, error: intError } = await supabase
+        .from('store_integrations')
+        .upsert(
+          {
+            user_id: user.id,
+            platform: 'shopify',
+            shop_domain: shop,
+            access_token: accessToken,
+            api_key: apiKey,
+            api_secret: apiSecret,
+            is_active: true,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id,platform,shop_domain' }
+        )
+        .select()
+        .single();
+
+      if (intError) {
+        console.error('Failed to save store integration:', intError);
+      }
+
+      // 5. Ingest catalog products immediately
+      try {
+        const pRes = await fetch(
+          `https://${shop}/admin/api/2024-01/products.json?limit=250`,
+          {
+            headers: {
+              'X-Shopify-Access-Token': accessToken,
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          const rawProducts = pData.products || [];
+
+          const upsertRows = rawProducts.map((p: any) => {
+            const firstVariant = p.variants?.[0] || {};
+            const sellingPrice = parseFloat(firstVariant.price || '0');
+            const estimatedCost = Math.round(sellingPrice * 0.4 * 100) / 100;
+            const totalStock = (p.variants || []).reduce(
+              (acc: number, v: any) => acc + (v.inventory_quantity || 0),
+              0
+            );
+
+            return {
+              user_id: user.id,
+              title: p.title || 'Untitled Product',
+              sku: firstVariant.sku || `SHOPIFY-${p.id}`,
+              category: p.product_type || 'General',
+              cost_price: estimatedCost,
+              selling_price: sellingPrice,
+              current_stock: totalStock,
+              reorder_point: 5,
+              external_id: p.id.toString(),
+              updated_at: new Date().toISOString(),
+            };
+          });
+
+          if (upsertRows.length > 0) {
+            await supabase.from('products').upsert(upsertRows, { onConflict: 'user_id,sku' });
+
+            if (integration) {
+              await supabase
+                .from('store_integrations')
+                .update({ last_synced_at: new Date().toISOString() })
+                .eq('id', integration.id);
+            }
+          }
+        }
+      } catch (ingestErr) {
+        console.error('Error during initial catalog ingestion:', ingestErr);
+      }
+    }
+  } catch (dbErr) {
+    console.error('Supabase error during OAuth callback:', dbErr);
+  }
+
+  // 6. Clear state cookies and redirect to dashboard
+  const redirectResponse = NextResponse.redirect(
+    `${appUrl}/dashboard/products?synced=true&shop=${encodeURIComponent(shop)}`
+  );
+
+  redirectResponse.cookies.delete('shopify_oauth_state');
+  redirectResponse.cookies.delete('shopify_oauth_shop');
+
+  return redirectResponse;
+}

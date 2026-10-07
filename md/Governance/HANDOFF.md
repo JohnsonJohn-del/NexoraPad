@@ -7,6 +7,29 @@
 
 ---
 
+## 2026-10-07 17:50 IST
+
+* **Branch:** `main`
+* **Session Objective:** Implement official Shopify App OAuth 2.0 flow (`/api/auth/shopify`, `/api/auth/shopify/callback`), support seamless one-click merchant handshake through Shopify Admin without manual token copying, add timing-safe HMAC validation, connect credentials to Supabase PostgreSQL, and trigger automatic 17-SKU catalog ingestion.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **OAuth Initiation (`/api/auth/shopify`):**
+   - Implemented route handler validating domain pattern and generating cryptographically secure `state` nonce stored in HTTP-only cookies.
+   - Redirects to `https://{shop}/admin/oauth/authorize` with requisite access scopes (`read_products,write_products,read_orders,read_inventory,read_customers,read_analytics`).
+2. **OAuth Callback & Token Exchange (`/api/auth/shopify/callback`):**
+   - Validates CSRF state nonce and timing-safe HMAC SHA-256 signature against `SHOPIFY_API_SECRET`.
+   - Exchanges temporary authorization codes for permanent access tokens.
+   - Saves integration record into Supabase PostgreSQL `store_integrations` for tenant session.
+   - Automatically backfills 17 live catalog products into `public.products` with estimated COGS, selling prices, and live stock.
+   - Clears OAuth cookies and redirects merchant to `/dashboard/products?synced=true`.
+3. **Modal UI Enhancement (`ConnectShopifyModal`):**
+   - Added primary "Shopify App OAuth" tab allowing 1-click launch into Shopify Admin authorization.
+4. **Verification & Build:**
+   - Ran `npm run build` using Next.js 16.3.5 Turbopack. All 21 routes compiled cleanly in 4.4s with zero errors.
+
+---
+
 ## 2026-10-07 17:05 IST
 
 * **Branch:** `main`

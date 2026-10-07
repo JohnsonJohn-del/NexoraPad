@@ -9,6 +9,19 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-07 (17:50 IST)
+
+### Added
+* **Shopify App OAuth 2.0 Integration (`/api/auth/shopify`, `/api/auth/shopify/callback`):**
+  - Next.js Route Handlers for initiating official Shopify authorization and handling the OAuth callback.
+  - Implemented cryptographic state nonce CSRF validation and timing-safe HMAC SHA-256 signature checks.
+  - Exchanges authorization codes for permanent access tokens and writes to `public.store_integrations`.
+  - Automatically triggers product catalog ingestion and redirects to `/dashboard/products?synced=true`.
+* **ConnectShopifyModal OAuth Tab:**
+  - Added primary "Shopify App OAuth" flow for 1-click merchant authorization directly via Shopify Admin.
+
+---
+
 ## 2026-10-07 (17:05 IST)
 
 ### Added
