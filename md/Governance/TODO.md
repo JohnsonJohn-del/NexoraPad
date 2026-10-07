@@ -20,8 +20,10 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **UI-01:** Build Executive Summary Dashboard with live Asymmetric Bento Grid (Gross Revenue, COGS, Blended ROAS, Shipping/RTO Bleed, True Net Profit, and margin %).
 - [x] **UI-02:** Build Product Performance & Inventory Ledger (SKU, Category, COGS, Selling Price, Margin %, Live Stock Levels, and Stock Adjustment Modal).
 - [x] **OPS-01:** Build manual operational entry modals for Products, Inventory Adjustments, Customer Orders, Logistics Shipments, and Marketing Ad Spend (ADR-011).
-- [x] **DB-03:** Author multi-tenant PostgreSQL commerce schema migration (`20260924_commerce_operations_schema.sql`) with RLS and automated stock deduction triggers.
-- [ ] **INTEG-01:** Implement Shopify Custom App connection interface & credentials encryption.
+- [x] **DB-03:** Author and apply multi-tenant PostgreSQL commerce schema migration (`20261007_commerce_and_shopify_schema.sql`) with RLS on Supabase.
+- [x] **INTEG-01:** Implement Shopify Custom App connection interface & credentials extraction (`src/lib/integrations/shopify/`).
+- [x] **INTEG-03:** Shopify Historical Catalog Ingestion & on-demand sync pipeline (`/api/integrations/shopify/sync`, 17 SKUs backfilled).
+- [x] **UI-03:** Storefront & Platform Integrations Management card embedded in [`/dashboard/profile`](file:///d:/StartUp/NexoraPad/src/app/(dashboard)/dashboard/profile/page.tsx).
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
 
 

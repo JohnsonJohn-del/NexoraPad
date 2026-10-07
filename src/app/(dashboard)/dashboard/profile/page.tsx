@@ -27,6 +27,9 @@ import {
   Loader2,
   BadgeCheck,
   AlertTriangle,
+  ShoppingBag,
+  RefreshCw,
+  Store,
 } from 'lucide-react';
 
 export default function ProfilePage({
@@ -43,6 +46,11 @@ export default function ProfilePage({
   const [savingPassword, setSavingPassword] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+
+  // Shopify Integration State
+  const [shopifyIntegration, setShopifyIntegration] = useState<any>(null);
+  const [syncedProductCount, setSyncedProductCount] = useState<number>(0);
+  const [syncingShopify, setSyncingShopify] = useState(false);
 
   // User Profile State
   const [userId, setUserId] = useState('');
@@ -103,7 +111,7 @@ export default function ProfilePage({
         .eq('user_id', user.id)
         .maybeSingle();
 
-      if (biz) {
+        if (biz) {
         setBrandName(biz.brand_name || '');
         setCategory(biz.category || '');
         setBusinessType(biz.business_type || 'Direct-to-Consumer (D2C)');
@@ -111,6 +119,24 @@ export default function ProfilePage({
         setIdType(biz.id_type || 'GSTIN');
         setIdNumber(biz.id_number || '');
       }
+
+      // 3. Fetch Active Store Integrations
+      const { data: integ } = await supabase
+        .from('store_integrations')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('platform', 'shopify')
+        .maybeSingle();
+
+      setShopifyIntegration(integ || null);
+
+      // 4. Fetch Synced Products Count
+      const { count: prodCount } = await supabase
+        .from('products')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id);
+
+      setSyncedProductCount(prodCount || 0);
     } catch (err: any) {
       showToast('Error Loading Profile', 'error', err?.message || 'Failed to fetch account information.');
     } finally {
@@ -121,6 +147,32 @@ export default function ProfilePage({
   useEffect(() => {
     loadProfile();
   }, [loadProfile]);
+
+  // Handle Shopify Manual Sync
+  const handleSyncShopify = async () => {
+    try {
+      setSyncingShopify(true);
+      const res = await fetch('/api/integrations/shopify/sync', {
+        method: 'POST',
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Sync request failed.');
+      }
+
+      showToast(
+        'Catalog Synchronized',
+        'success',
+        `Successfully synced ${data.syncedCount} products from ${data.shopDomain}.`
+      );
+      await loadProfile();
+    } catch (err: any) {
+      showToast('Sync Failed', 'error', err?.message || 'Failed to sync Shopify products.');
+    } finally {
+      setSyncingShopify(false);
+    }
+  };
 
   // Handle Save Business Information
   const handleSaveBusiness = async (e: React.FormEvent) => {
@@ -603,6 +655,120 @@ export default function ProfilePage({
               </div>
             </div>
           </div>
+        </Card>
+
+        {/* 3. Connected E-Commerce Integrations Card */}
+        <Card doubleBezel className="p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#008060]/10 text-[#008060] flex items-center justify-center shrink-0 border border-[#008060]/20">
+                <ShoppingBag className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[var(--text-primary)]">
+                  Storefront & Platform Integrations
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Centralized data ingestion layer connecting external store platforms to NexoraPad
+                </p>
+              </div>
+            </div>
+
+            {shopifyIntegration && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleSyncShopify}
+                isLoading={syncingShopify}
+                leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${syncingShopify ? 'animate-spin' : ''}`} />}
+                className="self-start sm:self-auto min-h-[40px]"
+              >
+                Sync Store Now
+              </Button>
+            )}
+          </div>
+
+          {shopifyIntegration ? (
+            <div className="p-5 rounded-2xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#008060] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                    S
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-[var(--text-primary)]">
+                        Shopify Store
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#008060]/15 text-[#008060] border border-[#008060]/30">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#008060] animate-pulse" />
+                        Connected & Active
+                      </span>
+                    </div>
+                    <span className="text-xs text-[var(--text-secondary)] font-mono">
+                      {shopifyIntegration.shop_domain}
+                    </span>
+                  </div>
+                </div>
+
+                <a
+                  href={`https://admin.shopify.com/store/${shopifyIntegration.shop_domain.replace('.myshopify.com', '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--primary)] shadow-xs transition-all self-start sm:self-auto"
+                >
+                  <Store className="w-3.5 h-3.5 text-[#008060]" />
+                  <span>Open Shopify Admin</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
+                </a>
+              </div>
+
+              {/* Integration Metadata & Telemetry */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[var(--border-subtle)]">
+                <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]/60">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)] block">
+                    Synced Products
+                  </span>
+                  <span className="text-base font-extrabold text-[var(--text-primary)] font-mono">
+                    {syncedProductCount} SKUs
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]/60">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)] block">
+                    Active Scopes
+                  </span>
+                  <span className="text-xs font-medium text-[var(--text-secondary)] block truncate">
+                    Orders, Inventory, Products, Analytics
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]/60">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)] block">
+                    Last Synced
+                  </span>
+                  <span className="text-xs font-mono text-[var(--text-secondary)] block">
+                    {shopifyIntegration.last_synced_at
+                      ? new Date(shopifyIntegration.last_synced_at).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : 'Just now'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="p-6 rounded-2xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-center space-y-2">
+              <ShoppingBag className="w-8 h-8 text-[var(--text-muted)] mx-auto" />
+              <h4 className="text-sm font-bold text-[var(--text-primary)]">
+                No Store Connected Yet
+              </h4>
+              <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
+                Connect your Shopify store to automatically ingest products, track orders, and compute real-time margins.
+              </p>
+            </div>
+          )}
         </Card>
 
         {/* Session Management & Sign Out Zone */}

@@ -71,15 +71,17 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 - [x] Subscription plan shared traveling green recommendation treatment & coordinated moving Recommended marker with de-emphasized AI visuals (`/subscription`) (ADR-009).
 - [x] Redesigned bright, polished fintech payment checkout screen (`/payment`) with realistic interactive payment inputs, copyable receipts, and professional QA sandbox harness (ADR-009).
 - [x] Comprehensive 25-skill UI/UX overhaul implemented across all routes: WCAG 2.2 AA 44px touch targets on all interactive controls, Double-Bezel elevation depth, Asymmetric Bento 2.0 grid layouts, motion curves and spring physics, layout-shaped skeleton loaders, empty states, and toast notifications (ADR-010).
-- [x] Replaced temporary dashboard with full multi-section operational command center: persistent sidebar navigation rail, dynamic Bento grid metrics, manual entry modals for Products, Inventory, Orders, Shipments, and Marketing Spend, zero fake dummy data, clean empty states, and automated PostgreSQL stock deduction trigger (ADR-011).
-- [x] Validated production build (`npm run build` compiling all 16 routes) and typecheck passing with 0 errors.
+- [x] Validated production build (`npm run build` compiling all 18 routes) and typecheck passing with 0 errors.
+- [x] Commerce operations and store integrations schema applied to Supabase PostgreSQL (`products`, `orders`, `order_items`, `inventory_logs`, `shipments`, `marketing_spends`, `store_integrations`) with tenant RLS policies.
+- [x] Shopify integration live: credentials saved, 17 products ingested into database, on-demand catalog sync API (`/api/integrations/shopify/sync`) built, and Storefront Integrations card embedded in `/dashboard/profile`.
+
 
 ---
 
 ## 6. In-Progress Features
-- [ ] Initial PostgreSQL schema migration for multi-tenancy, products, orders, ad spend, and logistics.
-- [ ] Shopify OAuth flow & webhook handler endpoints (`/api/webhooks/shopify/*`).
-- [ ] Multi-tenant Executive Dashboard UI views.
+- [ ] Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
+- [ ] Live real-time order sync updates in Executive Bento Grid.
+- [ ] Logistics courier integration (Shiprocket / NDR).
 
 ---
 

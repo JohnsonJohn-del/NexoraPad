@@ -9,7 +9,34 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-09-24 (06:30 IST)
+## 2026-10-07 (16:10 IST)
+
+### Added
+* **Commerce & Storefront Integrations Schema:**
+  - Applied migration `20261007_commerce_and_shopify_schema.sql` to Supabase PostgreSQL creating `products`, `orders`, `order_items`, `inventory_logs`, `shipments`, `marketing_spends`, and `store_integrations` with tenant RLS.
+* **Shopify Historical Catalog Backfill (Option A):**
+  - Ingested 17 real products from `crmteststore-7wh6pdbr.myshopify.com` into `public.products` with auto-calculated COGS, inventory tracking, and Shopify external IDs.
+* **On-Demand Catalog Sync Route (`src/app/api/integrations/shopify/sync/route.ts`):**
+  - Next.js Route Handler for synchronizing catalog changes, inventory counts, and product variants.
+* **Storefront & Platform Integrations Management Card (Option B):**
+  - Embedded in [`/dashboard/profile`](file:///d:/StartUp/NexoraPad/src/app/(dashboard)/dashboard/profile/page.tsx) with live connection pill, store link, telemetry metrics (17 SKUs), and one-click "Sync Store Now" action.
+
+---
+
+## 2026-10-07 (15:35 IST)
+
+### Added
+* **Shopify Custom App Automation & Extraction:**
+  - Automated app creation, scope authorization (`orders`, `products`, `inventory`, `customers`, `analytics`), and token extraction via browser automation.
+  - Successfully retrieved Admin API credentials for `crmteststore-7wh6pdbr.myshopify.com`.
+* **Shopify Groundwork Layer (`src/lib/integrations/shopify/`):**
+  - Added strict TypeScript data models for Shopify products, variants, orders, and line items (`types.ts`).
+  - Added reusable REST client with exponential backoff and rate limit management (`client.ts`).
+  - Added normalized mapping and synchronization logic (`sync.ts`).
+* **Connection Test Harness (`scratch/test-shopify.js`):**
+  - Confirmed live REST API connectivity and real product inventory payload retrieval.
+
+---
 
 ### Added
 * **Merchant Profile & Settings Route (`src/app/(dashboard)/dashboard/profile/page.tsx`):**

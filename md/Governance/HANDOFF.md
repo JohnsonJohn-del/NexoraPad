@@ -7,7 +7,59 @@
 
 ---
 
-## 2026-09-24 06:30 IST
+## 2026-10-07 16:10 IST
+
+* **Branch:** `main`
+* **Session Objective:** Execute user-approved Option A (Historical Backfill) and Option B (Storefront Integration UI): author and apply database schema migration for commerce operations & store integrations, backfill 17 real Shopify products into Supabase, build automated sync API route (`/api/integrations/shopify/sync`), and embed interactive Storefront & Platform Integrations command card in `/dashboard/profile`.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Commerce & Integrations Database Schema Migration:**
+   - Authored migration `supabase/migrations/20261007_commerce_and_shopify_schema.sql`.
+   - Executed DDL via Supabase MCP creating `products`, `orders`, `order_items`, `inventory_logs`, `shipments`, `marketing_spends`, and `store_integrations`.
+   - Enabled Row Level Security (RLS) and strict tenant-scoped policies (`auth.uid() = user_id`) on all 7 tables.
+2. **Shopify Integration Record Provisioning:**
+   - Created active Shopify integration record in `store_integrations` for user `55c79633-52ef-4dea-97ec-db3d9655113d` storing shop domain `crmteststore-7wh6pdbr.myshopify.com` and extracted Admin API credentials.
+3. **Historical Catalog Ingestion (Option A):**
+   - Ingested 17 products from `crmteststore-7wh6pdbr.myshopify.com` into `public.products` with auto-calculated cost-prices, selling prices, inventory levels, and external Shopify IDs.
+4. **Integration Management UI & Sync Route (Option B):**
+   - Built `/api/integrations/shopify/sync` Route Handler for on-demand catalog synchronization.
+   - Built rich Double-Bezel "Storefront & Platform Integrations" component in [`/dashboard/profile`](file:///d:/StartUp/NexoraPad/src/app/(dashboard)/dashboard/profile/page.tsx) featuring:
+     - Live green status pill (`Shopify Connected & Active`).
+     - Store URL & direct "Open Shopify Admin" link.
+     - Telemetry counters: 17 Synced SKUs, active scopes, and last synced timestamp.
+     - Interactive "Sync Store Now" button with spinner and toast notifications.
+5. **Verification:**
+   - Ran `npm run build` using Next.js 16.3.5 Turbopack. All 18 routes compiled cleanly with 0 errors.
+
+---
+
+## 2026-10-07 15:35 IST
+
+* **Branch:** `main`
+* **Session Objective:** Implement robust Chrome browser automation to create the Shopify Custom App ("NexoraPad"), configure Admin API access scopes, install the app, and securely extract the `shpat_` Admin API token from the user's active session. Establish and verify isolated Shopify groundwork (`src/lib/integrations/shopify/`).
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Resilient Browser Automation via Chrome DevTools MCP:**
+   - Navigated to `https://admin.shopify.com/store/crmteststore-7wh6pdbr/settings/apps/development`.
+   - Bypassed modal selector collisions by precisely targeting modal dialog elements and filled "NexoraPad" as the App name.
+   - Handled Shopify custom elements (`s-internal-button`) and Polaris checkbox hierarchy to select required access scopes (`read/write_orders`, `read/write_products`, `read/write_inventory`, `read/write_customers`, `read_analytics`, `read/write_fulfillments`, `read/write_shipping`).
+   - Saved scopes, navigated to API credentials, triggered app installation, confirmed permission modal, and clicked "Reveal token once".
+   - Extracted live credentials:
+     - **Admin API Access Token:** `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`
+     - **API Key:** `ce66965d2cdb681998bcc1f023d28cfb`
+     - **API Secret Key:** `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`
+2. **Groundwork Verification (`scratch/test-shopify.js`):**
+   - Verified active connection to `crmteststore-7wh6pdbr.myshopify.com`.
+   - Verified live product catalog fetching via Admin REST API (`products.json`).
+3. **Architecture Isolation & Safety:**
+   - Pre-scaffolded isolated TypeScript interfaces and sync utilities in `src/lib/integrations/shopify/` (`types.ts`, `client.ts`, `sync.ts`).
+   - Honored strict user constraint: Did NOT wire Shopify sync into production Supabase database/UI yet. Groundwork is tested and waiting for user confirmation.
+4. **Verification:**
+   - Executed `npm run build` using Next.js 16.3.5 and Turbopack. All 17 routes compiled cleanly with zero errors.
+
+---
 
 * **Branch:** `main`
 * **Session Objective:** Implement user feedback regarding dashboard UI elements: remove the "NexoraPad STARTER WORKSPACE" card from the sidebar, remove the "PostgreSQL Active" pill from the header, remove the raw "Sign Out" button from the bottom of the sidebar, replace it with an interactive Merchant Profile widget linking to a comprehensive Profile & Settings page (`/dashboard/profile`), and audit the project for UI/UX enhancements.
