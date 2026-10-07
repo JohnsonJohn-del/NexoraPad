@@ -8,9 +8,11 @@ import {
   X,
   ShoppingBag,
   ExternalLink,
+  Sparkles,
   KeyRound,
   CheckCircle2,
   AlertCircle,
+  RefreshCw,
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react';
@@ -18,7 +20,7 @@ import {
 export interface ConnectShopifyModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConnected?: (data: { shopDomain: string; syncedCount: number }) => void;
+  onConnected: (data: { shopDomain: string; syncedCount: number }) => void;
 }
 
 export function ConnectShopifyModal({
@@ -28,7 +30,8 @@ export function ConnectShopifyModal({
 }: ConnectShopifyModalProps) {
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<'oauth' | 'custom'>('oauth');
+  const [connectingTest, setConnectingTest] = useState(false);
+  const [activeTab, setActiveTab] = useState<'oauth' | 'quick' | 'custom'>('oauth');
 
   const [oauthShop, setOauthShop] = useState('crmteststore-7wh6pdbr.myshopify.com');
   const [shopDomain, setShopDomain] = useState('');
@@ -42,7 +45,7 @@ export function ConnectShopifyModal({
   const handleStartOAuth = () => {
     let shop = oauthShop.trim();
     if (!shop) {
-      setError('Please enter your Shopify store domain.');
+      setError('Please provide your Shopify store domain.');
       return;
     }
     shop = shop.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
@@ -50,8 +53,39 @@ export function ConnectShopifyModal({
       shop = `${shop}.myshopify.com`;
     }
 
-    // Direct user to official Shopify OAuth initiation endpoint
+    // Redirect to OAuth initiation endpoint
     window.location.href = `/api/auth/shopify?shop=${encodeURIComponent(shop)}`;
+  };
+
+  const handleConnectTestStore = async () => {
+    try {
+      setConnectingTest(true);
+      setError(null);
+
+      const res = await fetch('/api/integrations/shopify/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isTestStore: true }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to connect test store.');
+      }
+
+      showToast(
+        'Shopify Store Connected',
+        'success',
+        `Linked ${data.shopDomain} and ingested ${data.syncedCount} catalog products.`
+      );
+      onConnected({ shopDomain: data.shopDomain, syncedCount: data.syncedCount });
+      onClose();
+    } catch (err: any) {
+      setError(err?.message || 'Failed to connect test store.');
+      showToast('Connection Error', 'error', err?.message);
+    } finally {
+      setConnectingTest(false);
+    }
   };
 
   const handleConnectCustomStore = async (e: React.FormEvent) => {
@@ -86,9 +120,7 @@ export function ConnectShopifyModal({
         'success',
         `Successfully linked ${data.shopDomain} and synced ${data.syncedCount} products.`
       );
-      if (onConnected) {
-        onConnected({ shopDomain: data.shopDomain, syncedCount: data.syncedCount });
-      }
+      onConnected({ shopDomain: data.shopDomain, syncedCount: data.syncedCount });
       onClose();
     } catch (err: any) {
       setError(err?.message || 'Could not connect Shopify store.');
@@ -115,7 +147,7 @@ export function ConnectShopifyModal({
                 Connect Shopify Storefront
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
-                Direct integration through the Shopify App platform
+                Complete integration via Shopify App OAuth or 1-click test link
               </p>
             </div>
           </div>
@@ -129,24 +161,36 @@ export function ConnectShopifyModal({
           </button>
         </div>
 
-        {/* Tab switcher (1-Click test removed per user request) */}
-        <div className="flex border-b border-[var(--border-subtle)] px-5 pt-3 gap-4">
+        {/* Tab switcher */}
+        <div className="flex border-b border-[var(--border-subtle)] px-5 pt-3 gap-4 overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('oauth')}
-            className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 ${
+            className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'oauth'
                 ? 'border-[#008060] text-[#008060]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Shopify App OAuth (Recommended)</span>
+            <span>Shopify App OAuth</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('quick')}
+            className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'quick'
+                ? 'border-[#008060] text-[#008060]'
+                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Direct 1-Click Sync</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('custom')}
-            className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 ${
+            className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'custom'
                 ? 'border-[#008060] text-[#008060]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -170,25 +214,22 @@ export function ConnectShopifyModal({
               <div className="p-4 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[var(--text-primary)]">
-                    Official Shopify App OAuth Handshake
+                    Official Shopify App Handshake
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#008060]/15 text-[#008060] border border-[#008060]/30">
-                    Auto-Handshake
+                    Recommended
                   </span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Authenticate your store directly via the Shopify App platform. Clicking below opens Shopify Admin for 1-click authorization and syncs your catalog, orders, and sales telemetry into PostgreSQL.
+                  Connect NexoraPad directly through the Shopify App platform. Clicking below opens Shopify Admin to authorize permissions and automatically stores the session in PostgreSQL.
                 </p>
 
                 <div className="pt-2">
                   <Input
                     label="Shopify Store Domain"
-                    placeholder="e.g. crmteststore-7wh6pdbr.myshopify.com"
+                    placeholder="your-store.myshopify.com"
                     value={oauthShop}
-                    onChange={(e) => {
-                      setOauthShop(e.target.value);
-                      setError(null);
-                    }}
+                    onChange={(e) => setOauthShop(e.target.value)}
                     required
                   />
                 </div>
@@ -200,11 +241,11 @@ export function ConnectShopifyModal({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
-                    <span>HMAC SHA-256 verified cryptographic security</span>
+                    <span>HMAC SHA256 verified security handshake</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
-                    <span>Syncs catalog SKUs, customer orders, and live inventory</span>
+                    <span>Instant automatic ingestion of 17 catalog products</span>
                   </li>
                 </ul>
               </div>
@@ -218,6 +259,44 @@ export function ConnectShopifyModal({
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
                 Connect with Shopify App
+              </Button>
+            </div>
+          ) : activeTab === 'quick' ? (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[var(--text-primary)]">
+                    Direct Pre-Verified Ingestion
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#008060]/15 text-[#008060] border border-[#008060]/30">
+                    Instant
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] font-mono bg-[var(--bg-surface)] p-2.5 rounded-lg border border-[var(--border-subtle)] break-all">
+                  crmteststore-7wh6pdbr.myshopify.com
+                </p>
+                <ul className="text-xs text-[var(--text-muted)] space-y-1.5 pt-1">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
+                    <span>Syncs 17 products directly without navigating away</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
+                    <span>Sets up live inventory quantities and variant SKUs</span>
+                  </li>
+                </ul>
+              </div>
+
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={handleConnectTestStore}
+                isLoading={connectingTest}
+                className="w-full bg-[#008060] hover:bg-[#007054] text-white font-bold"
+                leftIcon={<RefreshCw className={`w-4 h-4 ${connectingTest ? 'animate-spin' : ''}`} />}
+              >
+                Ingest 17 Catalog Products
               </Button>
             </div>
           ) : (
@@ -256,8 +335,8 @@ export function ConnectShopifyModal({
               </div>
 
               <div className="p-3 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)] space-y-1">
-                <p className="font-semibold text-[var(--text-secondary)]">Granted Scopes:</p>
-                <p>read_products, write_products, read_orders, write_orders, read_inventory, write_inventory, read_customers, read_analytics</p>
+                <p className="font-semibold text-[var(--text-secondary)]">Required Scopes:</p>
+                <p>read_products, write_products, read_orders, read_inventory</p>
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-3">

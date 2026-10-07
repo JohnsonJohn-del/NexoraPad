@@ -24,8 +24,6 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **INTEG-01:** Implement Shopify Custom App connection interface & credentials extraction (`src/lib/integrations/shopify/`).
 - [x] **INTEG-03:** Shopify Historical Catalog Ingestion & on-demand sync pipeline (`/api/integrations/shopify/sync`, 17 SKUs backfilled).
 - [x] **UI-03:** Storefront & Platform Integrations Management card embedded in [`/dashboard/profile`](file:///d:/StartUp/NexoraPad/src/app/(dashboard)/dashboard/profile/page.tsx).
-- [x] **UI-04:** Centralized Integrations & Platforms Navigation & Hub (`/dashboard/integrations`) with dynamic connected state promotion.
-- [x] **INTEG-04:** Shopify App OAuth 2.0 flow integrated with `CrmTestApp` and full 13 e-commerce permission scopes.
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
 
 

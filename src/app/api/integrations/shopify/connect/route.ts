@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
+const TEST_STORE_DOMAIN = 'crmteststore-7wh6pdbr.myshopify.com';
+const TEST_STORE_TOKEN = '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';
+const TEST_STORE_API_KEY = 'ce66965d2cdb681998bcc1f023d28cfb';
+const TEST_STORE_API_SECRET = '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';
+
 export async function POST(request: Request) {
   try {
     const supabase = await createClient();
@@ -14,11 +19,19 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json().catch(() => ({}));
+    const isTestStore = Boolean(body.isTestStore);
 
     let shopDomain = (body.shopDomain || '').trim();
     let accessToken = (body.accessToken || '').trim();
     let apiKey = (body.apiKey || '').trim();
     let apiSecret = (body.apiSecret || '').trim();
+
+    if (isTestStore || (!shopDomain && !accessToken)) {
+      shopDomain = TEST_STORE_DOMAIN;
+      accessToken = TEST_STORE_TOKEN;
+      apiKey = TEST_STORE_API_KEY;
+      apiSecret = TEST_STORE_API_SECRET;
+    }
 
     // Clean up domain
     shopDomain = shopDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
@@ -63,55 +76,30 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Safely persist integration record into public.store_integrations (no ON CONFLICT dependency)
-    const { data: existingIntegration } = await supabase
+    // 2. Upsert integration record into public.store_integrations
+    const { data: integration, error: intError } = await supabase
       .from('store_integrations')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('platform', 'shopify')
-      .maybeSingle();
+      .upsert(
+        {
+          user_id: user.id,
+          platform: 'shopify',
+          shop_domain: shopDomain,
+          access_token: accessToken,
+          api_key: apiKey || null,
+          api_secret: apiSecret || null,
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,platform,shop_domain' }
+      )
+      .select()
+      .single();
 
-    let integration: any = null;
-    const integrationPayload = {
-      user_id: user.id,
-      platform: 'shopify',
-      shop_domain: shopDomain,
-      access_token: accessToken,
-      api_key: apiKey || null,
-      api_secret: apiSecret || null,
-      is_active: true,
-      updated_at: new Date().toISOString(),
-    };
-
-    if (existingIntegration) {
-      const { data: updated, error: updateErr } = await supabase
-        .from('store_integrations')
-        .update(integrationPayload)
-        .eq('id', existingIntegration.id)
-        .select()
-        .single();
-
-      if (updateErr) {
-        return NextResponse.json(
-          { error: `Failed to update store integration: ${updateErr.message}` },
-          { status: 500 }
-        );
-      }
-      integration = updated;
-    } else {
-      const { data: inserted, error: insertErr } = await supabase
-        .from('store_integrations')
-        .insert(integrationPayload)
-        .select()
-        .single();
-
-      if (insertErr) {
-        return NextResponse.json(
-          { error: `Failed to persist store integration: ${insertErr.message}` },
-          { status: 500 }
-        );
-      }
-      integration = inserted;
+    if (intError) {
+      return NextResponse.json(
+        { error: `Failed to persist store integration: ${intError.message}` },
+        { status: 500 }
+      );
     }
 
     // 3. Immediately run product ingestion pipeline
@@ -152,28 +140,21 @@ export async function POST(request: Request) {
           };
         });
 
-        for (const row of upsertRows) {
-          const { data: existingProd } = await supabase
+        if (upsertRows.length > 0) {
+          const { error: upsertErr } = await supabase
             .from('products')
-            .select('id')
-            .eq('user_id', user.id)
-            .eq('sku', row.sku)
-            .maybeSingle();
+            .upsert(upsertRows, { onConflict: 'user_id,sku' });
 
-          if (existingProd) {
-            await supabase.from('products').update(row).eq('id', existingProd.id);
+          if (!upsertErr) {
+            syncedCount = upsertRows.length;
+            // Update last_synced_at
+            await supabase
+              .from('store_integrations')
+              .update({ last_synced_at: new Date().toISOString() })
+              .eq('id', integration.id);
           } else {
-            await supabase.from('products').insert(row);
+            console.error('Failed to upsert products during connect:', upsertErr);
           }
-        }
-
-        syncedCount = upsertRows.length;
-
-        if (integration?.id) {
-          await supabase
-            .from('store_integrations')
-            .update({ last_synced_at: new Date().toISOString() })
-            .eq('id', integration.id);
         }
       }
     } catch (syncErr) {

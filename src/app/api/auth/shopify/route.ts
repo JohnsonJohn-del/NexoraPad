@@ -2,22 +2,13 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 
 const SHOPIFY_DOMAIN_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9\-]*\.myshopify\.com$/;
-
-// All access scopes supported by CrmTestApp in Shopify Dev Dashboard
 const DEFAULT_SCOPES = [
   'read_products',
   'write_products',
   'read_orders',
-  'write_orders',
   'read_inventory',
-  'write_inventory',
   'read_customers',
-  'write_customers',
   'read_analytics',
-  'read_draft_orders',
-  'read_fulfillments',
-  'read_marketing_events',
-  'read_reports',
 ].join(',');
 
 export async function GET(request: Request) {
@@ -43,8 +34,7 @@ export async function GET(request: Request) {
       );
     }
 
-    // CrmTestApp Client ID from Shopify Dev Dashboard
-    const apiKey = process.env.SHOPIFY_API_KEY || '6046d3b398c4c535951dad0428e680a2';
+    const apiKey = process.env.SHOPIFY_API_KEY || 'ce66965d2cdb681998bcc1f023d28cfb';
     const appUrl =
       process.env.NEXT_PUBLIC_APP_URL ||
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');

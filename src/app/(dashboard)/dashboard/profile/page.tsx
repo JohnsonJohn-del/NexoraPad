@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { Card } from '@/components/ui/card';

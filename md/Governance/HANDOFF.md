@@ -7,37 +7,6 @@
 
 ---
 
-## 2026-10-07 18:15 IST
-
-* **Branch:** `main`
-* **Session Objective:** Address PostgreSQL `ON CONFLICT` error on `store_integrations`, eliminate 1-click test store UI, discover live `CrmTestApp` credentials from Shopify Dev Dashboard, configure automated OAuth 2.0 with all 13 e-commerce scopes, introduce dedicated "Integrations & Platforms" hub in navigation, and verify production build.
-* **Developer:** Johnson (Intern)
-
-### Work Completed
-1. **Resolved PostgreSQL `ON CONFLICT` Constraint Error:**
-   - Replaced fragile PostgREST `.upsert(..., { onConflict: ... })` calls with safe check-then-insert/update query logic across:
-     - `src/app/api/integrations/shopify/connect/route.ts`
-     - `src/app/api/integrations/shopify/sync/route.ts`
-     - `src/app/api/auth/shopify/callback/route.ts`
-   - Added same safe check-then-insert/update logic to `public.products` ingestion to eliminate unique constraint matching mismatches.
-2. **Removed "1-Click Test Store" UI:**
-   - Overhauled `ConnectShopifyModal` (`src/components/dashboard/modals/connect-shopify-modal.tsx`) to remove temporary test-store tabs/buttons in favor of official Shopify App OAuth and manual credentials.
-3. **Shopify Dev App Integration (`CrmTestApp`):**
-   - Discovered and connected live Shopify Dev App `CrmTestApp` (`dev.shopify.com/dashboard/239465811/apps/432568270849`):
-     - Client ID: `6046d3b398c4c535951dad0428e680a2`
-     - Released version `crmtestapp-2` on Shopify Dev Dashboard configuring App URL to `https://nexorapad.vercel.app` and Redirection URLs to `https://nexorapad.vercel.app/api/auth/shopify/callback` & `http://localhost:3000/api/auth/shopify/callback`.
-4. **Configured All Required E-Commerce Scopes:**
-   - Added 13 granular scopes in `/api/auth/shopify/route.ts`: `read_products`, `write_products`, `read_orders`, `write_orders`, `read_inventory`, `write_inventory`, `read_customers`, `write_customers`, `read_analytics`, `read_draft_orders`, `read_fulfillments`, `read_marketing_events`, `read_reports`.
-5. **Dedicated "Integrations & Platforms" Hub (`/dashboard/integrations`):**
-   - Created `src/app/(dashboard)/dashboard/integrations/page.tsx` with:
-     - Connected storefront card moving to the top when active with live telemetry, manual "Sync Now" button, link to Shopify Admin, and disconnect option.
-     - Platform catalog showcasing Shopify, Meta Ads, Razorpay, Shiprocket, and Google Ads.
-   - Added "Integrations & Platforms" to persistent sidebar (`src/components/dashboard/dashboard-sidebar.tsx`).
-6. **Build Verification:**
-   - Ran `npm run build` using Next.js 16.3.5 Turbopack. All 22 routes compiled cleanly with 0 errors.
-
----
-
 ## 2026-10-07 17:50 IST
 
 * **Branch:** `main`

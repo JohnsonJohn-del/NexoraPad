@@ -1,6 +1,6 @@
 # NexoraPad — Current Project State (Source of Truth)
 
-**Last Updated:** October 7, 2026  
+**Last Updated:** September 22, 2026  
 **Document Status:** Current Baseline Snapshot  
 **Active Project:** NexoraPad (D2C Growth OS & Unified Commerce Intelligence SaaS)  
 
@@ -33,9 +33,9 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 
 ## 4. Application Structure
 * **Application Structure:**
-  - `src/app/(dashboard)/dashboard/`: Multi-section operational dashboard with persistent sidebar shell (`layout.tsx`), Executive Overview (`page.tsx`), Products & Inventory (`products/page.tsx`), Customer Orders (`orders/page.tsx`), Logistics & Shipments (`logistics/page.tsx`), Marketing Ad Spend (`marketing/page.tsx`), Integrations & Platforms Hub (`integrations/page.tsx`), and Merchant Profile & Settings (`profile/page.tsx`).
+  - `src/app/(dashboard)/dashboard/`: Multi-section operational dashboard with persistent sidebar shell (`layout.tsx`), Executive Overview (`page.tsx`), Products & Inventory (`products/page.tsx`), Customer Orders (`orders/page.tsx`), Logistics & Shipments (`logistics/page.tsx`), Marketing Ad Spend (`marketing/page.tsx`), and Merchant Profile & Settings (`profile/page.tsx`).
   - `src/components/dashboard/`: Persistent navigation rail (`dashboard-sidebar.tsx`) with merchant profile access widget, top bar (`dashboard-header.tsx`), Asymmetric Bento Grid (`metrics-bento-grid.tsx`), and interactive creation modals in `modals/` (`add-product-modal`, `adjust-stock-modal`, `create-order-modal`, `add-shipment-modal`, `log-marketing-modal`, `connect-shopify-modal`).
-  - `src/app/api/auth/shopify/`: Official Shopify App OAuth 2.0 flow handlers (`route.ts`, `callback/route.ts`) with HMAC SHA-256 validation and 13 e-commerce permission scopes.
+  - `src/app/api/auth/shopify/`: Official Shopify App OAuth 2.0 flow handlers (`route.ts`, `callback/route.ts`) with HMAC SHA-256 validation.
   - `src/app/api/integrations/shopify/`: Dedicated storefront connection and synchronization Route Handlers (`connect/route.ts`, `sync/route.ts`).
   - `src/lib/services/commerce-service.ts`: Dynamic Supabase aggregation service computing True Net Profit, Net Margin %, Blended ROAS, Shipping/RTO bleed, and full CRUD.
   - `src/types/commerce.ts`: Strict TypeScript contracts for commerce models and inputs.

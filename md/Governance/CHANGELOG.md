@@ -9,24 +9,6 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-10-07 (18:15 IST)
-
-### Added
-* **Dedicated Integrations & Platforms Navigation & Hub (`/dashboard/integrations`):**
-  - Added "Integrations & Platforms" item to persistent sidebar shell (`dashboard-sidebar.tsx`).
-  - Created `/dashboard/integrations` page featuring active storefront status card promoted to top upon connection with live sync telemetry, and platform catalog (Shopify, Meta Ads, Razorpay, Shiprocket, Google Ads).
-* **Automated Shopify App OAuth Flow with All 13 Scopes:**
-  - Integrated `CrmTestApp` credentials discovered from Shopify Dev Dashboard.
-  - Added required permission scopes (`read_products`, `write_products`, `read_orders`, `write_orders`, `read_inventory`, `write_inventory`, `read_customers`, `write_customers`, `read_analytics`, `read_draft_orders`, `read_fulfillments`, `read_marketing_events`, `read_reports`) for comprehensive data synchronization.
-* **PostgreSQL Safe Check-Then-Insert/Update Pipeline:**
-  - Replaced PostgREST `.upsert(..., { onConflict })` calls with query-then-update/insert across connection, callback, and catalog sync routes to avoid unique constraint mismatch failures.
-
-### Removed
-* **1-Click Test Store UI:**
-  - Removed temporary test store tab and hardcoded sample triggers from `ConnectShopifyModal`.
-
----
-
 ## 2026-10-07 (17:50 IST)
 
 ### Added

@@ -88,23 +88,17 @@ export async function POST(request: Request) {
       };
     });
 
-    // 4. Resilient update or insert for each product (no ON CONFLICT error risk)
-    for (const row of upsertRows) {
-      const { data: existingProd } = await supabase
+    if (upsertRows.length > 0) {
+      const { error: upsertError } = await supabase
         .from('products')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('sku', row.sku)
-        .maybeSingle();
+        .upsert(upsertRows, { onConflict: 'user_id,sku' });
 
-      if (existingProd) {
-        await supabase.from('products').update(row).eq('id', existingProd.id);
-      } else {
-        await supabase.from('products').insert(row);
+      if (upsertError) {
+        return NextResponse.json({ error: upsertError.message }, { status: 500 });
       }
     }
 
-    // 5. Update last_synced_at timestamp
+    // 4. Update last_synced_at if integration record exists
     if (integrationId) {
       await supabase
         .from('store_integrations')
