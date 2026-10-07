@@ -9,7 +9,14 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-10-07 (20:25 IST)
+## 2026-10-07 (20:30 IST)
+
+### Changed
+* **Strict User-Input-Only Credential Enforcement:**
+  - Removed server environment variable fallbacks (`process.env.SHOPIFY_API_KEY`, `process.env.SHOPIFY_API_SECRET`) from both OAuth initiation (`/api/auth/shopify`) and callback token exchange (`/api/auth/shopify/callback`).
+  - The system now strictly relies on the merchant providing their own **Shopify Store Domain**, **Shopify App Client ID (API Key)**, and **Shopify App Client Secret** via the UI modal.
+  - Webhook route (`/api/webhooks/shopify`) now looks up the store's specific API secret dynamically from `store_integrations` rather than hardcoded string defaults.
+  - UI modal inputs for domain, client ID, and secret are marked strictly `required`.
 
 ### Changed
 * **Removed All Hardcoded Fallbacks:**

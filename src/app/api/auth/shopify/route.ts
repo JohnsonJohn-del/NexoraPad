@@ -48,20 +48,29 @@ export async function GET(request: Request) {
       );
     }
 
-    // 2. Validate API Key / Client ID (NO FALLBACK)
-    const apiKey = apiKeyParam || process.env.SHOPIFY_API_KEY;
+    // 2. Validate API Key / Client ID (USER INPUT ONLY - NO SERVER FALLBACK)
+    const apiKey = (apiKeyParam || '').trim();
     if (!apiKey) {
       return NextResponse.json(
         {
           error:
-            'Shopify API Key / Client ID is required. Please provide your Client ID or API Key from your Shopify Dev/Partner Dashboard.',
+            'Shopify App Client ID (API Key) is required. Please input your Client ID in the connection modal.',
         },
         { status: 400 }
       );
     }
 
-    // Optional user-supplied API Secret
-    const apiSecret = apiSecretParam || process.env.SHOPIFY_API_SECRET;
+    // 3. Validate App Secret (USER INPUT ONLY - NO SERVER FALLBACK)
+    const apiSecret = (apiSecretParam || '').trim();
+    if (!apiSecret) {
+      return NextResponse.json(
+        {
+          error:
+            'Shopify App Client Secret is required for secure HMAC validation. Please input your Client Secret in the connection modal.',
+        },
+        { status: 400 }
+      );
+    }
 
     // 3. Authenticate current user session
     const supabase = await createClient();

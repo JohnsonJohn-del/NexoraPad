@@ -7,7 +7,30 @@
 
 ---
 
-## 2026-10-07 20:25 IST
+## 2026-10-07 20:30 IST
+
+* **Branch:** `main`
+* **Session Objective:** Strictly enforce **User-Input-Only** for all Shopify credentials and domains: eliminate any fallback to server environment variables (`process.env.SHOPIFY_API_KEY`, `process.env.SHOPIFY_API_SECRET`) during OAuth initiation and callback; require merchants to provide their own Store Domain, App Client ID (API Key), and App Client Secret directly in the modal form.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **OAuth Initiation Route (`src/app/api/auth/shopify/route.ts`):**
+   - Strictly validates `shop`, `apiKey`, and `apiSecret` solely from caller query parameters / user input.
+   - Removed any server environment fallback (`process.env.SHOPIFY_API_KEY`, `process.env.SHOPIFY_API_SECRET`).
+   - Missing fields return explicit HTTP 400 error requiring modal input.
+2. **OAuth Callback Route (`src/app/api/auth/shopify/callback/route.ts`):**
+   - Validates that `apiKey` and `apiSecret` are present in the decrypted/verified cryptographic state payload provided by the user.
+   - Removed server environment fallback. Redirects to `/dashboard/integrations?error=missing_user_credentials_please_input_api_key_and_secret` if missing.
+3. **Shopify Webhooks Route (`src/app/api/webhooks/shopify/route.ts`):**
+   - Removed hardcoded secret fallback string (`shpss_...`).
+   - Retrieves the store's specific API secret from `store_integrations` for the incoming shop domain (or server env if explicitly set).
+4. **Modal Form UI (`src/components/dashboard/modals/connect-shopify-modal.tsx`):**
+   - Store Domain, App Client ID (API Key), and App Client Secret are all marked `required` with clean, non-hardcoded placeholders.
+   - Form submission validates that all three fields are non-empty before initiating the handshake.
+5. **Build & Verification:**
+   - Ran `npm run build` using Next.js Turbopack; verified all 23 application routes compiled cleanly with zero errors.
+
+---
 
 * **Branch:** `main`
 * **Session Objective:** Eliminate all hardcoded fallbacks and silent test credentials (`crmteststore-7wh6pdbr.myshopify.com`, static API keys/secrets) across the Shopify authentication and integration flow. Update the connection modal and endpoints to explicitly prompt the merchant for their store domain, App Client ID / API Key, and App Secret with strict validation.

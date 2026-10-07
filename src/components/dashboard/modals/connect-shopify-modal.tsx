@@ -62,6 +62,10 @@ export function ConnectShopifyModal({
     }
 
     const trimmedApiSecret = oauthApiSecret.trim();
+    if (!trimmedApiSecret) {
+      setError('Please provide your Shopify App Client Secret for HMAC validation.');
+      return;
+    }
 
     setError(null);
 
@@ -70,7 +74,7 @@ export function ConnectShopifyModal({
     const params = new URLSearchParams({
       shop,
       apiKey: trimmedApiKey,
-      ...(trimmedApiSecret ? { apiSecret: trimmedApiSecret } : {}),
+      apiSecret: trimmedApiSecret,
       ...(origin ? { origin } : {}),
     });
 
@@ -212,7 +216,7 @@ export function ConnectShopifyModal({
 
                   <Input
                     label="Shopify App Client ID (API Key)"
-                    placeholder="e.g. 6046d3b398c4c535951dad..."
+                    placeholder="Enter your Client ID from Shopify App Setup"
                     value={oauthApiKey}
                     onChange={(e) => setOauthApiKey(e.target.value)}
                     required
@@ -221,10 +225,11 @@ export function ConnectShopifyModal({
                   <Input
                     label="Shopify App Client Secret"
                     type="password"
-                    placeholder="e.g. shpss_c12e23b9b51648..."
+                    placeholder="Enter your Client Secret from Shopify App Setup"
                     value={oauthApiSecret}
                     onChange={(e) => setOauthApiSecret(e.target.value)}
-                    helperText="Required for HMAC verification and secure token exchange."
+                    helperText="Required for cryptographic HMAC verification and token exchange."
+                    required
                   />
                 </div>
 

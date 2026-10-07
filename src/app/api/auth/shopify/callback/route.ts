@@ -42,13 +42,13 @@ export async function GET(request: Request) {
     );
   }
 
-  // 3. Resolve API credentials from signed state or environment (NO HARDCODED FALLBACKS)
-  const apiKey = stateVerification.apiKey || process.env.SHOPIFY_API_KEY;
-  const apiSecret = stateVerification.apiSecret || process.env.SHOPIFY_API_SECRET;
+  // 3. Resolve API credentials strictly from user-supplied signed state (NO ENVIRONMENT/HARDCODED FALLBACKS)
+  const apiKey = (stateVerification.apiKey || '').trim();
+  const apiSecret = (stateVerification.apiSecret || '').trim();
 
   if (!apiKey || !apiSecret) {
     return NextResponse.redirect(
-      `${appUrl}/dashboard/integrations?error=missing_app_credentials_please_provide_api_key_and_secret`
+      `${appUrl}/dashboard/integrations?error=missing_user_credentials_please_input_api_key_and_secret`
     );
   }
 

@@ -14,9 +14,29 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing webhook signature or payload' }, { status: 401 });
     }
 
-    const apiSecret = process.env.SHOPIFY_API_SECRET || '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';
+    const cleanDomain = shopDomain.trim().toLowerCase();
+    const supabase = await createClient();
 
-    // 1. Verify HMAC SHA-256 signature
+    // 1. Resolve API Secret for this store (check store_integrations or env)
+    let apiSecret = process.env.SHOPIFY_API_SECRET || '';
+    if (!apiSecret && cleanDomain) {
+      const { data: storeInteg } = await supabase
+        .from('store_integrations')
+        .select('api_secret')
+        .eq('shop_domain', cleanDomain)
+        .eq('platform', 'shopify')
+        .single();
+      if (storeInteg?.api_secret) {
+        apiSecret = storeInteg.api_secret;
+      }
+    }
+
+    if (!apiSecret) {
+      console.warn(`[Shopify Webhook] No API secret found to verify webhook for shop: ${shopDomain}`);
+      return NextResponse.json({ error: 'Webhook verification secret not configured' }, { status: 401 });
+    }
+
+    // 2. Verify HMAC SHA-256 signature
     const generatedHash = crypto
       .createHmac('sha256', apiSecret)
       .update(rawBody, 'utf8')
@@ -29,9 +49,6 @@ export async function POST(request: Request) {
       console.warn(`[Shopify Webhook] Invalid HMAC signature for shop: ${shopDomain}, topic: ${topic}`);
       return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 });
     }
-
-    const cleanDomain = shopDomain.trim().toLowerCase();
-    const supabase = await createClient();
 
     // 2. Handle specific webhook topics
     switch (topic) {
