@@ -6,6 +6,7 @@ import { createMarketingSpend } from '@/lib/services/commerce-service';
 import { MarketingSpend, MarketingPlatform } from '@/types/commerce';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
 import { X, Megaphone, AlertCircle } from 'lucide-react';
 
@@ -79,9 +80,9 @@ export function LogMarketingModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="log-marketing-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in"
     >
-      <div className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] overflow-hidden">
+      <div className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] overflow-hidden animate-modal-in">
         <div className="flex items-center justify-between p-5 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[var(--primary-tint)] flex items-center justify-center text-[var(--primary)]">
@@ -99,7 +100,7 @@ export function LogMarketingModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] transition-colors"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
@@ -126,21 +127,17 @@ export function LogMarketingModal({
               requiredIndicator
             />
 
-            <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Channel / Platform
-              </label>
-              <select
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value as MarketingPlatform)}
-                className="w-full h-11 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary-ring)]"
-              >
-                <option value="META">Meta Ads (Instagram / FB)</option>
-                <option value="GOOGLE">Google Ads (Search / Shopping)</option>
-                <option value="INFLUENCER">Influencer / Creator Collab</option>
-                <option value="OTHER">Other Performance Channel</option>
-              </select>
-            </div>
+            <Select
+              label="Channel / Platform"
+              value={platform}
+              onChange={(e) => setPlatform(e.target.value as MarketingPlatform)}
+              options={[
+                { value: 'META', label: 'Meta Ads (Instagram / FB)' },
+                { value: 'GOOGLE', label: 'Google Ads (Search / Shopping)' },
+                { value: 'INFLUENCER', label: 'Influencer / Creator Collab' },
+                { value: 'OTHER', label: 'Other Performance Channel' },
+              ]}
+            />
           </div>
 
           <Input

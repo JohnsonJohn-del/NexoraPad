@@ -65,7 +65,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             data-slot="toast"
             role="status"
             className={cn(
-              'pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-[var(--shadow-popover)] border transition-all duration-200 animate-in fade-in slide-in-from-bottom-2',
+              'pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-[var(--shadow-popover)] border animate-slide-in-bottom transition-[transform,opacity] duration-200',
               t.type === 'success' && 'bg-[var(--bg-surface)] border-[var(--status-success-border)] text-[var(--text-primary)]',
               t.type === 'error' && 'bg-[var(--status-error-bg)] border-[var(--status-error-border)] text-[var(--status-error-text)]',
               t.type === 'info' && 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)]'
@@ -89,7 +89,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   t.action?.onClick();
                   removeToast(t.id);
                 }}
-                className="shrink-0 text-xs font-bold text-[var(--primary)] hover:underline ml-1 cursor-pointer"
+                className="shrink-0 min-h-[44px] px-2 text-xs font-bold text-[var(--primary)] hover:underline ml-1 cursor-pointer flex items-center"
               >
                 {t.action.label}
               </button>
@@ -98,10 +98,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => removeToast(t.id)}
-              className="shrink-0 p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg cursor-pointer"
+              className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 -mt-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] rounded-xl cursor-pointer"
               aria-label="Close notification"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         ))}

@@ -142,7 +142,7 @@ export default function SignUpPage() {
       {authError && (
         <div
           role="alert"
-          className="mb-5 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)] animate-in fade-in duration-200"
+          className="mb-5 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)] animate-fade-in"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{authError}</span>
@@ -150,7 +150,7 @@ export default function SignUpPage() {
       )}
 
       {submittedEmail ? (
-        <div className="space-y-6 animate-in fade-in zoom-in-95 duration-200">
+        <div className="space-y-6 animate-modal-in">
           {/* Visual Header */}
           <div className="text-center space-y-3">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)] shadow-[var(--shadow-xs)]">
@@ -297,9 +297,9 @@ export default function SignUpPage() {
                 />
                 <span className="leading-snug">
                   I agree to the{' '}
-                  <span className="text-[var(--primary)] hover:underline font-medium">Terms of Service</span>{' '}
+                  <Link href="/terms" className="text-[var(--primary)] hover:underline font-medium">Terms of Service</Link>{' '}
                   and{' '}
-                  <span className="text-[var(--primary)] hover:underline font-medium">Privacy Policy</span>.
+                  <Link href="/privacy" className="text-[var(--primary)] hover:underline font-medium">Privacy Policy</Link>.
                 </span>
               </label>
               {errors.terms && (

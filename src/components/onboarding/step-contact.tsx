@@ -98,7 +98,7 @@ export function StepContact({
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            <label htmlFor="contact-phone" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Indian Mobile Number <span className="text-[var(--status-error-text)] ml-0.5">*</span>
             </label>
           </div>
@@ -108,12 +108,15 @@ export function StepContact({
               <span>+91</span>
             </div>
             <input
+              id="contact-phone"
               type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
               placeholder="98765 43210"
               maxLength={14}
               value={phone}
               onChange={handlePhoneChange}
-              className={`w-full h-11 pl-18 pr-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-all placeholder:text-[var(--text-disabled)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)] ${
+              className={`w-full h-11 pl-18 pr-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-xl border transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--text-disabled)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)] ${
                 errors.phone
                   ? 'border-[var(--status-error-text)] focus:ring-[rgba(215,44,13,0.15)]'
                   : 'border-[var(--border-strong)] hover:border-[var(--border-input)]'

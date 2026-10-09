@@ -86,7 +86,7 @@ export function StepIdentity({
             type="button"
             onClick={() => handleIdTypeChange('GSTIN')}
             className={cn(
-              'flex flex-col p-3.5 rounded-[var(--radius-md)] border text-left transition-colors transition-shadow cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
+              'flex flex-col p-3.5 rounded-xl border text-left transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
               idType === 'GSTIN'
                 ? 'border-[var(--primary)] bg-[var(--primary-tint)] ring-2 ring-[var(--primary-ring)]'
                 : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)]'
@@ -109,7 +109,7 @@ export function StepIdentity({
             type="button"
             onClick={() => handleIdTypeChange('PAN')}
             className={cn(
-              'flex flex-col p-3.5 rounded-[var(--radius-md)] border text-left transition-colors transition-shadow cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
+              'flex flex-col p-3.5 rounded-xl border text-left transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] focus-visible:outline-none',
               idType === 'PAN'
                 ? 'border-[var(--primary)] bg-[var(--primary-tint)] ring-2 ring-[var(--primary-ring)]'
                 : 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)]'
@@ -132,13 +132,14 @@ export function StepIdentity({
 
       {/* Identifier Input */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+        <label htmlFor="tax-id-input" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           {idType === 'GSTIN' ? 'Goods & Services Tax Identification Number (GSTIN)' : 'Permanent Account Number (PAN)'}{' '}
           <span className="text-[var(--status-error-text)]">*</span>
         </label>
 
         <div className="relative flex items-center">
           <input
+            id="tax-id-input"
             type="text"
             value={idNumber}
             onChange={handleIdNumberChange}
@@ -146,7 +147,7 @@ export function StepIdentity({
             maxLength={idType === 'GSTIN' ? 15 : 10}
             aria-invalid={Boolean(error)}
             className={cn(
-              'w-full h-11 px-3.5 text-sm font-mono tracking-wider uppercase bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--radius-md)] border transition-colors transition-shadow placeholder:text-[var(--text-disabled)] placeholder:font-sans placeholder:tracking-normal',
+              'w-full h-11 px-3.5 text-sm font-mono tracking-wider uppercase bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-xl border transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--text-disabled)] placeholder:font-sans placeholder:tracking-normal',
               'focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)]',
               error ? 'border-[var(--status-error-text)]' : 'border-[var(--border-strong)]'
             )}

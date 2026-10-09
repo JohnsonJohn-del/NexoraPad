@@ -107,7 +107,7 @@ function LoginForm() {
       {authError && (
         <div
           role="alert"
-          className="mb-5 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)] animate-in fade-in duration-200"
+          className="mb-5 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)] animate-fade-in"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{authError}</span>
@@ -127,6 +127,7 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
+            id="login-email"
             label="Work Email"
             type="email"
             placeholder="name@brand.com"
@@ -144,7 +145,7 @@ function LoginForm() {
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label htmlFor="login-password" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Password <span className="text-[var(--status-error-text)] ml-0.5">*</span>
               </label>
               <Link
@@ -155,6 +156,7 @@ function LoginForm() {
               </Link>
             </div>
             <Input
+              id="login-password"
               type="password"
               placeholder="Enter your password"
               value={password}
@@ -196,7 +198,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)]">
+        <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[var(--bg-canvas)]">
           <Loader2 className="w-8 h-8 text-[var(--primary)] animate-spin" />
         </div>
       }

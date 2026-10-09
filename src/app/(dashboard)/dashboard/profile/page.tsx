@@ -610,7 +610,7 @@ export default function ProfilePage({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Change Password Form */}
             <form onSubmit={handleUpdatePassword} className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              <h4 className="text-sm font-semibold text-[var(--text-primary)]">
                 Change Password
               </h4>
 
@@ -687,7 +687,7 @@ export default function ProfilePage({
         <Card doubleBezel className="p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#008060]/10 text-[#008060] flex items-center justify-center shrink-0 border border-[#008060]/20">
+              <div className="w-10 h-10 rounded-xl bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center shrink-0 border border-[var(--primary)]/20">
                 <ShoppingBag className="w-5 h-5" />
               </div>
               <div>
@@ -718,7 +718,7 @@ export default function ProfilePage({
             <div className="p-5 rounded-2xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#008060] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--primary)] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
                     S
                   </div>
                   <div>
@@ -726,8 +726,8 @@ export default function ProfilePage({
                       <span className="text-sm font-bold text-[var(--text-primary)]">
                         Shopify Store
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#008060]/15 text-[#008060] border border-[#008060]/30">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#008060] animate-pulse" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--primary)]/30">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
                         Connected & Active
                       </span>
                     </div>
@@ -742,9 +742,9 @@ export default function ProfilePage({
                     href={`https://admin.shopify.com/store/${shopifyIntegration.shop_domain.replace('.myshopify.com', '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--primary)] shadow-xs transition-all"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--primary)] shadow-xs transition-colors min-h-[44px]"
                   >
-                    <Store className="w-3.5 h-3.5 text-[#008060]" />
+                    <Store className="w-3.5 h-3.5 text-[var(--primary)]" />
                     <span>Open Admin</span>
                     <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
                   </a>
@@ -752,7 +752,7 @@ export default function ProfilePage({
                     type="button"
                     onClick={handleDisconnectShopify}
                     disabled={disconnectingShopify}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] border border-transparent hover:border-[var(--status-error-border)] transition-colors min-h-[36px]"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] border border-transparent hover:border-[var(--status-error-border)] transition-colors min-h-[44px] min-w-[44px] cursor-pointer"
                     title="Disconnect Shopify integration"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -798,7 +798,7 @@ export default function ProfilePage({
             </div>
           ) : (
             <div className="p-8 rounded-2xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#008060]/10 text-[#008060] flex items-center justify-center mx-auto border border-[#008060]/20 shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center mx-auto border border-[var(--primary)]/20 shadow-xs">
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <div className="space-y-1">
@@ -814,7 +814,7 @@ export default function ProfilePage({
                 variant="primary"
                 size="md"
                 onClick={() => setIsConnectModalOpen(true)}
-                className="bg-[#008060] hover:bg-[#007054] text-white font-bold mx-auto"
+                className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold mx-auto"
                 leftIcon={<Plus className="w-4 h-4" />}
               >
                 Connect Shopify Store

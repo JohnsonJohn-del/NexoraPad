@@ -17,6 +17,8 @@ import { LogMarketingModal } from '@/components/dashboard/modals/log-marketing-m
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   PackagePlus,
   ShoppingBag,
@@ -100,15 +102,15 @@ export default function DashboardOverviewPage({
 
       <main className="p-4 md:p-8 space-y-6 flex-1">
         {loading || !metrics ? (
-          <div className="space-y-4 animate-pulse">
+          <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="md:col-span-2 h-44 rounded-2xl bg-[var(--border-subtle)]" />
-              <div className="h-44 rounded-2xl bg-[var(--border-subtle)]" />
-              <div className="h-44 rounded-2xl bg-[var(--border-subtle)]" />
-              <div className="md:col-span-2 h-32 rounded-2xl bg-[var(--border-subtle)]" />
-              <div className="md:col-span-2 h-32 rounded-2xl bg-[var(--border-subtle)]" />
+              <Skeleton className="md:col-span-2 h-44 rounded-2xl" />
+              <Skeleton className="h-44 rounded-2xl" />
+              <Skeleton className="h-44 rounded-2xl" />
+              <Skeleton className="md:col-span-2 h-32 rounded-2xl" />
+              <Skeleton className="md:col-span-2 h-32 rounded-2xl" />
             </div>
-            <div className="h-64 rounded-2xl bg-[var(--border-subtle)]" />
+            <Skeleton className="h-64 rounded-2xl" />
           </div>
         ) : !metrics.hasData ? (
           /* Zero Hardcoded Dummy Data — Clean Empty State */
@@ -131,7 +133,7 @@ export default function DashboardOverviewPage({
             <Card className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
                 <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                     Manual Operations Console
                   </h2>
                   <p className="text-xs text-[var(--text-muted)]">
@@ -144,7 +146,7 @@ export default function DashboardOverviewPage({
                 <button
                   type="button"
                   onClick={() => setIsAddProductOpen(true)}
-                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--primary)] hover:bg-[var(--primary-tint)]/20 transition-all text-left group cursor-pointer min-h-[44px]"
+                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--primary)] hover:bg-[var(--primary-tint)]/20 transition-[border-color,background-color] text-left group cursor-pointer min-h-[44px]"
                 >
                   <PackagePlus className="w-5 h-5 text-[var(--primary)] mb-2" />
                   <span className="block text-xs font-bold text-[var(--text-primary)]">
@@ -158,7 +160,7 @@ export default function DashboardOverviewPage({
                 <button
                   type="button"
                   onClick={() => setIsCreateOrderOpen(true)}
-                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--primary)] hover:bg-[var(--primary-tint)]/20 transition-all text-left group cursor-pointer min-h-[44px]"
+                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--primary)] hover:bg-[var(--primary-tint)]/20 transition-[border-color,background-color] text-left group cursor-pointer min-h-[44px]"
                 >
                   <ShoppingBag className="w-5 h-5 text-[var(--primary)] mb-2" />
                   <span className="block text-xs font-bold text-[var(--text-primary)]">
@@ -172,7 +174,7 @@ export default function DashboardOverviewPage({
                 <button
                   type="button"
                   onClick={() => setIsAddShipmentOpen(true)}
-                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--primary)] hover:bg-[var(--primary-tint)]/20 transition-all text-left group cursor-pointer min-h-[44px]"
+                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--primary)] hover:bg-[var(--primary-tint)]/20 transition-[border-color,background-color] text-left group cursor-pointer min-h-[44px]"
                 >
                   <Truck className="w-5 h-5 text-[var(--primary)] mb-2" />
                   <span className="block text-xs font-bold text-[var(--text-primary)]">
@@ -186,7 +188,7 @@ export default function DashboardOverviewPage({
                 <button
                   type="button"
                   onClick={() => setIsLogMarketingOpen(true)}
-                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--primary)] hover:bg-[var(--primary-tint)]/20 transition-all text-left group cursor-pointer min-h-[44px]"
+                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--primary)] hover:bg-[var(--primary-tint)]/20 transition-[border-color,background-color] text-left group cursor-pointer min-h-[44px]"
                 >
                   <Megaphone className="w-5 h-5 text-[var(--primary)] mb-2" />
                   <span className="block text-xs font-bold text-[var(--text-primary)]">
@@ -238,24 +240,35 @@ export default function DashboardOverviewPage({
                     <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
                       {recentOrders.map((order) => (
                         <tr key={order.id} className="hover:bg-[var(--bg-surface-subtle)] transition-colors">
-                          <td className="py-3 font-mono font-medium text-[var(--text-primary)]">
+                          <td className="py-3 font-mono tabular-nums font-medium text-[var(--text-primary)]">
                             {order.order_number}
                           </td>
                           <td className="py-3 font-medium text-[var(--text-primary)]">
                             {order.customer_name}
                           </td>
                           <td className="py-3">
-                            <span className="font-mono text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)]">
+                            <span className="font-mono text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                               {order.payment_method}
                             </span>
                           </td>
-                          <td className="py-3 font-mono font-bold text-[var(--text-primary)]">
+                          <td className="py-3 font-mono tabular-nums font-bold text-[var(--text-primary)]">
                             ₹{order.total_amount.toLocaleString('en-IN')}
                           </td>
                           <td className="py-3">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--primary-tint)] text-[var(--primary)]">
+                            <Badge
+                              variant={
+                                order.status === 'DELIVERED'
+                                  ? 'info'
+                                  : order.status === 'RTO'
+                                  ? 'error'
+                                  : order.status === 'CANCELLED'
+                                  ? 'neutral'
+                                  : 'success'
+                              }
+                              size="sm"
+                            >
                               {order.status}
-                            </span>
+                            </Badge>
                           </td>
                         </tr>
                       ))}

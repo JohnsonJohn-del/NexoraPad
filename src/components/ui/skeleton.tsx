@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {}
@@ -8,7 +8,7 @@ export function Skeleton({ className, ...props }: SkeletonProps) {
     <div
       data-slot="skeleton"
       className={cn(
-        'animate-pulse rounded-lg bg-[var(--border-subtle)]/70',
+        'shimmer-effect rounded-lg bg-[var(--border-subtle)]/60',
         className
       )}
       {...props}

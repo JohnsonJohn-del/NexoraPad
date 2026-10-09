@@ -8,7 +8,7 @@ import { ArrowLeft, Home } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)] p-4">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[var(--bg-canvas)] p-4">
       <Card className="max-w-md w-full text-center space-y-4 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
         <span className="text-4xl font-extrabold font-mono text-[var(--primary)]">404</span>
         <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">

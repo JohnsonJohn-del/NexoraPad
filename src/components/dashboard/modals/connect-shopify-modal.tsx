@@ -124,19 +124,24 @@ export function ConnectShopifyModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="connect-shopify-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+    >
       <div
-        className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-gradient-to-r from-[var(--bg-surface)] to-[#008060]/10">
+        <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-gradient-to-r from-[var(--bg-surface)] to-[var(--primary)]/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#008060]/15 text-[#008060] flex items-center justify-center border border-[#008060]/30 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center border border-[var(--primary)]/30 shadow-xs">
               <ShoppingBag className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[var(--text-primary)]">
+              <h3 id="connect-shopify-title" className="text-base font-bold text-[var(--text-primary)]">
                 Connect Shopify Storefront
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
@@ -161,7 +166,7 @@ export function ConnectShopifyModal({
             onClick={() => setActiveTab('oauth')}
             className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'oauth'
-                ? 'border-[#008060] text-[#008060]'
+                ? 'border-[var(--primary)] text-[var(--primary)]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -173,7 +178,7 @@ export function ConnectShopifyModal({
             onClick={() => setActiveTab('custom')}
             className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'custom'
-                ? 'border-[#008060] text-[#008060]'
+                ? 'border-[var(--primary)] text-[var(--primary)]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -197,7 +202,7 @@ export function ConnectShopifyModal({
                   <span className="text-xs font-bold text-[var(--text-primary)]">
                     Direct Shopify App Handshake
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#008060]/15 text-[#008060] border border-[#008060]/30">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--primary)]/30">
                     Zero Fallbacks
                   </span>
                 </div>
@@ -235,11 +240,11 @@ export function ConnectShopifyModal({
 
                 <ul className="text-xs text-[var(--text-muted)] space-y-1.5 pt-2">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
                     <span>State nonce is HMAC SHA-256 protected with 10-minute TTL</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#008060] shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
                     <span>Tokens are stored tenant-isolated and encrypted at rest</span>
                   </li>
                 </ul>
@@ -249,7 +254,7 @@ export function ConnectShopifyModal({
                 type="submit"
                 variant="primary"
                 size="md"
-                className="w-full bg-[#008060] hover:bg-[#007054] text-white font-bold"
+                className="w-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold"
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
                 Initiate Shopify OAuth
@@ -304,7 +309,7 @@ export function ConnectShopifyModal({
                   variant="primary"
                   size="md"
                   isLoading={loading}
-                  className="bg-[#008060] hover:bg-[#007054] text-white font-bold"
+                  className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold"
                 >
                   Verify & Connect
                 </Button>

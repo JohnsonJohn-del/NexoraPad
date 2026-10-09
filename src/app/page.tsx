@@ -224,7 +224,7 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[var(--primary-tint)] border border-[var(--status-success-border)] text-xs font-semibold text-[var(--primary)] tracking-wide">
                 <span className="pulse-dot" />
-                <span className="uppercase text-[11px] tracking-wider">Commerce Rail Operating System</span>
+                <span>Commerce Rail Operating System</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.12]">
@@ -386,7 +386,7 @@ export default function HomePage() {
 
   // Completed Onboarded State
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8">
+    <div className="min-h-[100dvh] flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8">
       <header className="w-full max-w-5xl mx-auto flex items-center justify-between pb-6">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-[var(--primary)] flex items-center justify-center text-white font-bold text-base shadow-sm">
@@ -516,7 +516,7 @@ export default function HomePage() {
 
           {/* Delete Data Confirmation Box */}
           {showDeleteModal ? (
-            <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--status-error-bg)] border-2 border-[var(--status-error-border)] space-y-3">
+            <div className="p-4 rounded-[var(--radius-lg)] bg-[var(--status-error-bg)] border-2 border-[var(--status-error-border)] space-y-3 animate-fade-in">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="w-5 h-5 text-[var(--status-error-text)] shrink-0 mt-0.5" />
                 <div className="space-y-1">

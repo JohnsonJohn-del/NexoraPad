@@ -142,7 +142,7 @@ export default function SubscriptionPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 animate-pulse">
+      <div className="min-h-[100dvh] flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 animate-pulse">
         <header className="w-full max-w-6xl mx-auto flex items-center justify-between pb-8">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[var(--border-subtle)]" />
@@ -188,7 +188,7 @@ export default function SubscriptionPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8">
+    <div className="min-h-[100dvh] flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8">
       {/* Header */}
       <header className="w-full max-w-6xl mx-auto flex items-center justify-between pb-8">
         <div className="flex items-center gap-2.5">
@@ -234,27 +234,18 @@ export default function SubscriptionPage() {
           onMouseLeave={() => setActivePlanId('growth')}
           className="relative grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
         >
-          {/* Shared Traveling Illuminating Blurry Green Background Aura */}
+          {/* Shared Traveling Illuminating Background Frame */}
           {frameStyle.ready && (
             <div
-              className="hidden md:block absolute pointer-events-none z-0 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              className="hidden md:block absolute pointer-events-none z-0 transition-[transform] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]"
               style={{
                 transform: `translate3d(${frameStyle.left}px, ${frameStyle.top}px, 0)`,
                 width: `${frameStyle.width}px`,
                 height: `${frameStyle.height}px`,
               }}
             >
-              {/* 1. Deep ambient green glow / bloom (outer aura) */}
-              <div className="absolute -inset-3 sm:-inset-4 rounded-[26px] bg-gradient-to-tr from-[#008060]/30 via-[#10b981]/25 to-[#059669]/20 blur-2xl opacity-80" />
-
-              {/* 2. Seamless strains of blurry green (radiant light streaks / aura mesh) */}
-              <div className="absolute -inset-1.5 rounded-[22px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#10b981]/35 via-[#008060]/20 to-transparent blur-lg opacity-85" />
-
-              {/* 3. Soft blurry flat green perimeter border in the background (not harsh, glowing/diffused) */}
-              <div className="absolute inset-0 rounded-[var(--radius-lg)] p-[1.5px] bg-gradient-to-b from-[#008060]/60 via-[#10b981]/40 to-[#008060]/50 shadow-[0_0_25px_rgba(0,128,96,0.25),inset_0_0_15px_rgba(0,128,96,0.1)] filter blur-[1.5px]" />
-
-              {/* 4. Subtle ambient green flare beam at top edge */}
-              <div className="absolute -top-1 left-1/4 right-1/4 h-2.5 rounded-full bg-[#10b981] blur-md opacity-60" />
+              <div className="absolute inset-0 rounded-[var(--radius-lg)] border-2 border-[var(--primary)]/40 shadow-[0_12px_32px_-8px_rgba(0,128,96,0.22)]" />
+              <div className="absolute -inset-2 rounded-[22px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[var(--primary)]/15 via-transparent to-transparent opacity-80" />
             </div>
           )}
 
@@ -271,9 +262,9 @@ export default function SubscriptionPage() {
                 tabIndex={0}
                 onMouseEnter={() => setActivePlanId(plan.id)}
                 onFocus={() => setActivePlanId(plan.id)}
-                className={`relative z-10 flex flex-col justify-between p-6 sm:p-7 rounded-[var(--radius-lg)] border bg-[var(--bg-surface)] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] ${
+                className={`relative z-10 flex flex-col justify-between p-6 sm:p-7 rounded-[var(--radius-lg)] border bg-[var(--bg-surface)] transition-[border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] ${
                   isActive
-                    ? 'border-[var(--primary)]/35 shadow-[0_20px_40px_-15px_rgba(0,128,96,0.15),0_10px_25px_-5px_rgba(0,0,0,0.06)] md:-translate-y-3 md:scale-[1.015]'
+                    ? 'border-[var(--primary)]/40 shadow-[0_20px_40px_-15px_rgba(0,128,96,0.18),0_10px_25px_-5px_rgba(0,0,0,0.06)] md:-translate-y-2 md:scale-[1.01]'
                     : 'border-[var(--border-subtle)] shadow-[var(--shadow-card)] translate-y-0 scale-100 hover:border-[var(--border-strong)]'
                 }`}
               >

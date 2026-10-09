@@ -41,6 +41,11 @@
     --status-error-border: #FED3D1;
     --status-error-text: #D72C0D;
     
+    /* Token Aliases for Unified Dashboard Compatibility */
+    --accent-primary: var(--primary);
+    --surface-muted: var(--bg-surface-subtle);
+    --status-success: var(--status-success-text);
+
     /* Radii Tokens */
     --radius-xs: 3px;
     --radius-sm: 6px;
@@ -54,6 +59,8 @@
     --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
     --shadow-card-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -2px rgba(0, 0, 0, 0.04);
     --shadow-popover: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.10), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+
     /* Motion & Timing Tokens — Emil Design & Spring Physics */
     --duration-fast: 150ms;
     --duration-normal: 250ms;
@@ -67,6 +74,48 @@
     --radius-card-inner: 12px;
   }
 
+  .dark, [data-theme='dark'] {
+    --bg-canvas: #0F1113;
+    --bg-surface: #181B1E;
+    --bg-surface-raised: #202428;
+    --bg-surface-subtle: #1E2226;
+    --bg-surface-active: #282D32;
+    
+    --border-subtle: #2C3136;
+    --border-strong: #3E454C;
+    --border-input: #5A626A;
+    
+    --text-primary: #F4F6F8;
+    --text-secondary: #B4B9BE;
+    --text-muted: #848B92;
+    --text-disabled: #5A626A;
+    
+    --primary: #00A67E;
+    --primary-hover: #00BE90;
+    --primary-active: #008060;
+    --primary-foreground: #FFFFFF;
+    --primary-tint: rgba(0, 166, 126, 0.15);
+    --primary-ring: rgba(0, 166, 126, 0.35);
+    
+    --status-success-bg: rgba(0, 166, 126, 0.15);
+    --status-success-border: rgba(0, 166, 126, 0.3);
+    --status-success-text: #2BD5A6;
+    
+    --status-warning-bg: rgba(255, 184, 0, 0.12);
+    --status-warning-border: rgba(255, 184, 0, 0.3);
+    --status-warning-text: #FFC53D;
+    
+    --status-error-bg: rgba(235, 77, 75, 0.12);
+    --status-error-border: rgba(235, 77, 75, 0.3);
+    --status-error-text: #FF6B6B;
+    
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.35), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
+    --shadow-card-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+    --shadow-popover: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.55);
+  }
+
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
@@ -78,6 +127,31 @@
   }
 }
 
+::selection {
+  background-color: var(--primary-tint);
+  color: var(--primary);
+}
+
+/* Slim themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-full);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
 .tabular-numbers {
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono), monospace;
@@ -85,7 +159,7 @@
 
 /* Micro-interaction & transition utility classes */
 .commerce-focus-ring {
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 .commerce-focus-ring:focus-visible {
   outline: none;
@@ -157,6 +231,55 @@
   animation: shimmer 2s infinite;
 }
 
+/* Keyframes for Smooth Entrances */
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes slideInFromBottom {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--duration-fast) var(--ease-out) forwards;
+}
+.animate-modal-in {
+  animation: modalIn var(--duration-normal) var(--ease-spring) forwards;
+}
+.animate-slide-in-left {
+  animation: slideInFromLeft var(--duration-fast) var(--ease-out) forwards;
+}
+.animate-slide-in-bottom {
+  animation: slideInFromBottom var(--duration-fast) var(--ease-out) forwards;
+}
+
 /* Hover Gating: Never stick hover effects on touch devices */
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
@@ -174,7 +297,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 150ms !important;
     scroll-behavior: auto !important;
   }
 }

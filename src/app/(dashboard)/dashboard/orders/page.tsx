@@ -9,6 +9,7 @@ import { CreateOrderModal } from '@/components/dashboard/modals/create-order-mod
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { ShoppingBag, RefreshCw, Plus } from 'lucide-react';
 
 export default function OrdersPage({
@@ -114,10 +115,10 @@ export default function OrdersPage({
 
                     return (
                       <tr key={o.id} className="hover:bg-[var(--bg-surface-subtle)] transition-colors">
-                        <td className="p-3.5 font-mono font-bold text-[var(--text-primary)]">
+                        <td className="p-3.5 font-mono tabular-nums font-bold text-[var(--text-primary)]">
                           {o.order_number}
                         </td>
-                        <td className="p-3.5 font-mono text-[var(--text-muted)]">
+                        <td className="p-3.5 font-mono tabular-nums text-[var(--text-muted)]">
                           {new Date(o.created_at).toLocaleDateString('en-IN', {
                             day: 'numeric',
                             month: 'short',
@@ -128,36 +129,37 @@ export default function OrdersPage({
                             {o.customer_name}
                           </span>
                           {(o.customer_email || o.customer_phone) && (
-                            <span className="text-[10px] text-[var(--text-muted)] font-mono block">
+                            <span className="text-[10px] text-[var(--text-muted)] font-mono tabular-nums block">
                               {o.customer_phone || o.customer_email}
                             </span>
                           )}
                         </td>
-                        <td className="p-3.5 max-w-[200px] truncate" title={itemsSummary}>
+                        <td className="p-3.5 max-w-[200px] truncate text-[var(--text-secondary)]" title={itemsSummary}>
                           {itemsSummary}
                         </td>
-                        <td className="p-3.5 font-mono font-bold text-[var(--text-primary)]">
+                        <td className="p-3.5 font-mono tabular-nums font-bold text-[var(--text-primary)]">
                           ₹{o.total_amount.toLocaleString('en-IN')}
                         </td>
                         <td className="p-3.5">
-                          <span className="font-mono text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)]">
+                          <span className="font-mono text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                             {o.payment_method}
                           </span>
                         </td>
                         <td className="p-3.5">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                          <Badge
+                            variant={
                               o.status === 'DELIVERED'
-                                ? 'bg-[var(--primary-tint)] text-[var(--primary)]'
+                                ? 'info'
                                 : o.status === 'RTO'
-                                ? 'bg-red-50 text-red-700 border border-red-200'
+                                ? 'error'
                                 : o.status === 'CANCELLED'
-                                ? 'bg-zinc-100 text-zinc-600'
-                                : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            }`}
+                                ? 'neutral'
+                                : 'success'
+                            }
+                            size="sm"
                           >
                             {o.status}
-                          </span>
+                          </Badge>
                         </td>
                       </tr>
                     );

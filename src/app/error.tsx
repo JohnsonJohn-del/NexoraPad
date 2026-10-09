@@ -18,7 +18,7 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-canvas)] p-4">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[var(--bg-canvas)] p-4">
       <Card className="max-w-md w-full text-center space-y-4 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
         <div className="w-12 h-12 rounded-full bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-center justify-center mx-auto text-[var(--status-error-text)]">
           <AlertTriangle className="w-6 h-6" />

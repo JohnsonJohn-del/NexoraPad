@@ -9,6 +9,7 @@ import { AddShipmentModal } from '@/components/dashboard/modals/add-shipment-mod
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Truck, Plus, RefreshCw, AlertTriangle } from 'lucide-react';
 
 export default function LogisticsPage({
@@ -112,34 +113,35 @@ export default function LogisticsPage({
 
                     return (
                       <tr key={s.id} className="hover:bg-[var(--bg-surface-subtle)] transition-colors">
-                        <td className="p-3.5 font-mono font-bold text-[var(--text-primary)]">
+                        <td className="p-3.5 font-mono tabular-nums font-bold text-[var(--text-primary)]">
                           {s.order?.order_number || 'Order'}
                         </td>
                         <td className="p-3.5 font-medium text-[var(--text-primary)]">
                           {s.courier}
                         </td>
-                        <td className="p-3.5 font-mono text-[var(--text-primary)]">
+                        <td className="p-3.5 font-mono tabular-nums text-[var(--text-secondary)]">
                           {s.tracking_awb}
                         </td>
-                        <td className="p-3.5 font-mono font-bold text-[var(--text-primary)]">
+                        <td className="p-3.5 font-mono tabular-nums font-bold text-[var(--text-primary)]">
                           ₹{s.shipping_fee.toLocaleString('en-IN')}
                         </td>
                         <td className="p-3.5">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                          <Badge
+                            variant={
                               s.status === 'DELIVERED'
-                                ? 'bg-[var(--primary-tint)] text-[var(--primary)]'
+                                ? 'success'
                                 : isRto
-                                ? 'bg-red-50 text-red-700 border border-red-200'
+                                ? 'error'
                                 : isNdr
-                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                : 'bg-blue-50 text-blue-700 border border-blue-200'
-                            }`}
+                                ? 'warning'
+                                : 'info'
+                            }
+                            size="sm"
                           >
                             {s.status.replace(/_/g, ' ')}
-                          </span>
+                          </Badge>
                         </td>
-                        <td className="p-3.5 font-mono text-[var(--text-muted)]">
+                        <td className="p-3.5 font-mono tabular-nums text-[var(--text-muted)]">
                           {new Date(s.created_at).toLocaleDateString('en-IN', {
                             day: 'numeric',
                             month: 'short',

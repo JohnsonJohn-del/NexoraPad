@@ -45,7 +45,7 @@ export function Card({
     <div
       data-slot="card"
       className={cn(
-        'rounded-2xl p-6 md:p-8 transition-colors transition-shadow duration-150',
+        'rounded-2xl p-6 md:p-8 transition-[color,background-color,border-color,box-shadow] duration-150',
         elevationStyles[elevation],
         interactiveStyles,
         className

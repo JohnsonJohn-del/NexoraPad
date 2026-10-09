@@ -82,7 +82,7 @@ export default function ForgotPasswordPage() {
       }
     >
       {submittedEmail ? (
-        <div className="space-y-6 animate-in fade-in zoom-in-95 duration-200">
+        <div className="space-y-6 animate-modal-in">
           {/* Visual Header */}
           <div className="text-center space-y-3">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--primary-tint)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--primary)] shadow-[var(--shadow-xs)]">
@@ -123,7 +123,7 @@ export default function ForgotPasswordPage() {
           <div className="pt-1">
             <Link
               href="/login"
-              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-[var(--radius-md)] border border-[var(--border-strong)] hover:border-[var(--text-muted)] hover:bg-[var(--bg-surface-subtle)] text-sm font-semibold text-[var(--text-primary)] transition-all shadow-[var(--shadow-xs)]"
+              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-[var(--radius-md)] border border-[var(--border-strong)] hover:border-[var(--text-muted)] hover:bg-[var(--bg-surface-subtle)] text-sm font-semibold text-[var(--text-primary)] transition-[border-color,background-color,color] duration-150 shadow-[var(--shadow-xs)]"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Return to Sign In</span>
@@ -135,7 +135,7 @@ export default function ForgotPasswordPage() {
           {error && (
             <div
               role="alert"
-              className="p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)] animate-in fade-in duration-200"
+              className="p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)] animate-fade-in"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>

@@ -18,7 +18,7 @@ export function DashboardHeader({
   action,
 }: DashboardHeaderProps) {
   return (
-    <header className="sticky top-0 z-20 w-full bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-subtle)] px-4 md:px-8 py-4 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-20 w-full min-h-[72px] bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-subtle)] px-4 md:px-8 py-4 flex items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         {/* Mobile Hamburger Menu */}
         <button

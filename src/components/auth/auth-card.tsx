@@ -15,7 +15,7 @@ export function AuthCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 transition-colors">
+    <div className="min-h-[100dvh] w-full flex flex-col justify-between bg-[var(--bg-canvas)] p-4 md:p-8 transition-colors">
       {/* Top Header Bar */}
       <header className="w-full max-w-6xl mx-auto flex items-center justify-between pb-6">
         <Link

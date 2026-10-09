@@ -11,6 +11,7 @@ import { ConnectShopifyModal } from '@/components/dashboard/modals/connect-shopi
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/toast';
 import {
   Package,
@@ -94,10 +95,10 @@ export default function ProductsPage({
             <Button
               variant="outline"
               size="md"
-              leftIcon={<ShoppingBag className="w-4 h-4 text-[#008060]" />}
+              leftIcon={<ShoppingBag className="w-4 h-4 text-[var(--primary)]" />}
               onClick={handleSyncShopify}
               isLoading={syncingShopify}
-              className="text-xs font-semibold border-[var(--border-subtle)] hover:border-[#008060]"
+              className="text-xs font-semibold border-[var(--border-subtle)] hover:border-[var(--primary)]"
             >
               Sync Shopify
             </Button>
@@ -132,9 +133,9 @@ export default function ProductsPage({
             <Button
               variant="outline"
               size="md"
-              leftIcon={<ShoppingBag className="w-4 h-4 text-[#008060]" />}
+              leftIcon={<ShoppingBag className="w-4 h-4 text-[var(--primary)]" />}
               onClick={() => setIsConnectShopifyOpen(true)}
-              className="text-xs font-semibold border-[var(--border-subtle)] hover:border-[#008060]"
+              className="text-xs font-semibold border-[var(--border-subtle)] hover:border-[var(--primary)]"
             >
               Connect & Sync Shopify Store
             </Button>
@@ -190,42 +191,44 @@ export default function ProductsPage({
 
                     return (
                       <tr key={p.id} className="hover:bg-[var(--bg-surface-subtle)] transition-colors">
-                        <td className="p-3.5 font-mono font-bold text-[var(--text-primary)]">
+                        <td className="p-3.5 font-mono tabular-nums font-bold text-[var(--text-primary)]">
                           {p.sku}
                         </td>
                         <td className="p-3.5 font-medium text-[var(--text-primary)]">
                           {p.title}
                         </td>
                         <td className="p-3.5">
-                          <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[10px] text-[var(--text-secondary)] font-medium">
                             {p.category}
                           </span>
                         </td>
-                        <td className="p-3.5 font-mono">
+                        <td className="p-3.5 font-mono tabular-nums text-[var(--text-secondary)]">
                           ₹{p.cost_price.toLocaleString('en-IN')}
                         </td>
-                        <td className="p-3.5 font-mono font-semibold text-[var(--text-primary)]">
+                        <td className="p-3.5 font-mono tabular-nums font-semibold text-[var(--text-primary)]">
                           ₹{p.selling_price.toLocaleString('en-IN')}
                         </td>
-                        <td className="p-3.5 font-mono">
+                        <td className="p-3.5 font-mono tabular-nums">
                           <span className="text-[var(--status-success-text)] font-semibold">
                             {margin}%
                           </span>
                         </td>
                         <td className="p-3.5">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono font-bold text-[var(--text-primary)]">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono tabular-nums font-bold text-[var(--text-primary)]">
                               {p.current_stock}
                             </span>
-                            {isLowStock ? (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-semibold border border-amber-200">
-                                <AlertTriangle className="w-3 h-3" /> Low
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[var(--primary-tint)] text-[var(--primary)] text-[10px] font-semibold">
-                                <CheckCircle2 className="w-3 h-3" /> OK
-                              </span>
-                            )}
+                            <Badge variant={isLowStock ? 'warning' : 'success'} size="sm" hasDot={false}>
+                              {isLowStock ? (
+                                <span className="inline-flex items-center gap-1">
+                                  <AlertTriangle className="w-3 h-3" /> Low
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1">
+                                  <CheckCircle2 className="w-3 h-3" /> OK
+                                </span>
+                              )}
+                            </Badge>
                           </div>
                         </td>
                         <td className="p-3.5 text-right">

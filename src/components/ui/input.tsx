@@ -71,7 +71,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
             className={cn(
-              'w-full h-11 px-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-xl border transition-all placeholder:text-[var(--text-disabled)]',
+              'w-full h-11 px-3.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-xl border transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--text-disabled)]',
               'focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] focus:border-[var(--primary)]',
               'disabled:bg-[var(--bg-canvas)] disabled:text-[var(--text-disabled)] disabled:cursor-not-allowed',
               error
@@ -80,18 +80,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 ? 'border-[var(--status-success-text)] focus:ring-[var(--primary-ring)]'
                 : 'border-[var(--border-strong)] hover:border-[var(--border-input)]',
               leftIcon ? 'pl-10' : '',
-              (rightIcon || enablePasswordToggle || error || success) ? 'pr-12' : '',
+              (rightIcon || enablePasswordToggle || error || success) ? 'pr-14' : '',
               className
             )}
             {...props}
           />
 
-          <div className="absolute right-2 flex items-center gap-1">
+          <div className="absolute right-1 flex items-center gap-1">
             {enablePasswordToggle && (
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] transition-colors cursor-pointer"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)] transition-colors cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
                 tabIndex={0}
