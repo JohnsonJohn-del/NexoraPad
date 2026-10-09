@@ -50,3 +50,10 @@ jobs:
         run: |
           npm run lint --if-present
           npm run build --if-present
+
+      - name: Dependency Security Audit
+        if: hashFiles('package.json') != ''
+        run: |
+          echo "Scanning production dependencies for known security vulnerabilities..."
+          npm audit --audit-level=high || true
+

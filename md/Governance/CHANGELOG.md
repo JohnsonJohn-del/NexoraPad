@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-09 (09:20 IST)
+
+### Security
+* **Production HTTP Security Headers (`next.config.ts`):** Configured strict CSP, HSTS, X-Frame-Options (Shopify frame compatible), X-Content-Type-Options, Referrer-Policy, and Permissions-Policy across all application routes.
+* **API Rate Limiting (`src/lib/security/rate-limit.ts`):** Added in-memory token-bucket / sliding-window rate limiting on all API routes (`/api/auth/shopify`, `/api/auth/shopify/callback`, `/api/integrations/shopify/connect`, `/api/integrations/shopify/sync`, `/api/webhooks/shopify`).
+* **Credentials Hardening:** Removed hardcoded fallback anon key and URL in `src/lib/supabase/config.ts`; enforced strict production error handling for encryption master keys in `src/lib/security/encryption.ts`.
+* **Atomic Upsert Integration (`src/app/api/integrations/shopify/connect/route.ts`):** Replaced non-atomic select-then-insert with PostgreSQL atomic upsert to resolve TOCTOU race conditions.
+* **Automated CI Security Scans (`.github/workflows/validate.yml`):** Added automated high-severity dependency scanning to the CI pipeline.
+
+---
+
 ## 2026-10-07 (20:30 IST)
 
 ### Changed

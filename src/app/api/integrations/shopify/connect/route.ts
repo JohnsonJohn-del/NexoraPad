@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { encryptToken } from '@/lib/security/encryption';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export async function GET() {
   try {
@@ -36,6 +37,15 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    const rl = checkRateLimit(`connect:${clientIp}`, { limit: 15, windowMs: 60 * 1000 });
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: 'Too many connection attempts. Please wait a minute and retry.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -99,40 +109,12 @@ export async function POST(request: Request) {
     const encryptedPayload = encryptToken(accessToken);
     const encryptedTokenString = JSON.stringify(encryptedPayload);
 
-    // 2. Safe check-then-insert/update into public.store_integrations
+    // 2. Atomic UPSERT into public.store_integrations to eliminate TOCTOU race conditions
     const cleanDomain = shopDomain.toLowerCase();
-    const { data: existing } = await supabase
+    const { data: upserted, error: upsertErr } = await supabase
       .from('store_integrations')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('platform', 'shopify')
-      .eq('shop_domain', cleanDomain)
-      .maybeSingle();
-
-    let integrationId = existing?.id;
-
-    if (existing) {
-      const { data: updated, error: updErr } = await supabase
-        .from('store_integrations')
-        .update({
-          access_token: encryptedTokenString,
-          api_key: apiKey || null,
-          api_secret: apiSecret || null,
-          is_active: true,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', existing.id)
-        .select()
-        .single();
-
-      if (updErr) {
-        return NextResponse.json({ error: updErr.message }, { status: 500 });
-      }
-      integrationId = updated.id;
-    } else {
-      const { data: inserted, error: insErr } = await supabase
-        .from('store_integrations')
-        .insert({
+      .upsert(
+        {
           user_id: user.id,
           platform: 'shopify',
           shop_domain: cleanDomain,
@@ -140,15 +122,18 @@ export async function POST(request: Request) {
           api_key: apiKey || null,
           api_secret: apiSecret || null,
           is_active: true,
-        })
-        .select()
-        .single();
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,platform,shop_domain' }
+      )
+      .select('id')
+      .single();
 
-      if (insErr) {
-        return NextResponse.json({ error: insErr.message }, { status: 500 });
-      }
-      integrationId = inserted.id;
+    if (upsertErr) {
+      return NextResponse.json({ error: upsertErr.message }, { status: 500 });
     }
+
+    const integrationId = upserted?.id;
 
     // 3. Immediately run product ingestion pipeline
     let syncedCount = 0;

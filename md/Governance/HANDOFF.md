@@ -7,6 +7,36 @@
 
 ---
 
+## 2026-10-09 09:20 IST
+
+* **Branch:** `main`
+* **Session Objective:** Review and remediate high-priority findings from the security audits inside `md/Skill-Audits/` (MASTER-AUDIT.md and 001-security-audit.md): implement HTTP security headers, in-memory rate limiting across all API routes, remove hardcoded secret fallbacks in config.ts and encryption.ts, fix the TOCTOU check-then-insert race condition with atomic upsert, and add automated dependency scanning to CI.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **HTTP Security Headers (`next.config.ts` — F-004, F-013, F-041, F-056):**
+   - Configured `async headers()` applying strict production headers across all routes:
+     - `Content-Security-Policy`: scoped to `'self'`, Shopify domains, and Supabase.
+     - `Strict-Transport-Security`: `max-age=63072000; includeSubDomains; preload`.
+     - `X-Frame-Options`: `SAMEORIGIN` (allowing Shopify Admin frame embedding via CSP `frame-ancestors`).
+     - `X-Content-Type-Options`: `nosniff`.
+     - `Referrer-Policy`: `strict-origin-when-cross-origin`.
+     - `Permissions-Policy`: restrictive device feature policy.
+2. **In-Memory Rate Limiting (`src/lib/security/rate-limit.ts` — F-002, F-009, F-018):**
+   - Implemented sliding-window rate limiting utility with automatic memory pruning.
+   - Guarded `/api/auth/shopify` (20 req/min/IP), `/api/auth/shopify/callback` (30 req/min/IP), `/api/integrations/shopify/connect` (15 req/min/IP), `/api/integrations/shopify/sync` (10 req/min/IP), and `/api/webhooks/shopify` (120 req/min/IP).
+3. **Elimination of Fallback Credentials (`src/lib/supabase/config.ts`, `src/lib/security/encryption.ts` — F-003, F-006):**
+   - Removed hardcoded fallback anon key and URL in `config.ts`; relies purely on environment variables.
+   - Hardened `getMasterKey()` in `encryption.ts` to strictly throw fatal errors in production if encryption keys are absent.
+4. **Resolved TOCTOU Race Condition (`src/app/api/integrations/shopify/connect/route.ts` — F-032):**
+   - Replaced multi-step `select` then `insert/update` pattern with atomic Supabase PostgreSQL `.upsert()` with `onConflict: 'user_id,platform,shop_domain'`.
+5. **Automated CI Security Audit (`.github/workflows/validate.yml` — F-001, F-044):**
+   - Added `npm audit --audit-level=high` step to GitHub Actions validation workflow.
+6. **Validation & Verification:**
+   - Ran Next.js Turbopack build (`npm run build`); all 23 application routes compiled cleanly with 0 TypeScript/ESLint errors.
+
+---
+
 ## 2026-10-07 20:30 IST
 
 * **Branch:** `main`

@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { createClient } from '@/lib/supabase/server';
 import { verifySignedOAuthState } from '@/lib/security/oauth-state';
 import { encryptToken } from '@/lib/security/encryption';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -22,6 +23,13 @@ export async function GET(request: Request) {
     appUrl = 'https://nexorapad-git-main-johnsonjohns-projects.vercel.app';
   } else if (process.env.NEXT_PUBLIC_APP_URL) {
     appUrl = process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '');
+  }
+
+  // Rate limit: 30 callback attempts per IP per minute
+  const clientIp = getClientIp(request);
+  const rl = checkRateLimit(`oauth_callback:${clientIp}`, { limit: 30, windowMs: 60 * 1000 });
+  if (!rl.success) {
+    return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=rate_limited_try_again_later`);
   }
 
   // 1. Verify required parameters

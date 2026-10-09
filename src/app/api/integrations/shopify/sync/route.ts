@@ -1,9 +1,19 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { decryptToken } from '@/lib/security/encryption';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    const rl = checkRateLimit(`sync:${clientIp}`, { limit: 10, windowMs: 60 * 1000 });
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: 'Sync frequency limit reached. Please wait a minute before re-syncing catalog.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
+
     const supabase = await createClient();
     const {
       data: { user },

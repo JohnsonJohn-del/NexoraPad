@@ -1,9 +1,17 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@/lib/supabase/server';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export async function POST(request: Request) {
   try {
+    // Rate limit: 120 webhooks per minute per IP to prevent flood DoS
+    const clientIp = getClientIp(request);
+    const rl = checkRateLimit(`webhook:${clientIp}`, { limit: 120, windowMs: 60 * 1000 });
+    if (!rl.success) {
+      return NextResponse.json({ error: 'Too many webhook requests' }, { status: 429 });
+    }
+
     const rawBody = await request.text();
     const hmacHeader = request.headers.get('x-shopify-hmac-sha256') || '';
     const topic = request.headers.get('x-shopify-topic') || '';

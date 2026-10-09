@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createSignedOAuthState } from '@/lib/security/oauth-state';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 const SHOPIFY_DOMAIN_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9\-]*\.myshopify\.com$/;
 
@@ -22,6 +23,16 @@ const DEFAULT_SCOPES = [
 
 export async function GET(request: Request) {
   try {
+    // Rate limit check: 20 initiation attempts per IP per minute
+    const clientIp = getClientIp(request);
+    const rl = checkRateLimit(`oauth_init:${clientIp}`, { limit: 20, windowMs: 60 * 1000 });
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: 'Too many connection attempts. Please wait a moment and try again.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     let shop = (searchParams.get('shop') || '').trim().toLowerCase();
     const apiKeyParam = (searchParams.get('apiKey') || '').trim();

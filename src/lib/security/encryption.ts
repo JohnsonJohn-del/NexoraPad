@@ -2,7 +2,14 @@ import crypto from 'crypto';
 
 // Standard 32-byte key resolution for AES-256-GCM
 function getMasterKey(): Buffer {
-  const secret = process.env.SHOPIFY_ENCRYPTION_KEY_256 || process.env.SHOPIFY_API_SECRET || 'nexorapad-default-dev-secret-key-32b';
+  const secret = process.env.SHOPIFY_ENCRYPTION_KEY_256 || process.env.SHOPIFY_API_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('[FATAL] Encryption secret missing. SHOPIFY_ENCRYPTION_KEY_256 or SHOPIFY_API_SECRET must be configured.');
+    }
+    // Safe dev key for local offline testing only
+    return crypto.createHash('sha256').update('nexorapad-local-dev-key-change-in-prod').digest();
+  }
   // Derive deterministic 32-byte key via SHA-256 hash
   return crypto.createHash('sha256').update(secret).digest();
 }

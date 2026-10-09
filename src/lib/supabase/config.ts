@@ -1,11 +1,18 @@
 /**
  * Centralized Supabase Configuration
- * Single source of truth for Supabase Project credentials and fallback configurations.
+ * Single source of truth for Supabase Project credentials.
+ * Enforces presence of environment variables to prevent hardcoded credentials.
  */
 
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl && typeof window === 'undefined' && process.env.NODE_ENV === 'production') {
+  console.warn('[SECURITY] NEXT_PUBLIC_SUPABASE_URL is not set.');
+}
+
 export const SUPABASE_CONFIG = {
-  url: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://slivwfvsnchqdumljppj.supabase.co',
-  anonKey:
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsaXZ3ZnZzbmNocWR1bWxqcHBqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0MTIzNjcsImV4cCI6MjEwNDk4ODM2N30.khEauJ56_pC6vB-JrSG7Lef1U_hYb2lXs8tGl8rZ31A',
+  url: supabaseUrl || '',
+  anonKey: supabaseAnonKey || '',
 };
+
