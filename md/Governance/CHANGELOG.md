@@ -9,6 +9,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-09 (09:30 IST)
+
+### Security
+* **SSRF Protection & Domain Validation (`src/lib/validation/shopify.ts`):** Enforced RFC-compliant domain formatting and active protection against loopback/internal IP requests (`127.0.0.1`, RFC 1918 ranges, AWS metadata endpoints `169.254.169.254`).
+* **Input Validation & Sanitization:** Applied strict domain and token validation across `/api/auth/shopify`, `/api/auth/shopify/callback`, and `/api/integrations/shopify/connect`.
+* **Auth Callback Rate Limiting (`src/app/auth/callback/route.ts`):** Guarded Supabase OAuth callback against brute-force token spraying.
+* **ESLint Security Rules (`eslint.config.mjs`):** Enforced `no-eval`, `no-implied-eval`, and `no-new-func` in the AST linter.
+
+---
+
 ## 2026-10-09 (09:20 IST)
 
 ### Security

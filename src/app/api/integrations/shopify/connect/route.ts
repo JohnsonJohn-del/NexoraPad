@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { encryptToken } from '@/lib/security/encryption';
 import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
+import {
+  validateAndSanitizeShopifyDomain,
+  validateShopifyAccessToken,
+} from '@/lib/validation/shopify';
 
 export async function GET() {
   try {
@@ -57,20 +61,26 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json().catch(() => ({}));
-    let shopDomain = (body.shopDomain || '').trim();
-    let accessToken = (body.accessToken || '').trim();
-    let apiKey = (body.apiKey || '').trim();
-    let apiSecret = (body.apiSecret || '').trim();
+    const rawShopDomain = (body.shopDomain || '').trim();
+    const accessToken = (body.accessToken || '').trim();
+    const apiKey = (body.apiKey || '').trim();
+    const apiSecret = (body.apiSecret || '').trim();
 
-    // Clean up domain
-    shopDomain = shopDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-    if (!shopDomain.includes('.')) {
-      shopDomain = `${shopDomain}.myshopify.com`;
-    }
-
-    if (!shopDomain || !accessToken) {
+    // 1. Strict SSRF and Domain Format Validation
+    const domainValidation = validateAndSanitizeShopifyDomain(rawShopDomain);
+    if (!domainValidation.isValid || !domainValidation.sanitizedDomain) {
       return NextResponse.json(
-        { error: 'Shop domain and Admin API Access Token are required.' },
+        { error: domainValidation.error || 'Invalid Shopify store domain.' },
+        { status: 400 }
+      );
+    }
+    const shopDomain = domainValidation.sanitizedDomain;
+
+    // 2. Validate Access Token Format
+    const tokenValidation = validateShopifyAccessToken(accessToken);
+    if (!tokenValidation.isValid) {
+      return NextResponse.json(
+        { error: tokenValidation.error || 'Invalid Admin API access token.' },
         { status: 400 }
       );
     }

@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createSignedOAuthState } from '@/lib/security/oauth-state';
 import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
-
-const SHOPIFY_DOMAIN_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9\-]*\.myshopify\.com$/;
+import { validateAndSanitizeShopifyDomain } from '@/lib/validation/shopify';
 
 const DEFAULT_SCOPES = [
   'read_products',
@@ -34,30 +33,20 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    let shop = (searchParams.get('shop') || '').trim().toLowerCase();
+    const rawShop = searchParams.get('shop') || '';
     const apiKeyParam = (searchParams.get('apiKey') || '').trim();
     const apiSecretParam = (searchParams.get('apiSecret') || '').trim();
 
-    // 1. Validate Store Domain (NO FALLBACK)
-    if (!shop) {
+    // 1. Validate Store Domain with strict SSRF defense
+    const domainValidation = validateAndSanitizeShopifyDomain(rawShop);
+    if (!domainValidation.isValid || !domainValidation.sanitizedDomain) {
       return NextResponse.json(
-        { error: 'Shopify store domain is required. Please provide your store domain (e.g. your-store.myshopify.com).' },
+        { error: domainValidation.error || 'Invalid Shopify store domain.' },
         { status: 400 }
       );
     }
 
-    // Clean domain format
-    shop = shop.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-    if (!shop.includes('.')) {
-      shop = `${shop}.myshopify.com`;
-    }
-
-    if (!SHOPIFY_DOMAIN_REGEX.test(shop)) {
-      return NextResponse.json(
-        { error: 'Invalid Shopify domain format. Expected: your-store.myshopify.com' },
-        { status: 400 }
-      );
-    }
+    const shop = domainValidation.sanitizedDomain;
 
     // 2. Validate API Key / Client ID (USER INPUT ONLY - NO SERVER FALLBACK)
     const apiKey = (apiKeyParam || '').trim();

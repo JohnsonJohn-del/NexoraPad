@@ -2,8 +2,17 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { SUPABASE_CONFIG } from '@/lib/supabase/config';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export async function GET(request: Request) {
+  // Rate limit check: 20 auth callbacks per IP per minute
+  const clientIp = getClientIp(request);
+  const rl = checkRateLimit(`auth_callback:${clientIp}`, { limit: 20, windowMs: 60 * 1000 });
+  if (!rl.success) {
+    const origin = new URL(request.url).origin;
+    return NextResponse.redirect(`${origin}/login?error=rate_limited_try_again_later`);
+  }
+
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
   const origin = requestUrl.origin;

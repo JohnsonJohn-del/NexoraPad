@@ -4,13 +4,14 @@ import { createClient } from '@/lib/supabase/server';
 import { verifySignedOAuthState } from '@/lib/security/oauth-state';
 import { encryptToken } from '@/lib/security/encryption';
 import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
+import { validateAndSanitizeShopifyDomain } from '@/lib/validation/shopify';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const searchParams = url.searchParams;
 
   const code = searchParams.get('code');
-  const shop = searchParams.get('shop');
+  const rawShop = searchParams.get('shop') || '';
   const state = searchParams.get('state');
   const hmac = searchParams.get('hmac');
 
@@ -33,11 +34,18 @@ export async function GET(request: Request) {
   }
 
   // 1. Verify required parameters
-  if (!code || !shop || !hmac) {
+  if (!code || !rawShop || !hmac) {
     return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=missing_oauth_parameters`);
   }
 
-  // 2. Verify cryptographically signed OAuth state
+  // 2. Validate domain against SSRF and strict format
+  const domainValidation = validateAndSanitizeShopifyDomain(rawShop);
+  if (!domainValidation.isValid || !domainValidation.sanitizedDomain) {
+    return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=invalid_shop_domain`);
+  }
+  const shop = domainValidation.sanitizedDomain;
+
+  // 3. Verify cryptographically signed OAuth state
   if (!state) {
     return NextResponse.redirect(`${appUrl}/dashboard/integrations?error=missing_oauth_state`);
   }
