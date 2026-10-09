@@ -7,6 +7,37 @@
 
 ---
 
+## ADR-017: Impeccable Design System, Token Rigor, and Motion Architecture
+* **Decision ID:** `ADR-017`
+* **Date:** 2026-10-09
+* **Status:** `Accepted`
+
+### Context
+A frontend audit spanning `/motion`, `/design-system`, `/design-taste-frontend`, and the `impeccable` skill revealed deprecated packages (`framer-motion`), inert Tailwind v4 animation classes, missing design token aliases (`--shadow-lg`, `--surface-muted`), sub-44px touch targets violating WCAG 2.2 AA, unlinked form labels, and mobile address bar layout jumps (`min-h-screen`).
+
+### Decision
+1. **Migration to `motion`:**
+   - Replaced deprecated `framer-motion` with modern `motion` package.
+2. **CSS Token Engine & Emil Kowalski Spring Keyframes (`globals.css`):**
+   - Defined high-performance keyframes (`modalIn`, `fadeIn`, `slideInFromLeft`, `slideInFromBottom`) using Emil Kowalski cubic bezier curves (`cubic-bezier(0.16, 1, 0.3, 1)`).
+   - Added complete dark mode token palette under `.dark` and `[data-theme='dark']`.
+   - Tuned `prefers-reduced-motion` to preserve 150ms opacity/color transitions and stop abrupt jumps.
+3. **WCAG 2.2 AA 44px Touch Floor Enforcement:**
+   - Established strict 44px (`min-w-[44px] min-h-[44px]`) touch targets for all dismiss triggers, toggles, action buttons, and form inputs.
+4. **Accessible Modals & Form Binding:**
+   - Mandated `role="dialog"`, `aria-modal="true"`, and `aria-labelledby` on all modal overlays.
+   - Mandated explicit `htmlFor` and `id` bindings for all form controls.
+5. **Mobile Viewport Resilience (`100dvh`):**
+   - Replaced `min-h-screen` with `min-h-[100dvh]` across all full-viewport surfaces to eliminate mobile address bar collapse jumps.
+6. **Craft Floor & Telemetry:**
+   - Mandated `font-mono tabular-nums` for all financial, currency, and metrics readouts.
+   - Added `aria-live="polite"` to dynamic profit calculations.
+
+### Reason
+* Guarantees world-class SaaS craft, eliminates layout thrashing, ensures universal mobile accessibility, and aligns with modern design token standards.
+
+---
+
 ## ADR-016: Multi-Tenant Hardened Shopify Integration Engine
 * **Decision ID:** `ADR-016`
 * **Date:** 2026-10-07

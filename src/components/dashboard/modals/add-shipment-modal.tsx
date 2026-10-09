@@ -140,10 +140,11 @@ export function AddShipmentModal({
             </div>
           ) : (
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label htmlFor="dispatch-order-select" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Select Order to Dispatch <span className="text-[var(--status-error-text)]">*</span>
               </label>
               <select
+                id="dispatch-order-select"
                 value={selectedOrderId}
                 onChange={(e) => setSelectedOrderId(e.target.value)}
                 className="w-full h-11 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary-ring)]"
@@ -159,10 +160,11 @@ export function AddShipmentModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label htmlFor="courier-partner-select" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Courier Partner
               </label>
               <select
+                id="courier-partner-select"
                 value={courier}
                 onChange={(e) => setCourier(e.target.value)}
                 className="w-full h-11 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary-ring)]"
@@ -195,10 +197,11 @@ export function AddShipmentModal({
             />
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label htmlFor="shipment-status-select" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Logistics Status
               </label>
               <select
+                id="shipment-status-select"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ShipmentStatus)}
                 className="w-full h-11 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary-ring)]"

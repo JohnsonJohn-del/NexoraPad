@@ -634,50 +634,53 @@ function PaymentContent() {
                 {paymentMethod === 'card' && (
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-[var(--text-primary)]">
+                      <label htmlFor="payment-card-number" className="block text-xs font-bold text-[var(--text-primary)]">
                         Card Number
                       </label>
                       <div className="relative">
                         <input
+                          id="payment-card-number"
                           type="text"
                           value={cardNumber}
                           onChange={(e) => setCardNumber(e.target.value)}
                           placeholder="•••• •••• •••• 4242"
-                          className="w-full h-11 min-h-[44px] pl-3.5 pr-20 rounded-xl bg-white border border-[var(--border-strong)] text-sm font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
+                          className="w-full h-11 min-h-[44px] pl-3.5 pr-24 rounded-xl bg-white border border-[var(--border-strong)] text-sm font-mono tabular-nums font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
                         />
                         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[10px] font-bold text-[var(--text-muted)]">
-                          <span className="px-1.5 py-0.5 rounded bg-[#EDEEEF]">VISA</span>
-                          <span className="px-1.5 py-0.5 rounded bg-[#EDEEEF]">RuPay</span>
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)]">VISA</span>
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)]">RuPay</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-xs font-bold text-[var(--text-primary)]">
+                        <label htmlFor="payment-card-expiry" className="block text-xs font-bold text-[var(--text-primary)]">
                           Expiry Date
                         </label>
                         <input
+                          id="payment-card-expiry"
                           type="text"
                           value={cardExpiry}
                           onChange={(e) => setCardExpiry(e.target.value)}
                           placeholder="MM / YY"
-                          className="w-full h-11 min-h-[44px] px-3.5 rounded-xl bg-white border border-[var(--border-strong)] text-sm font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
+                          className="w-full h-11 min-h-[44px] px-3.5 rounded-xl bg-white border border-[var(--border-strong)] text-sm font-mono tabular-nums font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-xs font-bold text-[var(--text-primary)]">
+                        <label htmlFor="payment-card-cvv" className="block text-xs font-bold text-[var(--text-primary)]">
                           Security CVV
                         </label>
                         <div className="relative">
                           <input
+                            id="payment-card-cvv"
                             type="password"
                             value={cardCvv}
                             maxLength={4}
                             onChange={(e) => setCardCvv(e.target.value)}
                             placeholder="•••"
-                            className="w-full h-11 min-h-[44px] pl-3.5 pr-8 rounded-xl bg-white border border-[var(--border-strong)] text-sm font-mono font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
+                            className="w-full h-11 min-h-[44px] pl-3.5 pr-8 rounded-xl bg-white border border-[var(--border-strong)] text-sm font-mono tabular-nums font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]"
                           />
                           <Lock className="w-3.5 h-3.5 text-[var(--text-muted)] absolute right-2.5 top-1/2 -translate-y-1/2" />
                         </div>
@@ -685,10 +688,11 @@ function PaymentContent() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-[var(--text-primary)]">
+                      <label htmlFor="payment-card-holder" className="block text-xs font-bold text-[var(--text-primary)]">
                         Name on Card
                       </label>
                       <input
+                        id="payment-card-holder"
                         type="text"
                         value={cardHolder}
                         onChange={(e) => setCardHolder(e.target.value)}
@@ -735,7 +739,7 @@ function PaymentContent() {
                       </label>
                       <select
                         id="other-banks-select"
-                        className="w-full h-9 px-3 rounded-[var(--radius-md)] bg-white border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] cursor-pointer"
+                        className="w-full h-11 min-h-[44px] px-3.5 rounded-xl bg-white border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] cursor-pointer"
                       >
                         <option>Kotak Mahindra Bank</option>
                         <option>Punjab National Bank</option>
@@ -779,7 +783,7 @@ function PaymentContent() {
                   id="simulation-mode-select"
                   value={simulationMode}
                   onChange={(e) => setSimulationMode(e.target.value as 'success' | PaymentErrorReason)}
-                  className="w-full h-9 px-3 rounded-[var(--radius-md)] bg-white border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] cursor-pointer"
+                  className="w-full h-11 min-h-[44px] px-3.5 rounded-xl bg-white border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)] cursor-pointer"
                 >
                   <option value="success">✅ Simulate Successful Payment (Instant Activation)</option>
                   <option value="payment_declined">❌ Simulate: Payment Declined by Bank</option>

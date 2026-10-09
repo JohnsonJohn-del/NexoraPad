@@ -1,6 +1,6 @@
 # NexoraPad — Current Project State (Source of Truth)
 
-**Last Updated:** September 22, 2026  
+**Last Updated:** October 9, 2026  
 **Document Status:** Current Baseline Snapshot  
 **Active Project:** NexoraPad (D2C Growth OS & Unified Commerce Intelligence SaaS)  
 
@@ -15,6 +15,7 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 * **Data Model:** Centralized ingestion and normalization engine atop PostgreSQL with tenant isolation (`org_id` / 1 GST per brand).
 * **Application Paradigm:** Next.js Server Components for high-speed dashboard hydration, Server Actions for mutations, Route Handlers for high-throughput webhook ingestion (Shopify HMAC verified).
 * **Database & Security:** Supabase PostgreSQL 17.6 with Row Level Security (RLS) policies enforcing multi-tenant boundaries.
+* **Design & Motion Engine:** Modern `motion` library, Emil Kowalski spring curves, 44px WCAG 2.2 AA touch targets, token-driven theming with `.dark` palette parity.
 
 ---
 
@@ -23,7 +24,7 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 | Layer | Component | Status |
 | :--- | :--- | :--- |
 | **Frontend Framework** | Next.js 16.3.5 (App Router), React 19.3.0, TypeScript 5 (Strict) | Active & Configured |
-| **Styling & UI** | Tailwind CSS v4, Framer Motion, Lucide Icons, Commerce Rail single theme (`#008060` / `#FFFFFF`) | Active & Enforced |
+| **Styling & UI** | Tailwind CSS v4, Motion (v12+), Lucide Icons, Design Token System (`--primary`, `--bg-surface`, `--status-*`) | Active & Enforced |
 | **Typography** | Plus Jakarta Sans (body/display), JetBrains Mono (data/code) via `next/font/google` | Active & Configured |
 | **Database** | PostgreSQL 17.6 (Supabase Managed) | Connected (`slivwfvsnchqdumljppj`) |
 | **Auth & SSR** | Supabase Auth, `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.116.0 | Active & Configured |

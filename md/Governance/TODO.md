@@ -24,6 +24,9 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **INTEG-01:** Implement Shopify Custom App connection interface & credentials extraction (`src/lib/integrations/shopify/`).
 - [x] **INTEG-03:** Shopify Historical Catalog Ingestion & on-demand sync pipeline (`/api/integrations/shopify/sync`, 17 SKUs backfilled).
 - [x] **UI-03:** Storefront & Platform Integrations Management card embedded in [`/dashboard/profile`](file:///d:/StartUp/NexoraPad/src/app/(dashboard)/dashboard/profile/page.tsx).
+- [x] **AUDIT-01:** Comprehensive security & architecture audits across 38 domains in `md/Skill-Audits/`.
+- [x] **AUDIT-02:** Frontend skill audits (`/motion`, `/design-system`, `/design-taste-frontend`, `impeccable` Pass 1 & Pass 2 in `md/Skill-Audits/039-042`).
+- [x] **DESIGN-01:** Impeccable Design System Loop 1 & Loop 2 remediations (touch targets, tokens, dark mode parity, motion modernization, 25 routes clean).
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
 
 

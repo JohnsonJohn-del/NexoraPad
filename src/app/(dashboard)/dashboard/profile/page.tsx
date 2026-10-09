@@ -444,13 +444,14 @@ export default function ProfilePage({
               />
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                <label htmlFor="business-category-select" className="text-xs font-semibold text-[var(--text-secondary)]">
                   Business Category
                 </label>
                 <select
+                  id="business-category-select"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)] font-medium focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-ring)] outline-none transition-all"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)] font-medium focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-ring)] outline-none transition-colors"
                 >
                   <option value="">Select Category</option>
                   {categories.map((c) => (
@@ -470,13 +471,14 @@ export default function ProfilePage({
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  <label htmlFor="business-tax-type-select" className="text-xs font-semibold text-[var(--text-secondary)]">
                     Tax ID Type
                   </label>
                   <select
+                    id="business-tax-type-select"
                     value={idType}
                     onChange={(e) => setIdType(e.target.value as 'GSTIN' | 'PAN')}
-                    className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)] font-medium focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-ring)] outline-none"
+                    className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)] font-medium focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-ring)] outline-none transition-colors"
                   >
                     <option value="GSTIN">GSTIN</option>
                     <option value="PAN">PAN</option>

@@ -42,9 +42,9 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
           </div>
 
           <div className="flex items-baseline justify-between pt-1">
-            <div>
+            <div aria-live="polite" aria-atomic="true">
               <div
-                className={`text-3xl sm:text-4xl font-extrabold font-mono tracking-tight ${
+                className={`text-3xl sm:text-4xl font-extrabold font-mono tabular-nums tracking-tight ${
                   metrics.trueNetProfit >= 0
                     ? 'text-[var(--text-primary)]'
                     : 'text-[var(--status-error-text)]'
@@ -57,7 +57,7 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
               </div>
             </div>
 
-            <div className="hidden sm:flex flex-col text-right text-xs font-mono text-[var(--text-muted)] space-y-0.5">
+            <div className="hidden sm:flex flex-col text-right text-xs font-mono tabular-nums text-[var(--text-muted)] space-y-0.5">
               <span>Gross: {formatCurrency(metrics.grossRevenue)}</span>
               <span>- COGS: {formatCurrency(metrics.cogs)}</span>
               <span>- Ads: {formatCurrency(metrics.marketingSpend)}</span>

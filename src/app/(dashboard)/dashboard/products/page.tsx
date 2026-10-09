@@ -151,7 +151,7 @@ export default function ProductsPage({
                   type="button"
                   onClick={handleSyncShopify}
                   disabled={syncingShopify}
-                  className="inline-flex items-center gap-1.5 text-xs text-[#008060] hover:text-[#007054] font-semibold min-h-[44px] px-2"
+                  className="inline-flex items-center gap-1.5 text-xs text-[var(--primary)] hover:text-[var(--primary-hover)] font-semibold min-h-[44px] px-2"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${syncingShopify ? 'animate-spin' : ''}`} />
                   <span>Sync Shopify</span>

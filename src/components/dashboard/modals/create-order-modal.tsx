@@ -248,13 +248,14 @@ export function CreateOrderModal({
               onChange={(e) => setCustomerPhone(e.target.value)}
             />
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label htmlFor="order-payment-rail" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Payment Rail
               </label>
               <select
+                id="order-payment-rail"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as OrderPaymentMethod)}
-                className="w-full h-11 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary-ring)]"
+                className="w-full h-11 min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary-ring)]"
               >
                 <option value="COD">Cash on Delivery (COD)</option>
                 <option value="PREPAID">Prepaid (Razorpay/Gateway)</option>
@@ -274,7 +275,7 @@ export function CreateOrderModal({
                 type="button"
                 onClick={handleAddItem}
                 disabled={products.length === 0}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer disabled:opacity-50 min-h-[44px] px-2"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Item</span>
@@ -285,13 +286,14 @@ export function CreateOrderModal({
               {items.map((row, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] flex items-center gap-2"
+                  className="p-3 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
                 >
                   <div className="flex-1">
                     <select
                       value={row.productId}
                       onChange={(e) => handleProductChange(idx, e.target.value)}
-                      className="w-full h-9 px-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)]"
+                      aria-label={`Select product item ${idx + 1}`}
+                      className="w-full h-11 min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)]"
                     >
                       {products.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -301,31 +303,35 @@ export function CreateOrderModal({
                     </select>
                   </div>
 
-                  <div className="w-20">
-                    <input
-                      type="number"
-                      min="1"
-                      value={row.quantity}
-                      onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value, 10))}
-                      className="w-full h-9 px-2 text-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-mono font-medium"
-                      title="Quantity"
-                    />
-                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-24">
+                      <input
+                        type="number"
+                        min="1"
+                        value={row.quantity}
+                        onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value, 10))}
+                        className="w-full h-11 min-h-[44px] px-2 text-center rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-mono tabular-nums font-medium"
+                        title="Quantity"
+                        aria-label={`Quantity for item ${idx + 1}`}
+                      />
+                    </div>
 
-                  <div className="w-24 text-right font-mono font-bold text-xs text-[var(--text-primary)]">
-                    ₹{(row.quantity * row.unitPrice).toLocaleString('en-IN')}
-                  </div>
+                    <div className="w-24 text-right font-mono tabular-nums font-bold text-xs text-[var(--text-primary)]">
+                      ₹{(row.quantity * row.unitPrice).toLocaleString('en-IN')}
+                    </div>
 
-                  {items.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveItem(idx)}
-                      className="w-8 h-8 rounded flex items-center justify-center text-[var(--status-error-text)] hover:bg-red-50 transition-colors"
-                      title="Remove item"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                    {items.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveItem(idx)}
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] transition-colors cursor-pointer shrink-0"
+                        title="Remove item"
+                        aria-label={`Remove item ${idx + 1}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

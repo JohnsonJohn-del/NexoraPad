@@ -134,10 +134,11 @@ export function AdjustStockModal({
           />
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            <label htmlFor="stock-adjustment-reason" className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Adjustment Reason
             </label>
             <select
+              id="stock-adjustment-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               className="w-full h-11 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary-ring)]"
