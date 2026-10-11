@@ -9,7 +9,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-10-11 (20:45 IST)
+## 2026-10-11 (20:55 IST)
+
+### Improved
+* **Pure White Fill on All Metric Pills & UI Badges (`src/components/dashboard/metrics-bento-grid.tsx`, `src/components/ui/badge.tsx`):**
+  - Replaced greyish/tinted inner fills with crisp pure white (`bg-white dark:bg-[var(--bg-surface)]`) across all status pills (`+X% Margin`, `Profitable`, `RTO Rate`, `Stockout`, `Calibrated`), strictly preserving original font colors and border accents for optimal contrast.
+
+---
 
 ### Improved
 * **Executive Metrics Bento Grid Polish & Editorial Fintech Redesign (`src/components/dashboard/metrics-bento-grid.tsx`):**

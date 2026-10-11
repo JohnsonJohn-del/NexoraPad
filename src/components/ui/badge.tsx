@@ -18,11 +18,11 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variantStyles = {
-    success: 'bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]',
-    warning: 'bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]',
-    error: 'bg-[var(--status-error-bg)] text-[var(--status-error-text)] border-[var(--status-error-border)]',
-    neutral: 'bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
-    info: 'bg-[var(--primary-tint)] text-[var(--primary)] border-[var(--border-subtle)]',
+    success: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--status-success-text)] border-[var(--status-success-border)]',
+    warning: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]',
+    error: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--status-error-text)] border-[var(--status-error-border)]',
+    neutral: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+    info: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--primary)] border-[var(--border-subtle)]',
   };
 
   const dotStyles = {
