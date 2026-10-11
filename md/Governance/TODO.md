@@ -33,7 +33,11 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **INTEG-06:** Automated Background Synchronization Route (`/api/integrations/shopify/sync/auto`) supporting recurring scheduler execution (Vercel Cron / GitHub Actions).
 - [x] **INTEL-01:** Implement Unified Commerce Intelligence Engine (True Net Profit waterfall with 2% payment gateway fee deduction, Blended & Break-Even ROAS targets, RTO Trapped Revenue, and SKU Inventory Velocity with Predictive Stockout Alerts) (ADR-022).
 - [x] **UI-04:** Build Executive `<GrowthIntelligenceHub />` Console featuring 4 interactive pillars (Profit Waterfall, Ad Efficiency, RTO Bleed Monitor, Stockout & Velocity Engine).
-
+- [x] **SIDEBAR-01:** Rebuild Enterprise 38-module navigation taxonomy with 7 collapsible groups and Quick Search (`⌘K`) (ADR-023).
+- [x] **ETL-01:** Universal ETL Studio (`/dashboard/etl`) & Import/Export Hub (`/dashboard/data-import-export`) supporting CSV/Excel (`xlsx`, `xls`), auto-schema mapping, validation, and batch load to Supabase (ADR-023).
+- [x] **REGISTRY-01:** Authoritative Data-Availability & Missing Requirements Registry (`requirements-registry.ts`) and zero-fabrication banners across all operational views.
+- [x] **USERS-01:** Users & Access Control screen replica (`/dashboard/users`) matching reference design with George Kennedy as Owner and pending invitations.
+- [x] **EXP-01:** Universal CSV & Excel batch export and import APIs (`/api/etl/export`, `/api/etl/import`).
 
 ---
 
@@ -41,7 +45,6 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [ ] **LOG-01:** Implement Shiprocket / Courier shipment status ingestion & NDR (Non-Delivery Report) tracking.
 - [ ] **MKT-01:** Implement Meta Marketing API daily ad spend ingestion sync.
 - [ ] **INS-01:** Build automated rule-based AI alerts (e.g., "Meta Ad spend surging on SKU X with >25% RTO rate").
-- [ ] **EXP-01:** CSV / PDF export feature for daily and monthly executive accounting reports.
 
 ---
 

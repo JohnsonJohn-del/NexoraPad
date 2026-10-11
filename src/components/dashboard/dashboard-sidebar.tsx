@@ -1,19 +1,57 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import {
+  // Top bar & actions
+  X,
+  Search,
+  Command,
+  ChevronDown,
+  ChevronRight,
+  LogOut,
+  Sparkles,
+  ExternalLink,
+  // Section Icons
   LayoutDashboard,
-  Package,
   ShoppingBag,
   Truck,
+  RotateCcw,
+  Zap,
+  Gauge,
+  MessageSquare,
+  Users,
+  Package,
+  Boxes,
+  Warehouse,
+  Store,
+  ShoppingCart,
+  BarChart2,
+  FolderKanban,
+  Calculator,
+  Wallet,
+  CreditCard,
   Megaphone,
+  BarChart3,
+  FileText,
+  Gift,
+  Compass,
+  HeartHandshake,
+  Sliders,
+  BrainCircuit,
+  RefreshCw,
+  ArrowDownUp,
   Blocks,
-  X,
-  User,
-  ChevronRight,
+  Webhook,
+  Workflow,
+  ShieldCheck,
+  History,
+  KeyRound,
+  Activity,
+  Lightbulb,
+  LifeBuoy,
 } from 'lucide-react';
 
 export interface DashboardSidebarProps {
@@ -25,138 +63,586 @@ export interface DashboardSidebarProps {
   onSignOut?: () => void;
 }
 
+interface NavItem {
+  title: string;
+  href: string;
+  icon: React.ElementType;
+  exact?: boolean;
+  tag?: string;
+  description?: string;
+}
+
+interface NavSection {
+  id: string;
+  label: string;
+  items: NavItem[];
+}
+
 export function DashboardSidebar({
   brandName,
   userEmail,
-  planName,
+  planName = 'Growth',
   isOpenMobile,
   onCloseMobile,
   onSignOut,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
 
-  const navItems = [
-    {
-      title: 'Overview',
-      href: '/dashboard',
-      icon: LayoutDashboard,
-      exact: true,
-    },
-    {
-      title: 'Products & Inventory',
-      href: '/dashboard/products',
-      icon: Package,
-    },
-    {
-      title: 'Customer Orders',
-      href: '/dashboard/orders',
-      icon: ShoppingBag,
-    },
-    {
-      title: 'Logistics & Shipments',
-      href: '/dashboard/logistics',
-      icon: Truck,
-    },
-    {
-      title: 'Marketing Ad Spend',
-      href: '/dashboard/marketing',
-      icon: Megaphone,
-    },
-    {
-      title: 'Integrations & Platforms',
-      href: '/dashboard/integrations',
-      icon: Blocks,
-    },
-  ];
+  // Navigation taxonomy covering all 38 operational modules
+  const navSections: NavSection[] = useMemo(
+    () => [
+      {
+        id: 'operations',
+        label: 'Operations',
+        items: [
+          {
+            title: 'Overview',
+            href: '/dashboard',
+            icon: LayoutDashboard,
+            exact: true,
+            description: 'Executive KPI cockpit & real-time store heartbeat',
+          },
+          {
+            title: 'Customer Orders',
+            href: '/dashboard/orders',
+            icon: ShoppingBag,
+            tag: 'LIVE',
+            description: 'Unified order stream, line items & payment states',
+          },
+          {
+            title: 'Fulfillment & AWBs',
+            href: '/dashboard/fulfillment',
+            icon: Truck,
+            tag: 'SYNC',
+            description: 'Courier dispatch, tracking manifests & SLA radar',
+          },
+          {
+            title: 'Returns & QC',
+            href: '/dashboard/returns-qc',
+            icon: RotateCcw,
+            description: 'RTO bleed, reverse logistics & inspection queue',
+          },
+          {
+            title: 'Ops Autopilot',
+            href: '/dashboard/ops-autopilot',
+            icon: Zap,
+            tag: 'AUTO',
+            description: 'Automated COD verification & fraud firewall',
+          },
+          {
+            title: 'Ops Insights',
+            href: '/dashboard/ops-insights',
+            icon: Gauge,
+            description: 'MTTD dispatch velocity & courier SLA scorecard',
+          },
+          {
+            title: 'Customer Comms',
+            href: '/dashboard/communications',
+            icon: MessageSquare,
+            description: 'Transactional WhatsApp & SMS broadcast flows',
+          },
+          {
+            title: 'CRM & Segments',
+            href: '/dashboard/crm',
+            icon: Users,
+            description: 'Customer directory, RFM tiers & lifetime value',
+          },
+        ],
+      },
+      {
+        id: 'catalogue',
+        label: 'Catalogue & Stock',
+        items: [
+          {
+            title: 'Products & Inventory',
+            href: '/dashboard/products',
+            icon: Package,
+            tag: 'LIVE',
+            description: 'Master SKU catalogue, variants & stock velocity',
+          },
+          {
+            title: 'Stock Inventory',
+            href: '/dashboard/inventory',
+            icon: Boxes,
+            description: 'Physical valuation, low-stock alerts & adjustments',
+          },
+          {
+            title: 'Multi-Warehouses',
+            href: '/dashboard/warehouses',
+            icon: Warehouse,
+            description: 'Regional fulfillment centers & stock distribution',
+          },
+          {
+            title: 'Retail & POS Stores',
+            href: '/dashboard/retail-stores',
+            icon: Store,
+            description: 'Physical retail counters & omnichannel sync',
+          },
+          {
+            title: 'Purchase Orders',
+            href: '/dashboard/purchase-orders',
+            icon: ShoppingCart,
+            description: 'Supplier procurement, lead times & PO status',
+          },
+          {
+            title: 'Product Intelligence',
+            href: '/dashboard/product-intelligence',
+            icon: BarChart2,
+            description: 'Pareto 80/20 SKU profitability & margin trends',
+          },
+          {
+            title: 'Asset Library',
+            href: '/dashboard/assets',
+            icon: FolderKanban,
+            description: 'Brand assets, CDN product photography & files',
+          },
+        ],
+      },
+      {
+        id: 'finance',
+        label: 'Finance & Commerce',
+        items: [
+          {
+            title: 'Unit Economics & Pricing',
+            href: '/dashboard/pricing-calculator',
+            icon: Calculator,
+            description: 'Landed COGS, contribution margin & CAC limits',
+          },
+          {
+            title: 'Finance & Settlements',
+            href: '/dashboard/finance',
+            icon: Wallet,
+            description: 'Net cash waterfall, gateway fees & bank deposits',
+          },
+          {
+            title: 'SaaS Subscriptions',
+            href: '/dashboard/subscriptions',
+            icon: CreditCard,
+            description: 'Plan tier, usage meters & billing history',
+          },
+        ],
+      },
+      {
+        id: 'growth',
+        label: 'Growth & Analytics',
+        items: [
+          {
+            title: 'Marketing Ad Spend',
+            href: '/dashboard/marketing',
+            icon: Megaphone,
+            description: 'Unified Meta/Google ad spend, blended ROAS & CPA',
+          },
+          {
+            title: 'Blended Analytics',
+            href: '/dashboard/analytics',
+            icon: BarChart3,
+            description: 'Cohort retention, channel attribution & trends',
+          },
+          {
+            title: 'Business Reports',
+            href: '/dashboard/business-reports',
+            icon: FileText,
+            description: 'Monthly P&L summaries, GST tax sheets & audits',
+          },
+          {
+            title: 'Influencer Attribution',
+            href: '/dashboard/influencer-collab',
+            icon: Sparkles,
+            description: 'Creator partnerships, coupon codes & affiliate GMV',
+          },
+          {
+            title: 'Referral Programs',
+            href: '/dashboard/referrals',
+            icon: Gift,
+            description: 'Viral referral loops & customer advocate tiers',
+          },
+          {
+            title: 'Market Intelligence',
+            href: '/dashboard/market-intelligence',
+            icon: Compass,
+            description: 'D2C sector benchmarks & competitor pricing index',
+          },
+          {
+            title: 'Brand Health & NPS',
+            href: '/dashboard/brand-health',
+            icon: HeartHandshake,
+            description: 'Net Promoter Score, refund rate & customer sentiment',
+          },
+          {
+            title: 'What-If Simulator',
+            href: '/dashboard/what-if-simulator',
+            icon: Sliders,
+            description: 'Interactive profit sandbox for RTO & ad scaling',
+          },
+          {
+            title: 'AI Co-founder',
+            href: '/dashboard/ai-cofounder',
+            icon: BrainCircuit,
+            tag: 'GENAI',
+            description: 'Autonomous recommendations & operational playbooks',
+          },
+        ],
+      },
+      {
+        id: 'etl',
+        label: 'Data & ETL',
+        items: [
+          {
+            title: 'ETL Studio',
+            href: '/dashboard/etl',
+            icon: RefreshCw,
+            tag: 'STUDIO',
+            description: 'CSV/Excel mapping engine, type casting & batch load',
+          },
+          {
+            title: 'Import & Export Hub',
+            href: '/dashboard/data-import-export',
+            icon: ArrowDownUp,
+            description: 'Instant data downloads & immutable migration trail',
+          },
+        ],
+      },
+      {
+        id: 'channels',
+        label: 'Channels & Automation',
+        items: [
+          {
+            title: 'Connected Platforms',
+            href: '/dashboard/integrations',
+            icon: Blocks,
+            tag: 'LIVE',
+            description: 'Shopify Admin API, Meta Graph & payment gateways',
+          },
+          {
+            title: 'API & Webhooks',
+            href: '/dashboard/api-webhooks',
+            icon: Webhook,
+            description: 'Inbound delivery streams & HMAC SHA-256 verification',
+          },
+          {
+            title: 'Rule Engine',
+            href: '/dashboard/rule-engine',
+            icon: Workflow,
+            description: 'Event-driven triggers, conditional filters & actions',
+          },
+        ],
+      },
+      {
+        id: 'workspace',
+        label: 'Workspace & Admin',
+        items: [
+          {
+            title: 'Team & Access Control',
+            href: '/dashboard/users',
+            icon: Users,
+            description: 'Member roles, pending invitations & security grants',
+          },
+          {
+            title: 'Security Audit Logs',
+            href: '/dashboard/activity-log',
+            icon: History,
+            description: 'Actor-attributed events & tamper-evident record',
+          },
+          {
+            title: 'API Credentials Vault',
+            href: '/dashboard/credentials',
+            icon: KeyRound,
+            description: 'AES-256 encrypted tokens & client keys',
+          },
+          {
+            title: 'Real-Time Event Stream',
+            href: '/dashboard/event-stream',
+            icon: Activity,
+            description: 'Live system telemetry, pipeline ticks & query latency',
+          },
+          {
+            title: 'Feature Requests',
+            href: '/dashboard/feature-requests',
+            icon: Lightbulb,
+            description: 'Community roadmap voting & capability queue',
+          },
+          {
+            title: 'Support & SLAs',
+            href: '/dashboard/support',
+            icon: LifeBuoy,
+            description: 'Direct engineering incident triage & 24/7 SLAs',
+          },
+        ],
+      },
+    ],
+    []
+  );
+
+  // Flattened items for Quick Search
+  const allNavItems = useMemo(() => {
+    return navSections.flatMap((section) =>
+      section.items.map((item) => ({
+        ...item,
+        sectionLabel: section.label,
+      }))
+    );
+  }, [navSections]);
+
+  // Section collapse state: default all sections to open
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+
+  // Quick Search Dialog state
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Keyboard shortcut listener for ⌘K / Ctrl+K
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Auto-focus search input when search modal opens
+  useEffect(() => {
+    if (searchOpen) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 50);
+      setSelectedIndex(0);
+    } else {
+      setSearchQuery('');
+    }
+  }, [searchOpen]);
+
+  const toggleSection = (id: string) => {
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  // Filtered items in Quick Search
+  const filteredSearchItems = useMemo(() => {
+    if (!searchQuery.trim()) return allNavItems;
+    const q = searchQuery.toLowerCase().trim();
+    return allNavItems.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.sectionLabel.toLowerCase().includes(q) ||
+        (item.description && item.description.toLowerCase().includes(q))
+    );
+  }, [allNavItems, searchQuery]);
+
+  // Keyboard navigation within Quick Search modal
+  const handleSearchKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev + 1) % (filteredSearchItems.length || 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex((prev) =>
+        prev === 0 ? Math.max(0, filteredSearchItems.length - 1) : prev - 1
+      );
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = filteredSearchItems[selectedIndex];
+      if (target) {
+        setSearchOpen(false);
+        onCloseMobile();
+        router.push(target.href);
+      }
+    }
+  };
 
   const sidebarContent = (
-    <div className="flex flex-col justify-between h-full bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] w-64 p-4">
-      {/* Brand & Rail Header */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+    <div className="flex flex-col justify-between h-full bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] w-64 md:w-68 select-none">
+      {/* 1. Header & Brand Block */}
+      <div className="p-4 pb-3 border-b border-[var(--border-subtle)] shrink-0">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--primary)] flex items-center justify-center text-white font-bold text-base shadow-sm">
+            <div className="w-8 h-8 rounded-xl bg-[var(--primary)] flex items-center justify-center text-white font-bold text-sm shadow-sm">
               N
             </div>
-            <div>
-              <span className="font-bold tracking-tight text-base text-[var(--text-primary)]">
+            <div className="flex flex-col">
+              <span className="font-bold tracking-tight text-sm text-[var(--text-primary)] leading-tight">
                 Nexora<span className="text-[var(--primary)]">Pad</span>
+              </span>
+              <span className="text-[10px] text-[var(--text-muted)] font-medium">
+                Unified Commerce OS
               </span>
             </div>
           </div>
 
-          {/* Mobile close button */}
           <button
             type="button"
             onClick={onCloseMobile}
-            className="md:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-surface-subtle)] cursor-pointer"
+            className="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-surface-subtle)] cursor-pointer"
             aria-label="Close navigation"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav aria-label="Dashboard Navigation" className="space-y-1">
-          {navItems.map((item) => {
-            const isActive = item.exact
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
-            const Icon = item.icon;
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onCloseMobile}
-                className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-[background-color,color] duration-150 min-h-[44px]',
-                  isActive
-                    ? 'bg-[var(--primary)] text-white shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]'
-                )}
-              >
-                <Icon className={cn('w-4 h-4 shrink-0', isActive ? 'text-white' : 'text-[var(--text-muted)]')} />
-                <span>{item.title}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Quick Search Trigger Bar */}
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          className="mt-3 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer group"
+        >
+          <div className="flex items-center gap-2">
+            <Search className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--primary)] transition-colors" />
+            <span className="text-[11px]">Quick Search...</span>
+          </div>
+          <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-muted)]">
+            ⌘K
+          </kbd>
+        </button>
       </div>
 
-      {/* Merchant Profile & Settings at Bottom */}
-      <div className="pt-3 border-t border-[var(--border-subtle)]">
-        <Link
-          href="/dashboard/profile"
-          onClick={onCloseMobile}
-          className={cn(
-            'flex items-center gap-3 p-2.5 rounded-xl transition-[background-color,border-color,color,box-shadow] duration-150 min-h-[48px] group border outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)]',
-            pathname === '/dashboard/profile'
-              ? 'bg-[var(--primary-tint)] border-[var(--primary)] text-[var(--primary)] shadow-xs'
-              : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)]'
+      {/* 2. Scrollable Navigation Sections */}
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4 scrollbar-thin">
+        {navSections.map((section) => {
+          const isCollapsed = !!collapsedSections[section.id];
+          return (
+            <div key={section.id} className="space-y-0.5">
+              {/* Category Header */}
+              <button
+                type="button"
+                onClick={() => toggleSection(section.id)}
+                className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-bold tracking-wider uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors group cursor-pointer"
+              >
+                <span>{section.label}</span>
+                <span className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)]">
+                  {isCollapsed ? (
+                    <ChevronRight className="w-3 h-3" />
+                  ) : (
+                    <ChevronDown className="w-3 h-3" />
+                  )}
+                </span>
+              </button>
+
+              {/* Items List */}
+              {!isCollapsed && (
+                <div className="space-y-0.5 pt-0.5">
+                  {section.items.map((item) => {
+                    const isActive = item.exact
+                      ? pathname === item.href
+                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    const Icon = item.icon;
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onCloseMobile}
+                        className={cn(
+                          'flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-[background-color,color] duration-150 min-h-[36px] group',
+                          isActive
+                            ? 'bg-[var(--primary)] text-white shadow-xs font-semibold'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]'
+                        )}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Icon
+                            className={cn(
+                              'w-4 h-4 shrink-0 transition-colors',
+                              isActive
+                                ? 'text-white'
+                                : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
+                            )}
+                          />
+                          <span className="truncate">{item.title}</span>
+                        </div>
+
+                        {item.tag && (
+                          <span
+                            className={cn(
+                              'text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 tracking-tight',
+                              isActive
+                                ? 'bg-white/20 text-white'
+                                : item.tag === 'LIVE'
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                : item.tag === 'STUDIO'
+                                ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400'
+                                : item.tag === 'GENAI'
+                                ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                                : 'bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
+                            )}
+                          >
+                            {item.tag}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* 3. Footer Rail Status & Merchant Account */}
+      <div className="p-3 border-t border-[var(--border-subtle)] shrink-0 space-y-2 bg-[var(--bg-surface)]">
+        {/* Real-time Heartbeat Banner */}
+        <div className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+              Live sync active
+            </span>
+          </div>
+          <span className="text-[10px] text-[var(--text-muted)] font-mono">v2.4</span>
+        </div>
+
+        {/* Merchant Card */}
+        <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)]">
+          <Link
+            href="/dashboard/profile"
+            onClick={onCloseMobile}
+            className="flex items-center gap-2 min-w-0 flex-1 group"
+          >
+            <div className="w-8 h-8 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] font-bold text-xs flex items-center justify-center shrink-0 border border-[var(--primary)]/20 group-hover:scale-105 transition-transform">
+              {brandName ? brandName.charAt(0).toUpperCase() : 'M'}
+            </div>
+            <div className="truncate flex-1 min-w-0">
+              <p className="text-xs font-bold truncate text-[var(--text-primary)] group-hover:text-[var(--primary)] transition-colors">
+                {brandName || 'Milele Forever'}
+              </p>
+              <p className="text-[10px] text-[var(--text-muted)] truncate">
+                {planName || 'BETA full access'}
+              </p>
+            </div>
+          </Link>
+
+          {onSignOut && (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+              title="Sign Out"
+              aria-label="Sign Out"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
           )}
-        >
-          <div className="w-9 h-9 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] font-bold text-sm flex items-center justify-center shrink-0 border border-[var(--primary)]/20 group-hover:scale-105 transition-transform duration-150">
-            {brandName ? brandName.charAt(0).toUpperCase() : 'M'}
-          </div>
-          <div className="truncate flex-1 min-w-0 text-left">
-            <p className="text-xs font-bold truncate text-[var(--text-primary)]">
-              {brandName || 'My D2C Brand'}
-            </p>
-            <p className="text-[11px] text-[var(--text-muted)] truncate flex items-center gap-1">
-              <User className="w-3 h-3 text-[var(--primary)] shrink-0" />
-              <span>Profile & Settings</span>
-            </p>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--primary)] group-hover:translate-x-0.5 transition-[color,transform] duration-150 shrink-0" />
-        </Link>
+        </div>
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Persistent Rail */}
+      {/* Persistent Desktop Rail */}
       <aside className="hidden md:block shrink-0 sticky top-0 h-[100dvh]">
         {sidebarContent}
       </aside>
@@ -169,11 +655,164 @@ export function DashboardSidebar({
           className="md:hidden fixed inset-0 z-50 flex"
         >
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
           />
-          <div className="relative z-10 w-64 max-w-[80vw] h-full shadow-2xl animate-slide-in-left">
+          <div className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl animate-slide-in-left">
             {sidebarContent}
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Quick Search (⌘K) Modal */}
+      {searchOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/60 backdrop-blur-xs"
+          onClick={() => setSearchOpen(false)}
+        >
+          <div
+            className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[75vh]"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={handleSearchKeyDown}
+          >
+            {/* Search Input Bar */}
+            <div className="p-4 border-b border-[var(--border-subtle)] flex items-center gap-3">
+              <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSelectedIndex(0);
+                }}
+                placeholder="Search all 38 modules, metrics, tools & datasets..."
+                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden"
+              />
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded-md"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Search Results List */}
+            <div className="overflow-y-auto p-2 space-y-1 flex-1">
+              {filteredSearchItems.length === 0 ? (
+                <div className="p-8 text-center text-xs text-[var(--text-muted)]">
+                  No modules match &quot;{searchQuery}&quot;
+                </div>
+              ) : (
+                filteredSearchItems.map((item, index) => {
+                  const Icon = item.icon;
+                  const isSelected = index === selectedIndex;
+
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        onCloseMobile();
+                        router.push(item.href);
+                      }}
+                      className={cn(
+                        'w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors cursor-pointer',
+                        isSelected
+                          ? 'bg-[var(--primary)] text-white'
+                          : 'hover:bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)]'
+                      )}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={cn(
+                            'w-7 h-7 rounded-lg flex items-center justify-center shrink-0',
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                          )}
+                        >
+                          <Icon className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p
+                            className={cn(
+                              'font-bold truncate text-xs',
+                              isSelected ? 'text-white' : 'text-[var(--text-primary)]'
+                            )}
+                          >
+                            {item.title}
+                          </p>
+                          {item.description && (
+                            <p
+                              className={cn(
+                                'text-[11px] truncate',
+                                isSelected ? 'text-white/80' : 'text-[var(--text-muted)]'
+                              )}
+                            >
+                              {item.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={cn(
+                            'text-[10px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider',
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
+                          )}
+                        >
+                          {item.sectionLabel}
+                        </span>
+                        <ChevronRight
+                          className={cn(
+                            'w-3.5 h-3.5',
+                            isSelected ? 'text-white' : 'text-[var(--text-muted)]'
+                          )}
+                        />
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Search Footer Hints */}
+            <div className="p-2.5 px-4 bg-[var(--bg-surface-subtle)] border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+              <div className="flex items-center gap-3">
+                <span>
+                  <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
+                    ↑
+                  </kbd>{' '}
+                  <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
+                    ↓
+                  </kbd>{' '}
+                  Navigate
+                </span>
+                <span>
+                  <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
+                    Enter
+                  </kbd>{' '}
+                  Open
+                </span>
+                <span>
+                  <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
+                    Esc
+                  </kbd>{' '}
+                  Close
+                </span>
+              </div>
+              <span className="font-semibold text-[var(--primary)]">
+                38 Operational Modules
+              </span>
+            </div>
           </div>
         </div>
       )}

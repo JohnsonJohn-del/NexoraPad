@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 export interface DashboardHeaderProps {
   title: string;
   subtitle?: string;
-  onOpenMobileSidebar: () => void;
+  onOpenMobileSidebar?: () => void;
   action?: React.ReactNode;
 }
 

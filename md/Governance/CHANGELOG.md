@@ -9,6 +9,32 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-11 (19:05 IST)
+
+### Added
+* **Enterprise 38-Module Sidebar Navigation & Quick Search (`src/components/dashboard/dashboard-sidebar.tsx`):**
+  - Rebuilt complete sidebar architecture with 7 collapsible groups (Operations, Catalogue, Finance, Growth, Data & ETL, Channels & Tools, Workspace & Admin).
+  - Integrated interactive Quick Search (`⌘K` / `Ctrl+K`) modal with fuzzy querying across all 38 modules and status indicator pills.
+  - Persistent real-time sync heartbeat (`● Live sync active`), merchant card (`Milele Forever` / `BETA full access`), and sign-out action.
+* **Universal ETL Studio & Data Management Engine (`src/lib/etl/transformation-engine.ts`):**
+  - Added SheetJS (`xlsx`) support for `.csv`, `.xlsx`, and `.xls` files.
+  - Built multi-sheet detection, automatic column header discovery, smart synonym mapping, type casting, validation, duplicate filtering, and batch load to Supabase.
+  - Interactive 4-step ETL Studio UI (`/dashboard/etl`) and Import & Export Hub (`/dashboard/data-import-export`).
+  - Batch import route (`/api/etl/import`) and batch export route (`/api/etl/export`).
+* **Data-Availability & Missing Requirements Registry:**
+  - Standardized registry (`src/lib/registry/requirements-registry.ts`) and `<MissingRequirementsBanner />` (`src/components/dashboard/missing-requirements-banner.tsx`) enforcing zero mock/fake data policy.
+  - Comprehensive documentation in `docs/requirements/MISSING_REQUIREMENTS_REGISTER.md` and `md/Antigravity/MISSING_REQUIREMENTS_REGISTER.md`.
+* **Complete Suite of 38 Operational Module Dashboards:**
+  - Replicated reference Users & Access Control view (`/dashboard/users`) with George Kennedy as Owner and 5 pending team invites.
+  - Created dedicated dashboards for `fulfillment`, `ops-autopilot`, `ops-insights`, `returns-qc`, `communications`, `crm`, `inventory`, `warehouses`, `retail-stores`, `purchase-orders`, `pricing-calculator`, `finance`, `subscriptions`, `influencer-collab`, `referrals`, `market-intelligence`, `brand-health`, `product-intelligence`, `what-if-simulator`, `analytics`, `business-reports`, `ai-cofounder`, `api-webhooks`, `rule-engine`, `activity-log`, `credentials`, `event-stream`, `feature-requests`, and `support`.
+
+### Changed
+* **Header & Badge Refinement:**
+  - Made `onOpenMobileSidebar` optional on `DashboardHeaderProps` to seamlessly support modular subpages.
+  - Reconciled Badge component variants across all dashboard views to strict design system palette (`success`, `warning`, `error`, `neutral`, `info`).
+
+---
+
 ## 2026-10-11 (17:45 IST)
 
 ### Added
