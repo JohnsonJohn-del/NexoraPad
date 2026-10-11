@@ -7,6 +7,36 @@
 
 ---
 
+## ADR-020: Shopify Embedded Bridge Architecture, Webhook Processing Engine, and Automated Synchronization
+* **Decision ID:** `ADR-020`
+* **Date:** 2026-10-11
+* **Status:** `Accepted`
+
+### Context
+When merchants opened NexoraPad from inside Shopify Admin, the embedded iframe rendered the full standalone marketing landing page instead of a lightweight status bridge. To provide a first-class merchant experience, the embedded app must act as a lightweight connection-status bridge showing verified scopes and synchronization status, with an action to launch NexoraPad in a dedicated browser tab on its own domain. Additionally, full production readiness required webhook event processing for orders and products, a dedicated status check endpoint, and an automated background synchronization pipeline.
+
+### Decision
+1. **Lightweight Embedded Bridge (`src/components/shopify/shopify-embedded-bridge.tsx`):**
+   - Automatically detected embedded context via `useSearchParams` (`shop`, `host`, `embedded=1`) inside `src/app/page.tsx` wrapped in `<Suspense>`.
+   - Displays 3 dedicated states: Connected (verified scopes, synced products count, "Launch NexoraPad" CTA), Incomplete Scopes (alert badge, missing scopes tags, "Update Permissions" CTA), and Not Connected ("Open Connection Desk" CTA).
+   - "Launch NexoraPad" opens the full dashboard on `https://nexorapad.vercel.app/dashboard` in a new tab.
+2. **Dedicated Status Endpoint (`/api/integrations/shopify/status`):**
+   - Implemented sanitized GET endpoint returning connection status, last sync timestamp, product/order counts, and scope coverage without leaking tokens or confidential keys.
+3. **CSP Frame Ancestors Enforcement (`next.config.ts`):**
+   - Removed legacy `X-Frame-Options: SAMEORIGIN` header in favor of modern Content-Security-Policy `frame-ancestors 'self' https://*.myshopify.com https://admin.shopify.com`, allowing legitimate Shopify Admin embedding while maintaining anti-clickjacking protection.
+4. **Expanded Webhook Processing (`/api/webhooks/shopify`):**
+   - Added support for `orders/create` (with line items and COGS insertion into `order_items`), `orders/updated` (status reconciliation and RTO tag detection), `orders/cancelled`, and `products/create` / `products/update`.
+5. **Automated Background Synchronization (`/api/integrations/shopify/sync/auto`):**
+   - Created bearer-protected endpoint for recurring background jobs (Vercel Cron / GitHub Actions) to synchronize active stores without user interaction.
+6. **Automated Test Suite Expansion (`bridge-and-webhooks.test.ts`):**
+   - Authored tests validating HMAC SHA-256 verification, SSRF protection, and mathematical formulas for True Net Profit, COGS, Blended ROAS, and RTO Bleed Rate.
+
+### Reason
+* Satisfies Shopify embedded app best practices: lightweight connection bridge inside Shopify, full high-density analytics on standalone domain.
+* Guarantees automated data synchronization and real-time webhook updates for orders, cancellations, returns, and catalog changes.
+
+---
+
 ## ADR-019: Vercel Edge Middleware Invocation Hardening & Fail-Safe Routing
 * **Decision ID:** `ADR-019`
 * **Date:** 2026-10-11

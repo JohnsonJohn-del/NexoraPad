@@ -81,13 +81,17 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 - [x] Commerce operations and store integrations schema applied to Supabase PostgreSQL (`products`, `orders`, `order_items`, `inventory_logs`, `shipments`, `marketing_spends`, `store_integrations`) with tenant RLS policies.
 - [x] Shopify integration live: credentials saved, 17 products ingested into database, on-demand catalog sync API (`/api/integrations/shopify/sync`) built, and Storefront Integrations card embedded in `/dashboard/profile`.
 - [x] Shopify connection simplified to 3 strict fields (`Store Domain`, `Client ID`, `Client API`), obsolete dual-tab UI eliminated, Developer Setup Walkthrough established (`/dashboard/integrations/developer-guide`), 147-scope universe reconciled, and mandatory set-based scope validation enforced with automated permission revocation recovery (ADR-018).
-
+- [x] Shopify Embedded Bridge experience (`src/components/shopify/shopify-embedded-bridge.tsx`) replacing full landing page inside Shopify iframe with lightweight status card and external tab launch to full standalone SaaS (ADR-020).
+- [x] Dedicated store status API (`/api/integrations/shopify/status`) for live health and sync telemetry without exposing tokens.
+- [x] Shopify Webhook Ingestion Engine (`/api/webhooks/shopify`) supporting `orders/create`, `orders/updated`, `orders/cancelled`, `products/create`, `products/update`, `app/uninstalled`, and `app/scopes_update` with HMAC SHA256 verification.
+- [x] Automated background synchronization endpoint (`/api/integrations/shopify/sync/auto`) with scheduler token authentication.
+- [x] Content-Security-Policy frame-ancestors configured in `next.config.ts` allowing Shopify Admin embedding.
+- [x] Extended automated test suite (`bridge-and-webhooks.test.ts`) covering HMAC signatures, domain SSRF sanitization, and mathematical formulas for True Net Profit, COGS, Blended ROAS, and RTO Bleed Rate. Total 16 tests passing.
 
 ---
 
 ## 6. In-Progress Features
-- [ ] Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
-- [ ] Live real-time order sync updates in Executive Bento Grid.
+- [ ] Live real-time order sync updates in Executive Bento Grid via Supabase Realtime subscriptions.
 - [ ] Logistics courier integration (Shiprocket / NDR).
 
 ---

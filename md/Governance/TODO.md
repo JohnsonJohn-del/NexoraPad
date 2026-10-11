@@ -28,7 +28,9 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **AUDIT-02:** Frontend skill audits (`/motion`, `/design-system`, `/design-taste-frontend`, `impeccable` Pass 1 & Pass 2 in `md/Skill-Audits/039-042`).
 - [x] **DESIGN-01:** Impeccable Design System Loop 1 & Loop 2 remediations (touch targets, tokens, dark mode parity, motion modernization, 25 routes clean).
 - [x] **INTEG-04:** Shopify connection simplification (3 fields), redundant UI elimination, Developer Setup Walkthrough (`/dashboard/integrations/developer-guide`), 147-scope reconciliation, and mandatory set-based scope validation (ADR-018).
-- [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
+- [x] **INTEG-02:** Build Shopify Webhook Ingestion Engine (`/api/webhooks/shopify`) supporting orders/create, orders/updated, orders/cancelled, products/update, app/uninstalled, app/scopes_update with HMAC SHA256 verification.
+- [x] **INTEG-05:** Shopify Embedded Bridge screen (`src/components/shopify/shopify-embedded-bridge.tsx`) replacing full landing page inside Shopify iframe with lightweight status bridge and external tab launch to standalone domain (ADR-020).
+- [x] **INTEG-06:** Automated Background Synchronization Route (`/api/integrations/shopify/sync/auto`) supporting recurring scheduler execution (Vercel Cron / GitHub Actions).
 
 
 ---

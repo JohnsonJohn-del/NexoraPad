@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { maskIdentifier, formatIndianPhone } from '@/lib/utils';
+import { ShopifyEmbeddedBridge } from '@/components/shopify/shopify-embedded-bridge';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -41,7 +42,7 @@ interface UserWorkspaceSummary {
   idNumber: string;
 }
 
-export default function HomePage() {
+function HomeLandingView() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -584,3 +585,32 @@ export default function HomePage() {
     </div>
   );
 }
+
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const shop = searchParams.get('shop');
+  const host = searchParams.get('host');
+  const embedded = searchParams.get('embedded');
+
+  // Detect embedded Shopify App context (via query params or myshopify subdomain)
+  if (shop && (embedded === '1' || host || shop.includes('.myshopify.com'))) {
+    return <ShopifyEmbeddedBridge shop={shop} host={host} />;
+  }
+
+  return <HomeLandingView />;
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)]">
+          <Loader2 className="w-6 h-6 animate-spin text-[var(--primary)]" />
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
+  );
+}
+

@@ -138,14 +138,107 @@ export async function POST(request: Request) {
             cost_price: estimatedCost,
             selling_price: sellingPrice,
             current_stock: totalStock,
-            reorder_point: 5,
             external_id: p.id.toString(),
           });
       }
       syncedCount++;
     }
 
-    // 4. Update last_synced_at
+    // 4. Ingest recent customer orders
+    let syncedOrdersCount = 0;
+    try {
+      const ordersUrl = `https://${shopDomain}/admin/api/2024-01/orders.json?status=any&limit=50`;
+      const ordersRes = await fetch(ordersUrl, {
+        headers: {
+          'X-Shopify-Access-Token': accessToken,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (ordersRes.ok) {
+        const ordersData = await ordersRes.json();
+        const shopifyOrders = ordersData.orders || [];
+
+        for (const o of shopifyOrders) {
+          const orderNumber = o.name || `#${o.order_number}`;
+          const totalAmount = parseFloat(o.total_price || '0.00');
+          let mappedStatus: 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'RTO' = 'CONFIRMED';
+
+          if (o.cancelled_at) {
+            mappedStatus = 'CANCELLED';
+          } else if (o.fulfillment_status === 'fulfilled') {
+            mappedStatus = 'DELIVERED';
+          } else if (o.fulfillment_status === 'partial') {
+            mappedStatus = 'SHIPPED';
+          }
+
+          const tags = (o.tags || '').toLowerCase();
+          if (tags.includes('rto') || tags.includes('return')) {
+            mappedStatus = 'RTO';
+          }
+
+          const { data: insertedOrder } = await supabase
+            .from('orders')
+            .upsert({
+              user_id: user.id,
+              order_number: orderNumber,
+              customer_name: o.customer ? `${o.customer.first_name || ''} ${o.customer.last_name || ''}`.trim() : 'Guest Customer',
+              customer_email: o.email || null,
+              customer_phone: o.phone || null,
+              total_amount: totalAmount,
+              payment_method: o.financial_status === 'paid' ? 'PREPAID' : 'COD',
+              status: mappedStatus,
+              external_id: o.id?.toString(),
+            }, { onConflict: 'user_id,order_number' })
+            .select('id')
+            .maybeSingle();
+
+          if (insertedOrder?.id && Array.isArray(o.line_items)) {
+            for (const item of o.line_items) {
+              const itemQty = parseInt(item.quantity || '1', 10);
+              const itemPrice = parseFloat(item.price || '0.00');
+              const lineTotal = itemQty * itemPrice;
+              const estimatedCogs = parseFloat((itemPrice * 0.42).toFixed(2));
+
+              const { data: matchedProduct } = await supabase
+                .from('products')
+                .select('id, cost_price')
+                .eq('user_id', user.id)
+                .or(`external_id.eq.${item.product_id},sku.eq.${item.sku || ''}`)
+                .limit(1)
+                .maybeSingle();
+
+              if (matchedProduct?.id) {
+                // Check if line item exists
+                const { data: existingItem } = await supabase
+                  .from('order_items')
+                  .select('id')
+                  .eq('order_id', insertedOrder.id)
+                  .eq('product_id', matchedProduct.id)
+                  .maybeSingle();
+
+                if (!existingItem) {
+                  await supabase.from('order_items').insert({
+                    order_id: insertedOrder.id,
+                    product_id: matchedProduct.id,
+                    user_id: user.id,
+                    quantity: itemQty,
+                    unit_price: itemPrice,
+                    unit_cost: Number(matchedProduct.cost_price || estimatedCogs),
+                    total_price: lineTotal,
+                  });
+                }
+              }
+            }
+          }
+          syncedOrdersCount++;
+        }
+      }
+    } catch (orderSyncErr) {
+      console.warn('[Shopify Sync] Could not sync orders:', orderSyncErr);
+    }
+
+    // 5. Update last_synced_at
     await supabase
       .from('store_integrations')
       .update({ last_synced_at: new Date().toISOString() })
@@ -154,6 +247,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       syncedCount,
+      syncedOrdersCount,
       shopDomain,
     });
   } catch (err: any) {

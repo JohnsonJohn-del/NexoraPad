@@ -9,6 +9,30 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-11 (16:45 IST)
+
+### Added
+* **Shopify Embedded Bridge Experience (`src/components/shopify/shopify-embedded-bridge.tsx`):**
+  - Lightweight connection bridge rendered inside Shopify Admin iframe whenever query parameters indicate embedded execution (`shop`, `host`, `embedded=1`).
+  - Displays 3 dedicated states: Connected (verified scopes, synced products count, "Launch NexoraPad" CTA opening full dashboard in new tab), Incomplete Scopes (alert badge, missing scopes tags, "Update Permissions in NexoraPad" CTA), and Not Connected ("Open NexoraPad Connection Desk" CTA).
+* **Dedicated Store Status Check Endpoint (`src/app/api/integrations/shopify/status/route.ts`):**
+  - Sanitized GET route returning connection health, verified scopes count, missing scopes, and product/order counts without exposing access tokens or confidential secrets.
+* **Automated Background Synchronization Route (`src/app/api/integrations/shopify/sync/auto/route.ts`):**
+  - Bearer-authenticated endpoint for automated schedulers (Vercel Cron / GitHub Actions) to synchronize active stores, updating product catalogs, orders, and `last_synced_at` timestamps.
+* **Extended Test Suite (`src/lib/integrations/shopify/__tests__/bridge-and-webhooks.test.ts`):**
+  - Added 4 new tests validating HMAC SHA-256 verification, domain SSRF sanitization, and mathematical formulas for True Net Profit, COGS, Blended ROAS, and RTO Bleed Rate. Total test count increased to 16/16 passing.
+
+### Changed
+* **Expanded Shopify Webhook Processor (`src/app/api/webhooks/shopify/route.ts`):**
+  - Ingests order line items into `order_items` with automated COGS mapping on `orders/create`.
+  - Added event handlers for `orders/updated` (status reconciliation and RTO tag detection), `orders/cancelled`, and `products/create` / `products/update`.
+* **Enhanced Manual Sync Route (`src/app/api/integrations/shopify/sync/route.ts`):**
+  - Now synchronizes recent customer orders alongside product catalogs.
+* **CSP Frame Ancestors Enforcement (`next.config.ts`):**
+  - Removed `X-Frame-Options: SAMEORIGIN` header in favor of modern Content-Security-Policy `frame-ancestors 'self' https://*.myshopify.com https://admin.shopify.com` to allow clean embedding within Shopify Admin.
+
+---
+
 ## 2026-10-11 (11:15 IST)
 
 ### Fixed
