@@ -79,7 +79,59 @@ export default function LogisticsPage({
             />
           </div>
         ) : (
-          <Card className="rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden">
+          <div className="space-y-4">
+            {/* Courier & RTO Bleed KPI Overview Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+              <Card className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  Total Logistics Freight
+                </span>
+                <div className="text-2xl font-black font-mono text-[var(--text-primary)]">
+                  ₹{shipments.reduce((acc, s) => acc + Number(s.shipping_fee || 0), 0).toLocaleString('en-IN')}
+                </div>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Across {shipments.length} waybill dispatches
+                </span>
+              </Card>
+
+              <Card className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--status-error-text)]">
+                  RTO Return Bleed Rate
+                </span>
+                <div className="text-2xl font-black font-mono text-[var(--status-error-text)]">
+                  {orders.length > 0 ? `${((orders.filter((o) => o.status === 'RTO').length / orders.length) * 100).toFixed(1)}%` : '0.0%'}
+                </div>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  {orders.filter((o) => o.status === 'RTO').length} returned orders
+                </span>
+              </Card>
+
+              <Card className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
+                  Trapped RTO Revenue
+                </span>
+                <div className="text-2xl font-black font-mono text-amber-600">
+                  ₹{orders.filter((o) => o.status === 'RTO').reduce((acc, o) => acc + Number(o.total_amount || 0), 0).toLocaleString('en-IN')}
+                </div>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Uncollected COD order value
+                </span>
+              </Card>
+
+              <Card className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
+                  Delivered Velocity
+                </span>
+                <div className="text-2xl font-black font-mono text-[var(--primary)]">
+                  {shipments.filter((s) => s.status === 'DELIVERED').length} / {shipments.length}
+                </div>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Completed customer deliveries
+                </span>
+              </Card>
+            </div>
+
+            <Card className="rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden">
             <div className="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text-primary)]">
                 {shipments.length} {shipments.length === 1 ? 'Shipment' : 'Shipments'} Tracked
@@ -154,7 +206,8 @@ export default function LogisticsPage({
               </table>
             </div>
           </Card>
-        )}
+        </div>
+      )}
       </main>
 
       <AddShipmentModal

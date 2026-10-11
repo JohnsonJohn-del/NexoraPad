@@ -2,15 +2,15 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { fetchMarketingSpends } from '@/lib/services/commerce-service';
-import { MarketingSpend } from '@/types/commerce';
+import { fetchMarketingSpends, fetchDashboardMetrics } from '@/lib/services/commerce-service';
+import { MarketingSpend, DashboardMetrics } from '@/types/commerce';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { LogMarketingModal } from '@/components/dashboard/modals/log-marketing-modal';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Megaphone, Plus, RefreshCw } from 'lucide-react';
+import { Megaphone, Plus, RefreshCw, CreditCard, TrendingUp, DollarSign } from 'lucide-react';
 
 export default function MarketingPage({
   onOpenMobileSidebar,
@@ -19,14 +19,19 @@ export default function MarketingPage({
 }) {
   const [loading, setLoading] = useState(true);
   const [spends, setSpends] = useState<MarketingSpend[]>([]);
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [isLogOpen, setIsLogOpen] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const supabase = createClient();
-      const data = await fetchMarketingSpends(supabase);
-      setSpends(data);
+      const [spendsData, metricsData] = await Promise.all([
+        fetchMarketingSpends(supabase),
+        fetchDashboardMetrics(supabase),
+      ]);
+      setSpends(spendsData);
+      setMetrics(metricsData);
     } catch (err) {
       console.error('Failed to load marketing spends:', err);
     } finally {
@@ -60,6 +65,66 @@ export default function MarketingPage({
       />
 
       <main className="p-4 md:p-8 space-y-6 flex-1">
+        {metrics && !loading && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <Card className="p-4 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+              <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                Total Ad Spend
+              </span>
+              <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
+                ₹{metrics.marketingSpend.toLocaleString('en-IN')}
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                Aggregated cross-platform marketing
+              </p>
+            </Card>
+
+            <Card className="p-4 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+              <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                Blended ROAS
+              </span>
+              <div
+                className={`text-xl font-bold font-mono tabular-nums ${
+                  metrics.blendedRoas >= metrics.breakEvenRoas
+                    ? 'text-emerald-500'
+                    : 'text-amber-500'
+                }`}
+              >
+                {metrics.blendedRoas.toFixed(2)}x
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                Target: {metrics.breakEvenRoas.toFixed(2)}x break-even
+              </p>
+            </Card>
+
+            <Card className="p-4 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+              <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                Break-Even ROAS
+              </span>
+              <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
+                {metrics.breakEvenRoas.toFixed(2)}x
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                Min ROAS needed to cover COGS
+              </p>
+            </Card>
+
+            <Card className="p-4 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+              <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                Channel Split
+              </span>
+              <div className="text-xs font-mono font-bold text-[var(--text-primary)] flex items-center gap-2 mt-1">
+                <span className="text-blue-500">Meta: ₹{(metrics.adSpendByPlatform?.meta || 0).toLocaleString('en-IN')}</span>
+                <span>•</span>
+                <span className="text-amber-500">Google: ₹{(metrics.adSpendByPlatform?.google || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                Other: ₹{(metrics.adSpendByPlatform?.other || 0).toLocaleString('en-IN')}
+              </p>
+            </Card>
+          </div>
+        )}
+
         {loading ? (
           <div className="space-y-3 animate-pulse">
             <div className="h-14 rounded-xl bg-[var(--border-subtle)]" />

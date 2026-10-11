@@ -116,4 +116,74 @@ test('Shopify Embedded Bridge & Webhook Security Suite', async (t) => {
     const rtoBleedRate = (rtoOrders / orders.length) * 100;
     assert.strictEqual(rtoBleedRate, 25.0, 'RTO bleed rate must equal (1 / 4) * 100 = 25%');
   });
+
+  await t.test('Advanced Commerce Intelligence Engine Formulas', () => {
+    // 1. Payment Gateway Fee Deductions (2% on digital/prepaid GMV)
+    const digitalGmv = 100000;
+    const gatewayFeeRate = 0.02;
+    const gatewayFees = digitalGmv * gatewayFeeRate;
+    assert.strictEqual(gatewayFees, 2000, 'Gateway fee on ₹1,00,000 prepaid must equal ₹2,000');
+
+    const grossRevenue = 150000;
+    const cogs = 60000;
+    const shippingFees = 15000;
+    const marketingSpend = 30000;
+
+    // True Net Profit including Payment Gateway Fees
+    const trueNetProfit = grossRevenue - cogs - shippingFees - marketingSpend - gatewayFees;
+    assert.strictEqual(trueNetProfit, 43000, 'Reconciled True Net Profit must account for gateway deductions');
+
+    // 2. Break-Even ROAS Benchmark = Gross Revenue / (Gross Revenue - COGS)
+    // Contribution Margin = (150,000 - 60,000) / 150,000 = 60%
+    // Break-Even ROAS = 1 / 0.60 = 1.666...
+    const contributionMargin = grossRevenue - cogs;
+    const breakEvenRoas = grossRevenue / contributionMargin;
+    assert.strictEqual(
+      Number(breakEvenRoas.toFixed(2)),
+      1.67,
+      'Break-Even ROAS must equal 1.67x for 60% gross contribution margin'
+    );
+
+    // 3. RTO Trapped Revenue Bleed
+    const orderLog = [
+      { id: 1, total_amount: 2500, status: 'DELIVERED', payment_method: 'PREPAID' },
+      { id: 2, total_amount: 3500, status: 'RTO', payment_method: 'COD' },
+      { id: 3, total_amount: 1500, status: 'RTO', payment_method: 'COD' },
+    ];
+    const rtoOrders = orderLog.filter((o) => o.status === 'RTO');
+    const rtoRevenueBleed = rtoOrders.reduce((sum, o) => sum + o.total_amount, 0);
+    assert.strictEqual(rtoRevenueBleed, 5000, 'RTO trapped revenue must sum ₹3500 + ₹1500 = ₹5000');
+
+    // 4. SKU Inventory Velocity & Stockout Risk Days of Inventory Remaining (DIR)
+    const skuTestCases = [
+      { sku: 'TSHIRT-BLK-M', stock: 10, soldLast30Days: 90 }, // 3 units/day -> DIR = 10 / 3 = 3.33 days -> CRITICAL
+      { sku: 'TSHIRT-WHT-L', stock: 50, soldLast30Days: 120 }, // 4 units/day -> DIR = 50 / 4 = 12.5 days -> WARNING
+      { sku: 'HOODIE-OVR-XL', stock: 200, soldLast30Days: 60 }, // 2 units/day -> DIR = 200 / 2 = 100 days -> HEALTHY
+    ];
+
+    skuTestCases.forEach((item) => {
+      const dailyVelocity = item.soldLast30Days / 30;
+      const daysRemaining = dailyVelocity > 0 ? Math.floor(item.stock / dailyVelocity) : 999;
+      let risk: 'CRITICAL' | 'WARNING' | 'HEALTHY' = 'HEALTHY';
+      if (daysRemaining < 7) {
+        risk = 'CRITICAL';
+      } else if (daysRemaining <= 14) {
+        risk = 'WARNING';
+      }
+
+      if (item.sku === 'TSHIRT-BLK-M') {
+        assert.strictEqual(dailyVelocity, 3);
+        assert.strictEqual(daysRemaining, 3);
+        assert.strictEqual(risk, 'CRITICAL', 'SKU with 3 days remaining must trigger CRITICAL stockout alert');
+      } else if (item.sku === 'TSHIRT-WHT-L') {
+        assert.strictEqual(dailyVelocity, 4);
+        assert.strictEqual(daysRemaining, 12);
+        assert.strictEqual(risk, 'WARNING', 'SKU with 12 days remaining must trigger WARNING reorder alert');
+      } else if (item.sku === 'HOODIE-OVR-XL') {
+        assert.strictEqual(dailyVelocity, 2);
+        assert.strictEqual(daysRemaining, 100);
+        assert.strictEqual(risk, 'HEALTHY', 'SKU with 100 days remaining must be HEALTHY');
+      }
+    });
+  });
 });

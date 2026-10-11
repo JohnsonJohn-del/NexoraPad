@@ -7,6 +7,34 @@
 
 ---
 
+## ADR-022: Unified Commerce Intelligence Engine, Profit Waterfall, and Predictive Stockout Alerts
+* **Decision ID:** `ADR-022`
+* **Date:** 2026-10-11
+* **Status:** `Accepted`
+
+### Context
+D2C founders juggle multiple siloed dashboards (Shopify, Meta Ads, payment gateways, couriers, spreadsheets). This creates a critical blind spot where stores appear profitable on top-line Shopify sales or ad ROAS, but suffer hidden bleed from payment gateway processing fees (2%), high return-to-origin (RTO) courier rates, ad waste, and cost of goods sold (COGS). Additionally, inventory stockouts cause avoidable lost revenue on high-velocity hero products due to a lack of automated run-rate velocity forecasting.
+
+### Decision
+1. **Dynamic Intelligence Service (`src/lib/services/commerce-service.ts`):**
+   - **True Net Profit Waterfall:** Computed as `Gross Revenue - COGS - Shipping Fees - Ad Spend - Payment Gateway Deductions (2% on digital/prepaid)`.
+   - **Cross-Channel Blended ROAS & Break-Even Benchmark:** Computed as `Gross Revenue / Total Ad Spend`. Benchmarked against `Break-Even ROAS = Gross Revenue / (Gross Revenue - COGS)`.
+   - **RTO Bleed & Trapped Capital Calculation:** Calculates `rtoRevenueBleed` (GMV trapped in non-deliverable orders) and `rtoShippingBleed` (sunk courier fees on failed deliveries).
+   - **SKU Run-Rate Velocity & Predictive Stockout Engine:** Analyzes 30-day unit sales velocity (`sold / 30`) per SKU, computing Days of Inventory Remaining (`DIR = stock / dailyVelocity`). Classifies risk into `CRITICAL` (< 7 days), `WARNING` (<= 14 days), and `HEALTHY`, calculating exact reorder quantities and capital required.
+2. **Dedicated UI Components & Integrations:**
+   - Built `<GrowthIntelligenceHub />` (`src/components/dashboard/growth-intelligence-hub.tsx`) mounted on Executive Overview with 4 interactive pillars (Profit Waterfall, Ad Efficiency, RTO Bleed Monitor, Stockout & Velocity Engine).
+   - Enriched Products page (`src/app/(dashboard)/dashboard/products/page.tsx`) with critical stockout warning banners, run-rate velocity badges, and reorder urgency tags.
+   - Enriched Logistics page (`src/app/(dashboard)/dashboard/logistics/page.tsx`) with RTO bleed metrics, trapped COD revenue, and delivered velocity.
+   - Enriched Marketing page (`src/app/(dashboard)/dashboard/marketing/page.tsx`) with Blended ROAS vs. Break-Even ROAS KPI cards and platform spend breakdown.
+3. **Automated Testing Suite:**
+   - Added rigorous formula tests in `src/lib/integrations/shopify/__tests__/bridge-and-webhooks.test.ts` validating gateway deductions, break-even ROAS reciprocal, RTO revenue bleed, and DIR risk categorization.
+
+### Reason
+* Directly fulfills NexoraPad's foundational mission: providing D2C brands with actionable, unified commerce intelligence and true net profit visibility.
+* Prevents silent financial losses from hidden deductions, ad overspend, and inventory depletion.
+
+---
+
 ## ADR-021: Supabase Service-Role Admin Client Architecture, Production Schema Migration, and Resilient Store Status API
 * **Decision ID:** `ADR-021`
 * **Date:** 2026-10-11

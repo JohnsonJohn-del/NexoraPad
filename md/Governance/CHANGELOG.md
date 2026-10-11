@@ -9,6 +9,31 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-11 (17:45 IST)
+
+### Added
+* **Commerce Intelligence Service & Formulas (`src/lib/services/commerce-service.ts`):**
+  - Reconciled True Net Profit waterfall subtracting 2% payment gateway fees, COGS, shipping freight, and ad spend from gross revenue.
+  - Cross-channel Blended ROAS and Break-Even ROAS benchmark computation (`Gross Revenue / (Gross Revenue - COGS)`).
+  - RTO Trapped Revenue bleed and shipping courier dead loss accounting.
+  - SKU 30-day velocity run-rate calculation, Days of Inventory Remaining (DIR), and stockout risk engine (`CRITICAL`, `WARNING`, `HEALTHY`).
+* **Growth Intelligence Hub Component (`src/components/dashboard/growth-intelligence-hub.tsx`):**
+  - Interactive multi-tab executive control center featuring 4 operational pillars: True Net Profit Waterfall, Blended ROAS & Ad Efficiency, Courier & RTO Bleed Monitor, and Stockout Alerts & Velocity Engine.
+* **Predictive Stockout Alerts & Velocity Badges:**
+  - Added predictive stockout warnings, run-rate velocity badges (`X / day`), and days remaining tags across Products, Logistics, and Marketing views.
+* **Automated Mathematical Test Suite:**
+  - Added comprehensive test suite in `src/lib/integrations/shopify/__tests__/bridge-and-webhooks.test.ts` testing gateway deductions, break-even ROAS, RTO bleed, and DIR risk tiers.
+
+### Changed
+* **Marketing Ledger Page (`src/app/(dashboard)/dashboard/marketing/page.tsx`):**
+  - Added 4 top-level KPI cards for Total Ad Spend, Blended ROAS, Break-Even ROAS target, and platform spend split.
+* **Logistics Page (`src/app/(dashboard)/dashboard/logistics/page.tsx`):**
+  - Added 4-card metric strip for Logistics Freight, RTO Bleed Rate %, Trapped RTO Revenue, and Delivered Velocity.
+* **Metrics Bento Grid (`src/components/dashboard/metrics-bento-grid.tsx`):**
+  - Integrated payment gateway fee deductions and critical stockout count badges.
+
+---
+
 ## 2026-10-11 (17:10 IST)
 
 ### Added

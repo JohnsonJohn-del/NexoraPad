@@ -62,16 +62,17 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
               <span>- COGS: {formatCurrency(metrics.cogs)}</span>
               <span>- Ads: {formatCurrency(metrics.marketingSpend)}</span>
               <span>- Logistics: {formatCurrency(metrics.shippingFees)}</span>
+              {metrics.gatewayFees > 0 && <span>- Gateway: {formatCurrency(metrics.gatewayFees)}</span>}
             </div>
           </div>
 
           {/* Formula Line */}
           <div className="pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)] flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <span className="font-mono text-[var(--text-muted)]">
-              Formula: Gross Sales − COGS − Ad Spend − Logistics Bleed
+              Formula: Gross Sales − COGS − Ad Spend − Logistics Bleed{metrics.gatewayFees > 0 ? ' − Gateway Fees' : ''}
             </span>
             <span className="text-[var(--primary)] font-bold">
-              100% Calculated Live
+              100% Normalized Source of Truth
             </span>
           </div>
         </div>
@@ -100,8 +101,11 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
         <div className="text-2xl font-extrabold text-[var(--text-primary)] font-mono">
           {metrics.blendedRoas > 0 ? `${metrics.blendedRoas.toFixed(2)}x` : '—'}
         </div>
-        <div className="text-[11px] text-[var(--text-muted)]">
-          Total Ad Spend: {formatCurrency(metrics.marketingSpend)}
+        <div className="text-[11px] text-[var(--text-muted)] flex items-center justify-between">
+          <span>Ads: {formatCurrency(metrics.marketingSpend)}</span>
+          {metrics.breakEvenRoas > 0 && (
+            <span className="font-mono text-[10px]">Target: {metrics.breakEvenRoas}x</span>
+          )}
         </div>
       </Card>
 
@@ -115,11 +119,13 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
           {formatCurrency(metrics.shippingFees)}
         </div>
         <div className="text-[11px] text-[var(--text-muted)] flex items-center justify-between">
-          <span>RTO Rate: {metrics.rtoBleedRate.toFixed(1)}%</span>
-          {metrics.rtoBleedRate > 15 && (
+          <span>RTO Bleed: {metrics.rtoBleedRate.toFixed(1)}% {metrics.rtoRevenueBleed > 0 ? `(${formatCurrency(metrics.rtoRevenueBleed)} lost)` : ''}</span>
+          {metrics.rtoBleedRate > 15 ? (
             <span className="text-[var(--status-error-text)] font-semibold flex items-center gap-0.5">
-              <AlertTriangle className="w-3 h-3" /> High RTO
+              <AlertTriangle className="w-3 h-3" /> High RTO Bleed
             </span>
+          ) : (
+            <span className="text-[var(--status-success-text)] font-semibold">Low Return Bleed</span>
           )}
         </div>
       </Card>
@@ -135,7 +141,11 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
         </div>
         <div className="text-[11px] text-[var(--text-muted)] flex items-center justify-between">
           <span>{metrics.totalStockUnits} Total Units</span>
-          {metrics.lowStockCount > 0 ? (
+          {metrics.criticalStockoutsCount > 0 ? (
+            <span className="text-[var(--status-error-text)] font-semibold flex items-center gap-0.5">
+              <AlertTriangle className="w-3 h-3" /> {metrics.criticalStockoutsCount} Critical Stockouts
+            </span>
+          ) : metrics.lowStockCount > 0 ? (
             <span className="text-amber-600 font-semibold flex items-center gap-0.5">
               <AlertTriangle className="w-3 h-3" /> {metrics.lowStockCount} Low Stock
             </span>

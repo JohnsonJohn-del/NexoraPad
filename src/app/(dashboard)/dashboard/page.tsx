@@ -10,6 +10,7 @@ import {
 import { DashboardMetrics, Order, Product } from '@/types/commerce';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { MetricsBentoGrid } from '@/components/dashboard/metrics-bento-grid';
+import { GrowthIntelligenceHub } from '@/components/dashboard/growth-intelligence-hub';
 import { AddProductModal } from '@/components/dashboard/modals/add-product-modal';
 import { CreateOrderModal } from '@/components/dashboard/modals/create-order-modal';
 import { AddShipmentModal } from '@/components/dashboard/modals/add-shipment-modal';
@@ -128,6 +129,13 @@ export default function DashboardOverviewPage({
           <>
             {/* Bento Grid with Live Calculated Figures */}
             <MetricsBentoGrid metrics={metrics} />
+
+            {/* Comprehensive D2C Growth Intelligence Engine */}
+            <GrowthIntelligenceHub
+              metrics={metrics}
+              onOpenAddProduct={() => setIsAddProductOpen(true)}
+              onOpenCreateOrder={() => setIsCreateOrderOpen(true)}
+            />
 
             {/* Quick Actions Panel */}
             <Card className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">

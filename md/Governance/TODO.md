@@ -31,6 +31,8 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **INTEG-02:** Build Shopify Webhook Ingestion Engine (`/api/webhooks/shopify`) supporting orders/create, orders/updated, orders/cancelled, products/update, app/uninstalled, app/scopes_update with HMAC SHA256 verification.
 - [x] **INTEG-05:** Shopify Embedded Bridge screen (`src/components/shopify/shopify-embedded-bridge.tsx`) replacing full landing page inside Shopify iframe with lightweight status bridge and external tab launch to standalone domain (ADR-020).
 - [x] **INTEG-06:** Automated Background Synchronization Route (`/api/integrations/shopify/sync/auto`) supporting recurring scheduler execution (Vercel Cron / GitHub Actions).
+- [x] **INTEL-01:** Implement Unified Commerce Intelligence Engine (True Net Profit waterfall with 2% payment gateway fee deduction, Blended & Break-Even ROAS targets, RTO Trapped Revenue, and SKU Inventory Velocity with Predictive Stockout Alerts) (ADR-022).
+- [x] **UI-04:** Build Executive `<GrowthIntelligenceHub />` Console featuring 4 interactive pillars (Profit Waterfall, Ad Efficiency, RTO Bleed Monitor, Stockout & Velocity Engine).
 
 
 ---

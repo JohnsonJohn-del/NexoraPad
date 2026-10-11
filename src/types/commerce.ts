@@ -135,18 +135,49 @@ export interface CreateMarketingSpendInput {
   spend_amount: number;
 }
 
+export interface SkuInventoryVelocity {
+  id: string;
+  sku: string;
+  title: string;
+  category: string;
+  currentStock: number;
+  reorderPoint: number;
+  costPrice: number;
+  sellingPrice: number;
+  unitsSold: number;
+  dailyVelocity: number;
+  daysOfInventoryRemaining: number;
+  stockoutRisk: 'CRITICAL' | 'WARNING' | 'HEALTHY';
+  recommendedReorderQty: number;
+  capitalRequired: number;
+  stockoutDate: string | null;
+}
+
 export interface DashboardMetrics {
   grossRevenue: number;
   cogs: number;
   shippingFees: number;
   marketingSpend: number;
+  gatewayFees: number;
   trueNetProfit: number;
   netMarginPercentage: number;
   blendedRoas: number;
+  breakEvenRoas: number;
   rtoBleedRate: number;
+  rtoRevenueBleed: number;
+  rtoShippingBleed: number;
+  netDeliveredRevenue: number;
+  adSpendByPlatform: {
+    meta: number;
+    google: number;
+    influencer: number;
+    other: number;
+  };
   totalOrders: number;
   activeSkus: number;
   lowStockCount: number;
+  criticalStockoutsCount: number;
   totalStockUnits: number;
+  skuVelocity: SkuInventoryVelocity[];
   hasData: boolean;
 }

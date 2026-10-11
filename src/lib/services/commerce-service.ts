@@ -9,6 +9,7 @@ import {
   MarketingSpend,
   CreateMarketingSpendInput,
   DashboardMetrics,
+  SkuInventoryVelocity,
 } from '@/types/commerce';
 
 /**
@@ -26,14 +27,22 @@ export async function fetchDashboardMetrics(
       cogs: 0,
       shippingFees: 0,
       marketingSpend: 0,
+      gatewayFees: 0,
       trueNetProfit: 0,
       netMarginPercentage: 0,
       blendedRoas: 0,
+      breakEvenRoas: 0,
       rtoBleedRate: 0,
+      rtoRevenueBleed: 0,
+      rtoShippingBleed: 0,
+      netDeliveredRevenue: 0,
+      adSpendByPlatform: { meta: 0, google: 0, influencer: 0, other: 0 },
       totalOrders: 0,
       activeSkus: 0,
       lowStockCount: 0,
+      criticalStockoutsCount: 0,
       totalStockUnits: 0,
+      skuVelocity: [],
       hasData: false,
     };
   }
@@ -46,11 +55,11 @@ export async function fetchDashboardMetrics(
     marketingRes,
     productsRes,
   ] = await Promise.all([
-    supabase.from('orders').select('id, total_amount, status'),
-    supabase.from('order_items').select('quantity, unit_cost, total_price'),
+    supabase.from('orders').select('id, total_amount, payment_method, status, created_at'),
+    supabase.from('order_items').select('product_id, quantity, unit_cost, total_price'),
     supabase.from('shipments').select('id, shipping_fee, status'),
-    supabase.from('marketing_spends').select('spend_amount'),
-    supabase.from('products').select('id, current_stock, reorder_point'),
+    supabase.from('marketing_spends').select('platform, spend_amount'),
+    supabase.from('products').select('id, title, sku, category, current_stock, reorder_point, cost_price, selling_price'),
   ]);
 
   const orders = ordersRes.data || [];
@@ -84,34 +93,134 @@ export async function fetchDashboardMetrics(
     0
   );
 
-  // 4. Marketing Ad Spend
+  // 4. Marketing Ad Spend by Platform
+  const adSpendByPlatform = {
+    meta: marketingSpends
+      .filter((m) => m.platform === 'META')
+      .reduce((acc, m) => acc + Number(m.spend_amount || 0), 0),
+    google: marketingSpends
+      .filter((m) => m.platform === 'GOOGLE')
+      .reduce((acc, m) => acc + Number(m.spend_amount || 0), 0),
+    influencer: marketingSpends
+      .filter((m) => m.platform === 'INFLUENCER')
+      .reduce((acc, m) => acc + Number(m.spend_amount || 0), 0),
+    other: marketingSpends
+      .filter((m) => m.platform === 'OTHER')
+      .reduce((acc, m) => acc + Number(m.spend_amount || 0), 0),
+  };
   const marketingSpend = marketingSpends.reduce(
     (acc, m) => acc + Number(m.spend_amount || 0),
     0
   );
 
-  // 5. True Net Profit
-  const trueNetProfit = grossRevenue - cogs - shippingFees - marketingSpend;
+  // 5. Payment Gateway Deductions (Standard 2% on Prepaid/UPI/Card digital transactions)
+  const gatewayFees = validOrders
+    .filter((o) => o.payment_method !== 'COD')
+    .reduce((acc, o) => acc + Number(o.total_amount || 0) * 0.02, 0);
 
-  // 6. Net Profit Margin %
+  // 6. True Net Profit (Gross Sales − COGS − Shipping − Ad Spend − Gateway Fees)
+  const trueNetProfit = grossRevenue - cogs - shippingFees - marketingSpend - gatewayFees;
+
+  // 7. Net Profit Margin %
   const netMarginPercentage =
     grossRevenue > 0 ? (trueNetProfit / grossRevenue) * 100 : 0;
 
-  // 7. Blended ROAS
+  // 8. Blended ROAS (Total Revenue ÷ Total Ad Spend across all ad networks)
   const blendedRoas =
     marketingSpend > 0 ? grossRevenue / marketingSpend : 0;
 
-  // 8. RTO Bleed Rate
-  const totalOrdersCount = orders.length;
-  const rtoOrders = orders.filter((o) => o.status === 'RTO').length;
-  const rtoBleedRate =
-    totalOrdersCount > 0 ? (rtoOrders / totalOrdersCount) * 100 : 0;
+  // Break-even ROAS benchmark (Gross Margin reciprocal)
+  const grossProfit = grossRevenue - cogs;
+  const breakEvenRoas =
+    grossProfit > 0 ? Number((grossRevenue / grossProfit).toFixed(2)) : 1.5;
 
-  // 9. Inventory Health
+  // 9. RTO Bleed Rate & Losses (Percentage of revenue & courier freight lost to failed deliveries)
+  const totalOrdersCount = orders.length;
+  const rtoOrders = orders.filter((o) => o.status === 'RTO');
+  const rtoOrdersCount = rtoOrders.length;
+  const rtoBleedRate =
+    totalOrdersCount > 0 ? (rtoOrdersCount / totalOrdersCount) * 100 : 0;
+  const rtoRevenueBleed = rtoOrders.reduce(
+    (acc, o) => acc + Number(o.total_amount || 0),
+    0
+  );
+  const rtoShippingBleed = shipments
+    .filter((s) => s.status.includes('RTO'))
+    .reduce((acc, s) => acc + Number(s.shipping_fee || 0), 0);
+  const netDeliveredRevenue = Math.max(0, grossRevenue - rtoRevenueBleed);
+
+  // 10. Predictive Inventory Velocity & Stockout Alerts
+  const itemsByProduct: Record<string, number> = {};
+  for (const item of orderItems) {
+    if (item.product_id) {
+      itemsByProduct[item.product_id] = (itemsByProduct[item.product_id] || 0) + Number(item.quantity || 1);
+    }
+  }
+
+  const skuVelocity = products.map((p) => {
+    const unitsSold = itemsByProduct[p.id] || 0;
+    // Calculate 30-day velocity run-rate
+    const dailyVelocity = unitsSold > 0 ? Number((unitsSold / 30).toFixed(2)) : 0;
+    const currentStock = Number(p.current_stock || 0);
+    const reorderPoint = Number(p.reorder_point || 5);
+    const costPrice = Number(p.cost_price || 0);
+    const sellingPrice = Number(p.selling_price || 0);
+
+    const daysOfInventoryRemaining =
+      dailyVelocity > 0
+        ? Math.floor(currentStock / dailyVelocity)
+        : currentStock > 0
+        ? 999
+        : 0;
+
+    let stockoutRisk: 'CRITICAL' | 'WARNING' | 'HEALTHY' = 'HEALTHY';
+    if (daysOfInventoryRemaining <= 7 || currentStock === 0) {
+      stockoutRisk = 'CRITICAL';
+    } else if (daysOfInventoryRemaining <= 14 || currentStock <= reorderPoint) {
+      stockoutRisk = 'WARNING';
+    }
+
+    const recommendedReorderQty = Math.max(reorderPoint * 2, Math.ceil((dailyVelocity || 0.5) * 30));
+    const capitalRequired = recommendedReorderQty * costPrice;
+
+    let stockoutDate: string | null = null;
+    if (dailyVelocity > 0 && daysOfInventoryRemaining < 999) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOfInventoryRemaining);
+      stockoutDate = d.toISOString();
+    }
+
+    return {
+      id: p.id,
+      sku: p.sku,
+      title: p.title,
+      category: p.category || 'General',
+      currentStock,
+      reorderPoint,
+      costPrice,
+      sellingPrice,
+      unitsSold,
+      dailyVelocity,
+      daysOfInventoryRemaining,
+      stockoutRisk,
+      recommendedReorderQty,
+      capitalRequired,
+      stockoutDate,
+    };
+  });
+
+  // Sort: Critical stockouts first, then Warnings, then by velocity
+  skuVelocity.sort((a, b) => {
+    const riskScore = { CRITICAL: 0, WARNING: 1, HEALTHY: 2 };
+    if (riskScore[a.stockoutRisk] !== riskScore[b.stockoutRisk]) {
+      return riskScore[a.stockoutRisk] - riskScore[b.stockoutRisk];
+    }
+    return a.daysOfInventoryRemaining - b.daysOfInventoryRemaining;
+  });
+
   const activeSkus = products.length;
-  const lowStockCount = products.filter(
-    (p) => Number(p.current_stock || 0) <= Number(p.reorder_point || 5)
-  ).length;
+  const lowStockCount = skuVelocity.filter((p) => p.currentStock <= p.reorderPoint).length;
+  const criticalStockoutsCount = skuVelocity.filter((p) => p.stockoutRisk === 'CRITICAL').length;
   const totalStockUnits = products.reduce(
     (acc, p) => acc + Number(p.current_stock || 0),
     0
@@ -122,14 +231,22 @@ export async function fetchDashboardMetrics(
     cogs,
     shippingFees,
     marketingSpend,
+    gatewayFees,
     trueNetProfit,
     netMarginPercentage,
     blendedRoas,
+    breakEvenRoas,
     rtoBleedRate,
+    rtoRevenueBleed,
+    rtoShippingBleed,
+    netDeliveredRevenue,
+    adSpendByPlatform,
     totalOrders: totalOrdersCount,
     activeSkus,
     lowStockCount,
+    criticalStockoutsCount,
     totalStockUnits,
+    skuVelocity,
     hasData,
   };
 }
@@ -147,6 +264,91 @@ export async function fetchProducts(supabase: SupabaseClient): Promise<Product[]
     return [];
   }
   return data || [];
+}
+
+export async function fetchProductsWithVelocity(
+  supabase: SupabaseClient
+): Promise<SkuInventoryVelocity[]> {
+  const [productsRes, orderItemsRes] = await Promise.all([
+    supabase
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('order_items')
+      .select('product_id, quantity'),
+  ]);
+
+  const products = productsRes.data || [];
+  const orderItems = orderItemsRes.data || [];
+
+  const itemsByProduct: Record<string, number> = {};
+  for (const item of orderItems) {
+    if (item.product_id) {
+      itemsByProduct[item.product_id] = (itemsByProduct[item.product_id] || 0) + Number(item.quantity || 1);
+    }
+  }
+
+  const skuVelocity: SkuInventoryVelocity[] = products.map((p) => {
+    const unitsSold = itemsByProduct[p.id] || 0;
+    const dailyVelocity = unitsSold > 0 ? Number((unitsSold / 30).toFixed(2)) : 0;
+    const currentStock = Number(p.current_stock || 0);
+    const reorderPoint = Number(p.reorder_point || 5);
+    const costPrice = Number(p.cost_price || 0);
+    const sellingPrice = Number(p.selling_price || 0);
+
+    const daysOfInventoryRemaining =
+      dailyVelocity > 0
+        ? Math.floor(currentStock / dailyVelocity)
+        : currentStock > 0
+        ? 999
+        : 0;
+
+    let stockoutRisk: 'CRITICAL' | 'WARNING' | 'HEALTHY' = 'HEALTHY';
+    if (daysOfInventoryRemaining <= 7 || currentStock === 0) {
+      stockoutRisk = 'CRITICAL';
+    } else if (daysOfInventoryRemaining <= 14 || currentStock <= reorderPoint) {
+      stockoutRisk = 'WARNING';
+    }
+
+    const recommendedReorderQty = Math.max(reorderPoint * 2, Math.ceil((dailyVelocity || 0.5) * 30));
+    const capitalRequired = recommendedReorderQty * costPrice;
+
+    let stockoutDate: string | null = null;
+    if (dailyVelocity > 0 && daysOfInventoryRemaining < 999) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOfInventoryRemaining);
+      stockoutDate = d.toISOString();
+    }
+
+    return {
+      id: p.id,
+      sku: p.sku,
+      title: p.title,
+      category: p.category || 'General',
+      currentStock,
+      reorderPoint,
+      costPrice,
+      sellingPrice,
+      unitsSold,
+      dailyVelocity,
+      daysOfInventoryRemaining,
+      stockoutRisk,
+      recommendedReorderQty,
+      capitalRequired,
+      stockoutDate,
+    };
+  });
+
+  skuVelocity.sort((a, b) => {
+    const riskScore = { CRITICAL: 0, WARNING: 1, HEALTHY: 2 };
+    if (riskScore[a.stockoutRisk] !== riskScore[b.stockoutRisk]) {
+      return riskScore[a.stockoutRisk] - riskScore[b.stockoutRisk];
+    }
+    return a.daysOfInventoryRemaining - b.daysOfInventoryRemaining;
+  });
+
+  return skuVelocity;
 }
 
 export async function createProduct(
