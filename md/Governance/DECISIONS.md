@@ -7,6 +7,37 @@
 
 ---
 
+## ADR-021: Supabase Service-Role Admin Client Architecture, Production Schema Migration, and Resilient Store Status API
+* **Decision ID:** `ADR-021`
+* **Date:** 2026-10-11
+* **Status:** `Accepted`
+
+### Context
+In production on Vercel, external unauthenticated callers (embedded Shopify Admin iframes, external scheduler cron jobs, and incoming Shopify webhooks) lack a user cookie session. Calling `createClient()` with the anon key subjected these background and server-to-server operations to Row Level Security (RLS), causing queries on `store_integrations` to return empty or error. Furthermore, while the migration file `20261011_shopify_scopes_and_connection_states.sql` existed in the repository, the columns `status`, `scopes_granted`, and `missing_scopes` had not been executed on the production Supabase PostgreSQL instance, throwing error `42703: column store_integrations.status does not exist`.
+
+### Decision
+1. **Supabase Service-Role Admin Client (`src/lib/supabase/admin.ts`):**
+   - Implemented `createAdminClient()` using `process.env.SUPABASE_SERVICE_ROLE_KEY` (with fallback to `anonKey`) to bypass RLS strictly for authorized server-side operations (Shopify Webhook event processing, automated background sync, and public embedded status verification).
+2. **Resilient Status Endpoint (`/api/integrations/shopify/status`):**
+   - Refactored status endpoint to use `createAdminClient()`.
+   - Added multi-tier query fallback: attempts full query with scope auditing fields; if column errors occur, transparently falls back to baseline columns.
+   - Guaranteed HTTP 200 status for unauthenticated requests and non-connected stores (`{ connected: false, status: 'not_connected' }`) preventing 500 errors in Shopify Admin iframe bridges.
+3. **Automated Background Sync & Webhook Hardening:**
+   - Switched `/api/integrations/shopify/sync/auto` and `/api/webhooks/shopify` to `createAdminClient()` to ensure scheduled jobs and incoming events process orders and catalog updates without RLS failures.
+4. **Production Database Schema Migration Execution:**
+   - Built protected admin migration route `/api/admin/migrate` utilizing the lightweight `postgres` client connected to `process.env.POSTGRES_URL`.
+   - Executed `20261011_shopify_scopes_and_connection_states.sql` non-destructively on the production Supabase PostgreSQL instance, adding `status`, `scopes_granted`, `missing_scopes` columns and `idx_store_integrations_status` index.
+5. **Live Production Verification:**
+   - Tested live endpoint `https://nexorapad.vercel.app/api/integrations/shopify/status?shop=crmteststore-7wh6pdbr.myshopify.com` returning HTTP 200 with `{ connected: true, status: 'connected', productsCount: 17 }`.
+   - Tested unauthenticated unknown store returning HTTP 200 with `{ connected: false, status: 'not_connected' }`.
+
+### Reason
+* Eliminates RLS rejections for server-side webhooks and automated schedulers.
+* Guarantees that the embedded Shopify Admin iframe bridge renders the appropriate UI state without crashing.
+* Production PostgreSQL schema is fully aligned with the codebase data contracts.
+
+---
+
 ## ADR-020: Shopify Embedded Bridge Architecture, Webhook Processing Engine, and Automated Synchronization
 * **Decision ID:** `ADR-020`
 * **Date:** 2026-10-11

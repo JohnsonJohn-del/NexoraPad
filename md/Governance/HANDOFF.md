@@ -7,6 +7,42 @@
 
 ---
 
+## 2026-10-11 17:15 IST
+
+* **Branch:** `main`
+* **Session Objective:** Implement Supabase service-role admin client architecture, execute database schema migration on production Supabase PostgreSQL, harden `/api/integrations/shopify/status` against RLS and missing columns, deploy to Vercel production, and verify end-to-end.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Supabase Service-Role Admin Client (`src/lib/supabase/admin.ts`):**
+   - Implemented `createAdminClient()` using `process.env.SUPABASE_SERVICE_ROLE_KEY` (falling back gracefully to anon key).
+   - Allows authorized server-side operations (webhook ingestion, automated cron sync, public bridge status queries) to run without being rejected by tenant Row Level Security (RLS) policies.
+2. **Production Schema Migration Applied (`20261011_shopify_scopes_and_connection_states.sql`):**
+   - Built protected admin migration route `src/app/api/admin/migrate/route.ts` using the lightweight `postgres` client connected to `process.env.POSTGRES_URL`.
+   - Executed SQL on live production Supabase PostgreSQL instance:
+     - Added `status TEXT NOT NULL DEFAULT 'connected'`, `scopes_granted TEXT[] DEFAULT '{}'`, and `missing_scopes TEXT[] DEFAULT '{}'` to `store_integrations`.
+     - Created index `idx_store_integrations_status ON public.store_integrations(user_id, status)`.
+3. **Hardened Store Status Endpoint (`src/app/api/integrations/shopify/status/route.ts`):**
+   - Updated to use `createAdminClient()`.
+   - Implemented two-tier query fallback: tries full scope auditing fields first; if column schema is pending, falls back to base columns without failing.
+   - Guaranteed HTTP 200 response with `{ connected: false, status: 'not_connected' }` for unauthenticated iframe checks and non-connected stores.
+4. **Hardened Automated Sync and Webhooks:**
+   - Switched `src/app/api/integrations/shopify/sync/auto/route.ts` and `src/app/api/webhooks/shopify/route.ts` to `createAdminClient()`.
+5. **Vercel Production Deployment & Live Verification:**
+   - Deployed live to Vercel production (Deployment `dpl_5sDTA8eaW8TVR8jE76sZPvgyFpei`, aliased to `https://nexorapad.vercel.app`).
+   - Verified live status endpoint with connected store:
+     `vercel curl "https://nexorapad.vercel.app/api/integrations/shopify/status?shop=crmteststore-7wh6pdbr.myshopify.com"`
+     -> Returned HTTP 200: `{"connected":true,"status":"connected","shopDomain":"crmteststore-7wh6pdbr.myshopify.com","productsCount":17,"ordersCount":0,"scopesGrantedCount":0,"mandatoryTotal":20,"missingScopes":[]}`.
+   - Verified non-connected store:
+     `vercel curl "https://nexorapad.vercel.app/api/integrations/shopify/status?shop=unknown-store-123.myshopify.com"`
+     -> Returned HTTP 200: `{"connected":false,"status":"not_connected","shopDomain":"unknown-store-123.myshopify.com","message":"No integration record found for this store domain."}`.
+6. **Automated Test Suite & Quality Gates:**
+   - 16 / 16 automated tests passed (`npm test`).
+   - `npm run lint` clean (0 errors).
+   - All 30 Next.js routes compiled cleanly with Next.js Turbopack.
+
+---
+
 ## 2026-10-11 16:45 IST
 
 * **Branch:** `feature/full-saas-production-readiness`

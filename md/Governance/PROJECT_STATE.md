@@ -43,14 +43,14 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
   - `src/types/commerce.ts`: Strict TypeScript contracts for commerce models and inputs.
 * **Component Primitives (`src/components/`):** Reusable UI (`ui/`), layouts (`layout/`), auth widgets (`auth/`), and onboarding steps (`onboarding/`). Includes WCAG 2.2 AA compliant `Button` (44px min hit areas), `Card` with double-bezel depth, `Input` with enlarged toggle, `Skeleton` loaders, `EmptyState`, and `ToastProvider`.
 * **Validation & Domain Utilities (`src/lib/validation/`):** `auth.ts` (email/password strength), `onboarding.ts` (Indian Mobile, GSTIN, PAN, URL), `shopify.ts` (SSRF-protected domain & token validation), `utils.ts`.
-* **Infrastructure Layer (`src/lib/supabase/`):** Supabase SSR browser client (`client.ts`) and server client (`server.ts`).
+* **Infrastructure Layer (`src/lib/supabase/`):** Supabase SSR browser client (`client.ts`), server client (`server.ts`), and service-role admin client (`admin.ts`).
 * **Governance Layer:** Fully established in [`md/Governance/`](file:///d:/StartUp/NexoraPad/md/Governance) (`PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
 * **Documentation Layer:** Centralized in [`md/Antigravity/`](file:///d:/StartUp/NexoraPad/md/Antigravity) including master context [PROJECT_CONTEXT.md](file:///d:/StartUp/NexoraPad/md/Antigravity/PROJECT_CONTEXT.md), [requirements.md](file:///d:/StartUp/NexoraPad/md/Antigravity/requirements.md), [SHOPIFY_CONNECTION_SIMPLIFICATION_SPEC.md](file:///d:/StartUp/NexoraPad/md/Antigravity/SHOPIFY_CONNECTION_SIMPLIFICATION_SPEC.md), and PRDs.
 * **Database Migrations (`supabase/migrations/`):**
-  - `20260915_auth_onboarding_schema.sql`: User profile and onboarding schema.
-  - `20260924_commerce_operations_schema.sql`: Multi-tenant commerce schema (`products`, `inventory_logs`, `orders`, `order_items`, `shipments`, `marketing_spends`) with RLS and automated stock deduction triggers.
-  - `20261007_commerce_and_shopify_schema.sql`: Extended commerce schema with `external_id` references, `store_integrations` table with RLS, and stock deduction trigger.
-  - `20261011_shopify_scopes_and_connection_states.sql`: Added `status`, `scopes_granted`, and `missing_scopes` to `store_integrations` table.
+  - `20260915_auth_onboarding_schema.sql`: User profile and onboarding schema (Applied).
+  - `20260924_commerce_operations_schema.sql`: Multi-tenant commerce schema (`products`, `inventory_logs`, `orders`, `order_items`, `shipments`, `marketing_spends`) with RLS and automated stock deduction triggers (Applied).
+  - `20261007_commerce_and_shopify_schema.sql`: Extended commerce schema with `external_id` references, `store_integrations` table with RLS, and stock deduction trigger (Applied).
+  - `20261011_shopify_scopes_and_connection_states.sql`: Added `status`, `scopes_granted`, and `missing_scopes` to `store_integrations` table (Applied on Production).
 
 ---
 

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { decryptToken } from '@/lib/security/encryption';
 import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
@@ -25,19 +25,32 @@ export async function POST(request: Request) {
       }
     }
 
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     // Fetch all active, fully authorized Shopify store integrations
-    const { data: integrations, error: fetchErr } = await supabase
+    let integrations: any[] | null = null;
+    const { data: fullData, error: fullErr } = await supabase
       .from('store_integrations')
       .select('id, user_id, shop_domain, access_token, status, is_active')
       .eq('platform', 'shopify')
       .eq('is_active', true)
       .eq('status', 'connected');
 
-    if (fetchErr) {
-      console.error('[Auto Sync] Error fetching store integrations:', fetchErr);
-      return NextResponse.json({ error: 'Database query failed' }, { status: 500 });
+    if (fullErr) {
+      // Fallback if status column is not present in schema
+      const { data: baseData, error: baseErr } = await supabase
+        .from('store_integrations')
+        .select('id, user_id, shop_domain, access_token, is_active')
+        .eq('platform', 'shopify')
+        .eq('is_active', true);
+
+      if (baseErr) {
+        console.error('[Auto Sync] Error fetching store integrations:', baseErr);
+        return NextResponse.json({ error: 'Database query failed' }, { status: 500 });
+      }
+      integrations = baseData;
+    } else {
+      integrations = fullData;
     }
 
     if (!integrations || integrations.length === 0) {

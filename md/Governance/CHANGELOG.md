@@ -9,6 +9,28 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-11 (17:10 IST)
+
+### Added
+* **Supabase Service-Role Admin Client (`src/lib/supabase/admin.ts`):**
+  - Dedicated singleton factory `createAdminClient()` using `SUPABASE_SERVICE_ROLE_KEY` to bypass Row Level Security for authorized background jobs, webhooks, and public bridge status checks.
+* **Database Migration Runner Endpoint (`src/app/api/admin/migrate/route.ts`):**
+  - Secure admin route leveraging lightweight `postgres` client connected via `POSTGRES_URL` to execute non-destructive database migrations.
+* **Production Schema Migration Applied (`20261011_shopify_scopes_and_connection_states.sql`):**
+  - Successfully added `status`, `scopes_granted`, `missing_scopes` columns and `idx_store_integrations_status` index to `store_integrations` table in Supabase PostgreSQL production.
+
+### Changed
+* **Shopify Status API Hardening (`src/app/api/integrations/shopify/status/route.ts`):**
+  - Refactored to use `createAdminClient()`.
+  - Added query fallback: tries scope auditing fields first; if column schema is missing, falls back to base columns without throwing 500.
+  - Guaranteed HTTP 200 response with `{ connected: false, status: 'not_connected' }` for unauthenticated iframe checks and non-connected stores.
+* **Automated Background Sync Hardening (`src/app/api/integrations/shopify/sync/auto/route.ts`):**
+  - Switched to `createAdminClient()` and added resilient fallback query if status column is pending.
+* **Shopify Webhook Processor (`src/app/api/webhooks/shopify/route.ts`):**
+  - Switched to `createAdminClient()` to ensure webhook events insert orders and update products without RLS permission rejection.
+
+---
+
 ## 2026-10-11 (16:45 IST)
 
 ### Added

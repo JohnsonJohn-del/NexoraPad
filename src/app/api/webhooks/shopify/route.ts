@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
 
 export async function POST(request: Request) {
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     }
 
     const cleanDomain = shopDomain.trim().toLowerCase();
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     // 1. Resolve API Secret for this store (check store_integrations or env)
     let apiSecret = process.env.SHOPIFY_API_SECRET || '';
