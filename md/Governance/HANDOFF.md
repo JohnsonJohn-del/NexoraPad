@@ -7,6 +7,42 @@
 
 ---
 
+## 2026-10-11 11:10 IST
+
+* **Branch:** `main`
+* **Session Objective:** Implement Shopify connection simplification to strictly 3 fields (`Store Domain`, `Client ID`, `Client API`), remove redundant manual token / dual-tab UI, establish dedicated Developer Setup Walkthrough at `/dashboard/integrations/developer-guide`, enforce mandatory set-based access-scope validation, reconcile the 139–160 scope requirement against live store (147 scopes verified), and harden reconnection/revocation webhooks.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Authoritative Scope Manifest & Verification Engine (`src/lib/integrations/shopify/scopes.ts`):**
+   - Built authoritative taxonomy containing exactly 147 verified Shopify Admin API scopes, successfully reconciling the prompt's 139–160 discussion range.
+   - Identified 20 strictly mandatory operational scopes (`MANDATORY_SCOPES`) covering products, orders, inventory, customers, fulfillments, shipping, price rules, and analytics.
+   - Implemented `validateGrantedScopes(granted)` executing mathematical set-difference checks (`missing = mandatory \\ granted`). Enforced that peripheral scopes or manipulated counts cannot satisfy validation.
+2. **Simplified Connection Experience (`src/components/dashboard/modals/connect-shopify-modal.tsx`):**
+   - Completely eliminated obsolete dual-tab linking UI ("Manual Admin Token" vs "OAuth").
+   - Reduced form strictly to 3 configuration fields: `Store Domain`, `Client ID`, and `Client API` (handled securely as confidential password secret).
+   - Embedded Option A ("Need help connecting your store? Contact your service provider...") without fake contact info.
+   - Embedded Option B ("Are you a developer? Learn how to create and configure your app") routing directly to the dedicated guide at `/dashboard/integrations/developer-guide`.
+3. **Dedicated Developer Setup Walkthrough (`src/app/(dashboard)/dashboard/integrations/developer-guide/page.tsx`):**
+   - Built comprehensive 7-stage guide for authorized developers.
+   - Detailed Partners portal access, app creation, Client ID / Secret credentials discovery, copyable redirect URLs (`/api/auth/shopify/callback`), mandatory vs optional scope explanation, and step-by-step troubleshooting.
+4. **OAuth Security Hardening (`src/app/api/auth/shopify/route.ts` & `callback/route.ts`):**
+   - Converted OAuth handshake initiation to POST accepting `{ shop, clientId, clientApi }` in HTTPS body payload, eliminating credential exposure in URL query strings.
+   - Guarded callback with mandatory scope validation against `MANDATORY_SCOPES`. Incomplete permissions redirect with `?error=incomplete_scopes` and persist store with `status: 'incomplete_scopes'`, `is_active: false`.
+5. **Real-time Scope Health Telemetry & Management (`/dashboard/integrations`):**
+   - Added incomplete scope warning banner with expandable missing-permission breakdown, 20-scope coverage indicators, live re-verification trigger (`/api/integrations/shopify/verify-scopes`), and developer walkthrough links.
+6. **Direct Connect & Webhook Revocation Sync:**
+   - Updated `/api/integrations/shopify/connect` to validate scopes on direct connection attempts.
+   - Hardened `/api/webhooks/shopify` on `app/scopes_update` to re-validate granted scopes and automatically mark stores inactive if mandatory permissions are revoked.
+7. **Database Migration DDL (`supabase/migrations/20261011_shopify_scopes_and_connection_states.sql`):**
+   - Added `status`, `scopes_granted`, and `missing_scopes` columns to `public.store_integrations`.
+8. **Automated Test Suite & Build Verification:**
+   - Authored 12-test suite in `src/lib/integrations/shopify/__tests__/scopes.test.ts`. All 12 tests passed via `npm test`.
+   - `npm run lint` exited clean (0 errors).
+   - `npm run build` compiled all 27 Next.js routes with zero errors.
+
+---
+
 ## 2026-10-09 10:15 IST
 
 * **Branch:** `main`

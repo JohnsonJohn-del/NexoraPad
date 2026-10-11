@@ -77,14 +77,49 @@ export async function POST(request: Request) {
 
       case 'app/scopes_update': {
         console.log(`[Shopify Webhook] Scopes updated for store: ${cleanDomain}`);
-        // Invalidate or update last_synced_at
-        await supabase
-          .from('store_integrations')
-          .update({
-            updated_at: new Date().toISOString(),
-          })
-          .eq('shop_domain', cleanDomain)
-          .eq('platform', 'shopify');
+        try {
+          const payload = JSON.parse(rawBody);
+          const currentScopes: string[] = Array.isArray(payload.current) ? payload.current : [];
+          
+          if (currentScopes.length > 0) {
+            const { validateGrantedScopes } = await import('@/lib/integrations/shopify/scopes');
+            const validation = validateGrantedScopes(currentScopes);
+
+            if (!validation.isValid) {
+              console.warn(
+                `[Shopify Webhook] Store ${cleanDomain} revoked mandatory scopes:`,
+                validation.missingMandatory
+              );
+              // Revocation detected: Deactivate store immediately
+              await supabase
+                .from('store_integrations')
+                .update({
+                  is_active: false,
+                  status: 'incomplete_scopes',
+                  missing_scopes: validation.missingMandatory,
+                  scopes_granted: currentScopes,
+                  updated_at: new Date().toISOString(),
+                })
+                .eq('shop_domain', cleanDomain)
+                .eq('platform', 'shopify');
+            } else {
+              // Valid update: Keep store active and refresh granted scopes
+              await supabase
+                .from('store_integrations')
+                .update({
+                  is_active: true,
+                  status: 'connected',
+                  scopes_granted: currentScopes,
+                  missing_scopes: [],
+                  updated_at: new Date().toISOString(),
+                })
+                .eq('shop_domain', cleanDomain)
+                .eq('platform', 'shopify');
+            }
+          }
+        } catch (scopesErr) {
+          console.error('[Shopify Webhook] Error processing app/scopes_update:', scopesErr);
+        }
         break;
       }
 

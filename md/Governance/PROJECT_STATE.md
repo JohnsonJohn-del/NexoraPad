@@ -1,6 +1,6 @@
 # NexoraPad — Current Project State (Source of Truth)
 
-**Last Updated:** October 9, 2026  
+**Last Updated:** October 11, 2026  
 **Document Status:** Current Baseline Snapshot  
 **Active Project:** NexoraPad (D2C Growth OS & Unified Commerce Intelligence SaaS)  
 
@@ -34,21 +34,23 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 
 ## 4. Application Structure
 * **Application Structure:**
-  - `src/app/(dashboard)/dashboard/`: Multi-section operational dashboard with persistent sidebar shell (`layout.tsx`), Executive Overview (`page.tsx`), Products & Inventory (`products/page.tsx`), Customer Orders (`orders/page.tsx`), Logistics & Shipments (`logistics/page.tsx`), Marketing Ad Spend (`marketing/page.tsx`), and Merchant Profile & Settings (`profile/page.tsx`).
+  - `src/app/(dashboard)/dashboard/`: Multi-section operational dashboard with persistent sidebar shell (`layout.tsx`), Executive Overview (`page.tsx`), Products & Inventory (`products/page.tsx`), Customer Orders (`orders/page.tsx`), Logistics & Shipments (`logistics/page.tsx`), Marketing Ad Spend (`marketing/page.tsx`), Storefront Integrations (`integrations/page.tsx`), Developer Setup Guide (`integrations/developer-guide/page.tsx`), and Merchant Profile & Settings (`profile/page.tsx`).
   - `src/components/dashboard/`: Persistent navigation rail (`dashboard-sidebar.tsx`) with merchant profile access widget, top bar (`dashboard-header.tsx`), Asymmetric Bento Grid (`metrics-bento-grid.tsx`), and interactive creation modals in `modals/` (`add-product-modal`, `adjust-stock-modal`, `create-order-modal`, `add-shipment-modal`, `log-marketing-modal`, `connect-shopify-modal`).
-  - `src/app/api/auth/shopify/`: Official Shopify App OAuth 2.0 flow handlers (`route.ts`, `callback/route.ts`) with HMAC SHA-256 validation.
-  - `src/app/api/integrations/shopify/`: Dedicated storefront connection and synchronization Route Handlers (`connect/route.ts`, `sync/route.ts`).
+  - `src/app/api/auth/shopify/`: Official Shopify App OAuth 2.0 flow handlers (`route.ts`, `callback/route.ts`) with HMAC SHA-256 validation and mandatory scope enforcement.
+  - `src/app/api/integrations/shopify/`: Dedicated storefront connection, live scope auditing, and synchronization Route Handlers (`connect/route.ts`, `verify-scopes/route.ts`, `sync/route.ts`).
+  - `src/lib/integrations/shopify/`: Authoritative scope manifest & validation engine (`scopes.ts`), context enforcer (`context.ts`), and GraphQL client (`client.ts`).
   - `src/lib/services/commerce-service.ts`: Dynamic Supabase aggregation service computing True Net Profit, Net Margin %, Blended ROAS, Shipping/RTO bleed, and full CRUD.
   - `src/types/commerce.ts`: Strict TypeScript contracts for commerce models and inputs.
 * **Component Primitives (`src/components/`):** Reusable UI (`ui/`), layouts (`layout/`), auth widgets (`auth/`), and onboarding steps (`onboarding/`). Includes WCAG 2.2 AA compliant `Button` (44px min hit areas), `Card` with double-bezel depth, `Input` with enlarged toggle, `Skeleton` loaders, `EmptyState`, and `ToastProvider`.
-* **Validation & Domain Utilities (`src/lib/validation/`):** `auth.ts` (email/password strength), `onboarding.ts` (Indian Mobile, GSTIN, PAN, URL), `utils.ts`.
+* **Validation & Domain Utilities (`src/lib/validation/`):** `auth.ts` (email/password strength), `onboarding.ts` (Indian Mobile, GSTIN, PAN, URL), `shopify.ts` (SSRF-protected domain & token validation), `utils.ts`.
 * **Infrastructure Layer (`src/lib/supabase/`):** Supabase SSR browser client (`client.ts`) and server client (`server.ts`).
 * **Governance Layer:** Fully established in [`md/Governance/`](file:///d:/StartUp/NexoraPad/md/Governance) (`PROJECT_STATE.md`, `HANDOFF.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODO.md`, `CONTRIBUTORS.md`).
-* **Documentation Layer:** Centralized in [`md/Antigravity/`](file:///d:/StartUp/NexoraPad/md/Antigravity) including master context [PROJECT_CONTEXT.md](file:///d:/StartUp/NexoraPad/md/Antigravity/PROJECT_CONTEXT.md), [requirements.md](file:///d:/StartUp/NexoraPad/md/Antigravity/requirements.md), and PRDs.
+* **Documentation Layer:** Centralized in [`md/Antigravity/`](file:///d:/StartUp/NexoraPad/md/Antigravity) including master context [PROJECT_CONTEXT.md](file:///d:/StartUp/NexoraPad/md/Antigravity/PROJECT_CONTEXT.md), [requirements.md](file:///d:/StartUp/NexoraPad/md/Antigravity/requirements.md), [SHOPIFY_CONNECTION_SIMPLIFICATION_SPEC.md](file:///d:/StartUp/NexoraPad/md/Antigravity/SHOPIFY_CONNECTION_SIMPLIFICATION_SPEC.md), and PRDs.
 * **Database Migrations (`supabase/migrations/`):**
   - `20260915_auth_onboarding_schema.sql`: User profile and onboarding schema.
   - `20260924_commerce_operations_schema.sql`: Multi-tenant commerce schema (`products`, `inventory_logs`, `orders`, `order_items`, `shipments`, `marketing_spends`) with RLS and automated stock deduction triggers.
   - `20261007_commerce_and_shopify_schema.sql`: Extended commerce schema with `external_id` references, `store_integrations` table with RLS, and stock deduction trigger.
+  - `20261011_shopify_scopes_and_connection_states.sql`: Added `status`, `scopes_granted`, and `missing_scopes` to `store_integrations` table.
 
 ---
 
@@ -78,6 +80,7 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 - [x] Validated production build (`npm run build` compiling all 18 routes) and typecheck passing with 0 errors.
 - [x] Commerce operations and store integrations schema applied to Supabase PostgreSQL (`products`, `orders`, `order_items`, `inventory_logs`, `shipments`, `marketing_spends`, `store_integrations`) with tenant RLS policies.
 - [x] Shopify integration live: credentials saved, 17 products ingested into database, on-demand catalog sync API (`/api/integrations/shopify/sync`) built, and Storefront Integrations card embedded in `/dashboard/profile`.
+- [x] Shopify connection simplified to 3 strict fields (`Store Domain`, `Client ID`, `Client API`), obsolete dual-tab UI eliminated, Developer Setup Walkthrough established (`/dashboard/integrations/developer-guide`), 147-scope universe reconciled, and mandatory set-based scope validation enforced with automated permission revocation recovery (ADR-018).
 
 
 ---

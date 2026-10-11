@@ -7,6 +7,37 @@
 
 ---
 
+## ADR-018: Shopify Connection Simplification & Mandatory Scope Validation
+* **Decision ID:** `ADR-018`
+* **Date:** 2026-10-11
+* **Status:** `Accepted`
+
+### Context
+Merchants connecting Shopify storefronts to NexoraPad previously encountered dual-tab linking screens ("Manual Admin Token" vs "OAuth") and ambiguous configuration fields. Furthermore, partial OAuth permission approvals could silently leave the platform in a degraded state (e.g. failing inventory rollups or customer order syncs) without proactive notification. Discussion around permission scopes estimated an expected universe between 139 and 160 scopes.
+
+### Decision
+1. **Simplified 3-Field Connection Experience:**
+   - Standard connection form strictly limited to: `Store Domain`, `Client ID`, and `Client API`.
+   - "Client API" is classified as the confidential Shopify App Client Secret (`client_secret`), strictly masked as a password input and never leaked in client bundles or query strings.
+   - Removed obsolete manual token tabs and redundant connection dialogs.
+2. **Dual-Audience Setup Section:**
+   - Option A: Provider contact advice without fabricating fictitious phone numbers or emails.
+   - Option B: Dedicated developer walkthrough route at `/dashboard/integrations/developer-guide`.
+3. **Scope Reconciliation & Mandatory Set-Based Validation:**
+   - Reconciled the 139–160 discussion range by querying the live provider: identified **147 verified scopes** supported on the current Shopify Admin API.
+   - Established 20 mandatory operational scopes (`MANDATORY_SCOPES`) covering products, orders, inventory, customers, fulfillments, shipping, price rules, and analytics.
+   - Mandated set-difference validation: `missing = mandatory \ granted`. Peripheral extra scopes or manipulated count totals cannot bypass validation.
+4. **State Machine & Incomplete Connection Handling:**
+   - Incomplete scope grants are persisted as `status: 'incomplete_scopes'`, `is_active: false`. Incomplete stores cannot run synchronization background jobs.
+   - Built live re-verification endpoint (`/api/integrations/shopify/verify-scopes`) and webhook handlers listening to `app/scopes_update` for automatic permission revocation detection.
+
+### Reason
+* Protects merchant confidence by providing a crystal-clear connection modal.
+* Provides complete setup autonomy for technical developers through a dedicated walkthrough.
+* Eliminates silent synchronization failures and guarantees full data integrity across commerce intelligence rollups.
+
+---
+
 ## ADR-017: Impeccable Design System, Token Rigor, and Motion Architecture
 * **Decision ID:** `ADR-017`
 * **Date:** 2026-10-09

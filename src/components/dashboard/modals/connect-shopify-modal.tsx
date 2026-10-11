@@ -1,23 +1,26 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import {
   X,
   ShoppingBag,
-  KeyRound,
-  CheckCircle2,
-  AlertCircle,
   ArrowRight,
   ShieldCheck,
+  AlertCircle,
+  ExternalLink,
+  HelpCircle,
+  Code2,
+  Lock,
 } from 'lucide-react';
 
 export interface ConnectShopifyModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConnected: (data: { shopDomain: string; syncedCount: number }) => void;
+  onConnected?: (data: { shopDomain: string; syncedCount?: number }) => void;
 }
 
 export function ConnectShopifyModal({
@@ -25,102 +28,118 @@ export function ConnectShopifyModal({
   onClose,
   onConnected,
 }: ConnectShopifyModalProps) {
+  const router = useRouter();
   const { showToast } = useToast();
+
+  // Three configuration fields strictly required
+  const [storeDomain, setStoreDomain] = useState('');
+  const [clientId, setClientId] = useState('');
+  const [clientApi, setClientApi] = useState('');
+
+  // UI & validation state
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<'oauth' | 'custom'>('oauth');
-
-  // OAuth Form States - Explicit user inputs, zero hardcoded defaults
-  const [oauthShop, setOauthShop] = useState('');
-  const [oauthApiKey, setOauthApiKey] = useState('');
-  const [oauthApiSecret, setOauthApiSecret] = useState('');
-
-  // Custom Token Form States
-  const [shopDomain, setShopDomain] = useState('');
-  const [accessToken, setAccessToken] = useState('');
-  const [apiKey, setApiKey] = useState('');
-  const [apiSecret, setApiSecret] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    storeDomain?: string;
+    clientId?: string;
+    clientApi?: string;
+  }>({});
+  const [formError, setFormError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleStartOAuth = (e: React.FormEvent) => {
-    e.preventDefault();
-    let shop = oauthShop.trim();
-    if (!shop) {
-      setError('Please enter your Shopify store domain (e.g. your-store.myshopify.com).');
-      return;
-    }
-    shop = shop.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-    if (!shop.includes('.')) {
-      shop = `${shop}.myshopify.com`;
-    }
+  const validateInputs = (): boolean => {
+    const errors: { storeDomain?: string; clientId?: string; clientApi?: string } = {};
 
-    const trimmedApiKey = oauthApiKey.trim();
-    if (!trimmedApiKey) {
-      setError('Please provide your Shopify App Client ID / API Key.');
-      return;
+    // 1. Store domain validation
+    const trimmedDomain = storeDomain.trim().toLowerCase();
+    if (!trimmedDomain) {
+      errors.storeDomain = 'Shopify store domain is required.';
+    } else {
+      const clean = trimmedDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      if (clean.includes(':')) {
+        errors.storeDomain = 'Custom ports are not permitted in store domains.';
+      } else if (!clean.includes('.') && clean.length < 3) {
+        errors.storeDomain = 'Enter a valid store handle or .myshopify.com domain.';
+      }
     }
 
-    const trimmedApiSecret = oauthApiSecret.trim();
-    if (!trimmedApiSecret) {
-      setError('Please provide your Shopify App Client Secret for HMAC validation.');
-      return;
+    // 2. Client ID validation
+    const trimmedClientId = clientId.trim();
+    if (!trimmedClientId) {
+      errors.clientId = 'Client ID is required (from Shopify App Setup).';
+    } else if (trimmedClientId.length < 8) {
+      errors.clientId = 'Client ID must be at least 8 characters.';
     }
 
-    setError(null);
+    // 3. Client API validation (Confidential Secret)
+    const trimmedClientApi = clientApi.trim();
+    if (!trimmedClientApi) {
+      errors.clientApi = 'Client API credential is required (Client Secret).';
+    } else if (trimmedClientApi.length < 12) {
+      errors.clientApi = 'Client API secret is too short to be a valid Shopify credential.';
+    }
 
-    // Redirect to OAuth initiation endpoint with merchant's explicit domain & app credentials
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const params = new URLSearchParams({
-      shop,
-      apiKey: trimmedApiKey,
-      apiSecret: trimmedApiSecret,
-      ...(origin ? { origin } : {}),
-    });
-
-    window.location.href = `/api/auth/shopify?${params.toString()}`;
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
-  const handleConnectCustomStore = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!shopDomain.trim() || !accessToken.trim()) {
-      setError('Please provide both the Shopify store domain and Admin API access token.');
+    setFormError(null);
+
+    if (!validateInputs()) {
       return;
     }
 
     try {
       setLoading(true);
-      setError(null);
 
-      const res = await fetch('/api/integrations/shopify/connect', {
+      // Normalize store domain
+      let normalizedDomain = storeDomain.trim().toLowerCase();
+      normalizedDomain = normalizedDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      if (!normalizedDomain.includes('.')) {
+        normalizedDomain = `${normalizedDomain}.myshopify.com`;
+      }
+
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+
+      // Secure POST request sending credentials in request body over TLS
+      const res = await fetch('/api/auth/shopify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
-          shopDomain: shopDomain.trim(),
-          accessToken: accessToken.trim(),
-          apiKey: apiKey.trim(),
-          apiSecret: apiSecret.trim(),
+          shop: normalizedDomain,
+          clientId: clientId.trim(),
+          clientApi: clientApi.trim(),
+          origin,
         }),
       });
 
       const data = await res.json();
+
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to connect custom Shopify store.');
+        throw new Error(data.error || 'Failed to initiate Shopify connection.');
       }
 
-      showToast(
-        'Storefront Connected',
-        'success',
-        `Successfully linked ${data.shopDomain} and synced ${data.syncedCount} products.`
-      );
-      onConnected({ shopDomain: data.shopDomain, syncedCount: data.syncedCount });
-      onClose();
+      if (data.authUrl) {
+        // Redirect to provider authorization screen
+        window.location.href = data.authUrl;
+      } else {
+        throw new Error('Server did not return a valid authorization URL.');
+      }
     } catch (err: any) {
-      setError(err?.message || 'Could not connect Shopify store.');
+      setFormError(err?.message || 'Could not initiate Shopify connection.');
       showToast('Connection Failed', 'error', err?.message);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleNavigateToGuide = () => {
+    onClose();
+    router.push('/dashboard/integrations/developer-guide');
   };
 
   return (
@@ -129,9 +148,10 @@ export function ConnectShopifyModal({
       aria-modal="true"
       aria-labelledby="connect-shopify-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-modal-in"
+        className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -142,10 +162,10 @@ export function ConnectShopifyModal({
             </div>
             <div>
               <h3 id="connect-shopify-title" className="text-base font-bold text-[var(--text-primary)]">
-                Connect Shopify Storefront
+                Connect Shopify Store
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
-                Authenticate your store via Shopify App OAuth or custom Admin API token
+                Authorize your storefront via official Shopify App OAuth 2.0
               </p>
             </div>
           </div>
@@ -159,166 +179,155 @@ export function ConnectShopifyModal({
           </button>
         </div>
 
-        {/* Tab switcher */}
-        <div className="flex border-b border-[var(--border-subtle)] px-5 pt-3 gap-4 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('oauth')}
-            className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'oauth'
-                ? 'border-[var(--primary)] text-[var(--primary)]'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Shopify App OAuth (Recommended)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('custom')}
-            className={`pb-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
-              activeTab === 'custom'
-                ? 'border-[var(--primary)] text-[var(--primary)]'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>Manual Admin Token</span>
-          </button>
-        </div>
-
+        {/* Content Body */}
         <div className="p-6 space-y-5 overflow-y-auto flex-1">
-          {error && (
-            <div className="p-3.5 rounded-xl bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error-text)] text-xs flex items-start gap-2">
+          {formError && (
+            <div className="p-3.5 rounded-xl bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error-text)] text-xs flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <span>{formError}</span>
             </div>
           )}
 
-          {activeTab === 'oauth' ? (
-            <form onSubmit={handleStartOAuth} className="space-y-4">
-              <div className="p-4 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--text-primary)]">
-                    Direct Shopify App Handshake
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--primary)]/30">
-                    Zero Fallbacks
-                  </span>
-                </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Provide your store domain and Shopify App credentials. NexoraPad will initiate a cryptographically signed HMAC OAuth handshake to authorize permissions with your store.
-                </p>
-
-                <div className="space-y-3 pt-1">
-                  <Input
-                    label="Shopify Store Domain"
-                    placeholder="e.g. your-store.myshopify.com"
-                    value={oauthShop}
-                    onChange={(e) => setOauthShop(e.target.value)}
-                    required
-                  />
-
-                  <Input
-                    label="Shopify App Client ID (API Key)"
-                    placeholder="Enter your Client ID from Shopify App Setup"
-                    value={oauthApiKey}
-                    onChange={(e) => setOauthApiKey(e.target.value)}
-                    required
-                  />
-
-                  <Input
-                    label="Shopify App Client Secret"
-                    type="password"
-                    placeholder="Enter your Client Secret from Shopify App Setup"
-                    value={oauthApiSecret}
-                    onChange={(e) => setOauthApiSecret(e.target.value)}
-                    helperText="Required for cryptographic HMAC verification and token exchange."
-                    required
-                  />
-                </div>
-
-                <ul className="text-xs text-[var(--text-muted)] space-y-1.5 pt-2">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                    <span>State nonce is HMAC SHA-256 protected with 10-minute TTL</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                    <span>Tokens are stored tenant-isolated and encrypted at rest</span>
-                  </li>
-                </ul>
+          {/* Streamlined Connection Form: Strictly 3 Configuration Fields */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-3.5">
+              {/* Field 1: Store Domain */}
+              <div>
+                <Input
+                  label="Store Domain"
+                  placeholder="e.g. brand-name.myshopify.com"
+                  value={storeDomain}
+                  onChange={(e) => {
+                    setStoreDomain(e.target.value);
+                    if (fieldErrors.storeDomain) {
+                      setFieldErrors((prev) => ({ ...prev, storeDomain: undefined }));
+                    }
+                  }}
+                  helperText={
+                    fieldErrors.storeDomain ||
+                    'Your unique Shopify myshopify.com domain or store handle.'
+                  }
+                  error={fieldErrors.storeDomain}
+                  required
+                />
               </div>
 
+              {/* Field 2: Client ID */}
+              <div>
+                <Input
+                  label="Client ID"
+                  placeholder="Enter your Shopify App Client ID"
+                  value={clientId}
+                  onChange={(e) => {
+                    setClientId(e.target.value);
+                    if (fieldErrors.clientId) {
+                      setFieldErrors((prev) => ({ ...prev, clientId: undefined }));
+                    }
+                  }}
+                  helperText={
+                    fieldErrors.clientId ||
+                    'Found in your Shopify Partner Dashboard or App settings under API credentials.'
+                  }
+                  error={fieldErrors.clientId}
+                  required
+                />
+              </div>
+
+              {/* Field 3: Client API (Confidential Secret) */}
+              <div>
+                <Input
+                  label="Client API"
+                  type="password"
+                  placeholder="Enter your Shopify App Client Secret"
+                  value={clientApi}
+                  onChange={(e) => {
+                    setClientApi(e.target.value);
+                    if (fieldErrors.clientApi) {
+                      setFieldErrors((prev) => ({ ...prev, clientApi: undefined }));
+                    }
+                  }}
+                  helperText={
+                    fieldErrors.clientApi ||
+                    'Confidential Client Secret used for secure HMAC verification and token exchange.'
+                  }
+                  error={fieldErrors.clientApi}
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Security Assurance Badges */}
+            <div className="p-3 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] flex items-center gap-2.5 text-[11px] text-[var(--text-muted)]">
+              <ShieldCheck className="w-4 h-4 text-[var(--primary)] shrink-0" />
+              <span>
+                Encrypted in transit. Secrets are never exposed in browser URLs, history, or client bundles.
+              </span>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="pt-2 flex items-center justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={onClose}
+                className="min-h-[44px]"
+              >
+                Cancel
+              </Button>
               <Button
                 type="submit"
                 variant="primary"
                 size="md"
-                className="w-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold"
+                isLoading={loading}
+                className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold min-h-[44px]"
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
-                Initiate Shopify OAuth
+                Connect Store
               </Button>
-            </form>
-          ) : (
-            <form onSubmit={handleConnectCustomStore} className="space-y-4">
-              <Input
-                label="Store Domain"
-                placeholder="e.g. brand-name.myshopify.com"
-                value={shopDomain}
-                onChange={(e) => setShopDomain(e.target.value)}
-                required
-              />
+            </div>
+          </form>
 
-              <Input
-                label="Admin API Access Token"
-                type="password"
-                placeholder="shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                value={accessToken}
-                onChange={(e) => setAccessToken(e.target.value)}
-                required
-              />
+          {/* SETUP-HELP SECTION: Separated Section Serving Two Audiences */}
+          <div className="pt-5 border-t border-[var(--border-subtle)] space-y-3.5">
+            <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
+              <HelpCircle className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+              Connection Assistance
+            </h4>
 
-              <div className="grid grid-cols-2 gap-3">
-                <Input
-                  label="API Key (Optional)"
-                  placeholder="App Client ID"
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                />
-                <Input
-                  label="API Secret (Optional)"
-                  type="password"
-                  placeholder="App Secret"
-                  value={apiSecret}
-                  onChange={(e) => setApiSecret(e.target.value)}
-                />
+            {/* Option A: Contact Provider */}
+            <div className="p-3.5 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] space-y-1.5">
+              <span className="text-xs font-semibold text-[var(--text-primary)] block">
+                Store Owner or Merchant
+              </span>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Need help connecting your store? Contact your service provider or platform administrator to obtain the correct connection details and required permissions.
+              </p>
+            </div>
+
+            {/* Option B: Developer Setup Guide */}
+            <div className="p-3.5 rounded-xl bg-[var(--primary-tint)]/20 border border-[var(--primary)]/20 flex items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Code2 className="w-3.5 h-3.5 text-[var(--primary)]" />
+                  Are you a developer?
+                </span>
+                <p className="text-[11px] text-[var(--text-secondary)]">
+                  Step-by-step walkthrough to create your app, configure scopes, and set redirect URIs.
+                </p>
               </div>
-
-              <div className="p-3 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)] space-y-1">
-                <p className="font-semibold text-[var(--text-secondary)]">Required Scopes:</p>
-                <p>read_products, write_products, read_orders, read_inventory</p>
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-3">
-                <Button type="button" variant="outline" size="md" onClick={onClose}>
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  isLoading={loading}
-                  className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold"
-                >
-                  Verify & Connect
-                </Button>
-              </div>
-            </form>
-          )}
+              <button
+                type="button"
+                onClick={handleNavigateToGuide}
+                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--primary)] hover:underline min-h-[44px] px-2 py-1"
+              >
+                <span>Learn how to create and configure your app</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
-

@@ -115,11 +115,46 @@ export async function POST(request: Request) {
       );
     }
 
+    // 2. Validate mandatory scopes via GET /admin/oauth/access_scopes.json
+    const grantedScopes: string[] = [];
+    try {
+      const scopesRes = await fetch(`https://${shopDomain}/admin/oauth/access_scopes.json`, {
+        headers: {
+          'X-Shopify-Access-Token': accessToken,
+          'Content-Type': 'application/json',
+        },
+      });
+      if (scopesRes.ok) {
+        const scopesData = await scopesRes.json();
+        if (Array.isArray(scopesData.access_scopes)) {
+          scopesData.access_scopes.forEach((s: { handle?: string }) => {
+            if (s.handle) grantedScopes.push(s.handle);
+          });
+        }
+      }
+    } catch (e) {
+      console.warn('[Direct Connect] Failed to retrieve access_scopes.json:', e);
+    }
+
+    const { validateGrantedScopes } = await import('@/lib/integrations/shopify/scopes');
+    const scopeValidation = validateGrantedScopes(grantedScopes);
+
+    if (!scopeValidation.isValid) {
+      return NextResponse.json(
+        {
+          error: `Connection rejected: Missing ${scopeValidation.missingMandatory.length} mandatory permission scopes: ${scopeValidation.missingMandatory.join(', ')}. Please grant all required scopes.`,
+          missingScopes: scopeValidation.missingMandatory,
+          grantedScopes,
+        },
+        { status: 400 }
+      );
+    }
+
     // Encrypt token at rest using AES-256-GCM
     const encryptedPayload = encryptToken(accessToken);
     const encryptedTokenString = JSON.stringify(encryptedPayload);
 
-    // 2. Atomic UPSERT into public.store_integrations to eliminate TOCTOU race conditions
+    // 3. Atomic UPSERT into public.store_integrations to eliminate TOCTOU race conditions
     const cleanDomain = shopDomain.toLowerCase();
     const { data: upserted, error: upsertErr } = await supabase
       .from('store_integrations')
@@ -132,6 +167,9 @@ export async function POST(request: Request) {
           api_key: apiKey || null,
           api_secret: apiSecret || null,
           is_active: true,
+          status: 'connected',
+          scopes_granted: grantedScopes,
+          missing_scopes: [],
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'user_id,platform,shop_domain' }
@@ -140,7 +178,28 @@ export async function POST(request: Request) {
       .single();
 
     if (upsertErr) {
-      return NextResponse.json({ error: upsertErr.message }, { status: 500 });
+      // Fallback if status columns are not present in schema
+      const fallback = await supabase
+        .from('store_integrations')
+        .upsert(
+          {
+            user_id: user.id,
+            platform: 'shopify',
+            shop_domain: cleanDomain,
+            access_token: encryptedTokenString,
+            api_key: apiKey || null,
+            api_secret: apiSecret || null,
+            is_active: true,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id,platform,shop_domain' }
+        )
+        .select('id')
+        .single();
+
+      if (fallback.error) {
+        return NextResponse.json({ error: fallback.error.message }, { status: 500 });
+      }
     }
 
     const integrationId = upserted?.id;

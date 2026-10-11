@@ -9,6 +9,23 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-11 (11:10 IST)
+
+### Added
+* **Shopify Scope Manifest & Validation Engine (`src/lib/integrations/shopify/scopes.ts`):** Established single source of truth containing 147 verified scopes (reconciling 139–160 scope discussion range), 20 mandatory operational scopes, and pure set-based validation `validateGrantedScopes()`.
+* **Developer Setup Walkthrough (`/dashboard/integrations/developer-guide`):** Authored dedicated 7-step guide explaining Shopify Partners app creation, credentials extraction, mandatory scope configuration, callback URLs, and troubleshooting.
+* **Scope Verification API (`/api/integrations/shopify/verify-scopes`):** Created real-time scope auditing endpoint querying live Shopify Admin GraphQL API and updating store health state.
+* **Automated Scope Test Suite (`src/lib/integrations/shopify/__tests__/scopes.test.ts`):** 12 comprehensive unit tests covering 147-count reconciliation, set-difference verification, count spoofing rejection, and SSRF domain normalization.
+* **Database Migration DDL (`20261011_shopify_scopes_and_connection_states.sql`):** Added `status`, `scopes_granted`, and `missing_scopes` columns to `store_integrations`.
+
+### Changed
+* **Simplified Merchant Connection Modal (`connect-shopify-modal.tsx`):** Eliminated obsolete dual-tab linking UI. Streamlined standard form strictly to 3 fields: `Store Domain`, `Client ID`, and `Client API` (masked secret). Added merchant provider notice (Option A) and developer walkthrough link (Option B).
+* **Hardened OAuth Handshake (`/api/auth/shopify`, `/api/auth/shopify/callback`):** Shifted initiation to HTTPS POST body payload. Mandated set-based scope validation upon callback token exchange; incomplete stores are flagged `status: 'incomplete_scopes'` and deactivated.
+* **Integrations Dashboard (`/dashboard/integrations`):** Added live scope coverage badges, incomplete permission warning banners with expandable missing scope tags, and one-click re-verification triggers.
+* **Direct Connect & Webhook Sync:** Updated `/api/integrations/shopify/connect` and `/api/webhooks/shopify` to enforce mandatory scopes and react immediately to permission revocations.
+
+---
+
 ## 2026-10-09 (10:15 IST)
 
 ### Design System & Frontend Polish

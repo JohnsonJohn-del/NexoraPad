@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Blocks,
   ShoppingBag,
@@ -10,16 +11,21 @@ import {
   Trash2,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
   Plus,
   Radio,
   Clock,
   Layers,
   ArrowUpRight,
   ShieldCheck,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { ConnectShopifyModal } from '@/components/dashboard/modals/connect-shopify-modal';
@@ -29,6 +35,9 @@ interface StoreIntegration {
   platform: string;
   shop_domain: string;
   is_active: boolean;
+  status?: string;
+  scopes_granted?: string[];
+  missing_scopes?: string[];
   last_synced_at: string | null;
   created_at: string;
 }
@@ -38,26 +47,51 @@ export default function IntegrationsPage({
 }: {
   onOpenMobileSidebar?: () => void;
 }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { showToast } = useToast();
 
   const [integrations, setIntegrations] = useState<StoreIntegration[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncingStore, setSyncingStore] = useState<string | null>(null);
+  const [verifyingStore, setVerifyingStore] = useState<string | null>(null);
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
+
+  // Incomplete scope banner state
+  const [incompleteScopeError, setIncompleteScopeError] = useState<{
+    shop: string;
+    missing: string[];
+  } | null>(null);
+  const [showMissingDetails, setShowMissingDetails] = useState(false);
 
   // Check query params for OAuth success or errors
   useEffect(() => {
     const connected = searchParams.get('connected');
     const shop = searchParams.get('shop');
+    const scopes = searchParams.get('scopes');
     const error = searchParams.get('error');
+    const missing = searchParams.get('missing');
 
     if (connected === 'shopify') {
       showToast(
-        'Shopify Connected!',
+        'Shopify Connected & Authorized!',
         'success',
-        `Successfully linked ${shop || 'storefront'} via official Shopify App OAuth.`
+        `Successfully linked ${shop || 'storefront'} with ${scopes || 'all'} verified permissions.`
       );
+      setIncompleteScopeError(null);
+    } else if (error === 'incomplete_scopes') {
+      const missingList = missing ? missing.split(',').filter(Boolean) : [];
+      setIncompleteScopeError({
+        shop: shop || 'your Shopify store',
+        missing: missingList,
+      });
+      showToast(
+        'Permission Verification Incomplete',
+        'error',
+        `The store could not be connected because ${missingList.length} mandatory permission scopes were not granted.`
+      );
+    } else if (error === 'access_denied') {
+      showToast('Authorization Cancelled', 'info', 'Shopify installation was cancelled by the user.');
     } else if (error) {
       showToast('Connection Error', 'error', decodeURIComponent(error));
     }
@@ -112,6 +146,38 @@ export default function IntegrationsPage({
     }
   };
 
+  const handleVerifyScopes = async (shopDomain: string) => {
+    try {
+      setVerifyingStore(shopDomain);
+      const res = await fetch('/api/integrations/shopify/verify-scopes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ shopDomain }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to verify scopes');
+
+      if (data.isValid) {
+        showToast(
+          'Scopes Verified',
+          'success',
+          `All ${data.grantedMandatoryCount}/${data.mandatoryTotal} mandatory permissions active (${data.totalGranted} total granted).`
+        );
+      } else {
+        showToast(
+          'Missing Permissions',
+          'error',
+          `${data.missingMandatory?.length || 0} mandatory scopes missing. Reauthorization required.`
+        );
+      }
+      fetchIntegrations();
+    } catch (err: any) {
+      showToast('Scope Verification Failed', 'error', err?.message);
+    } finally {
+      setVerifyingStore(null);
+    }
+  };
+
   const handleDisconnect = async (shopDomain: string) => {
     if (!confirm(`Are you sure you want to disconnect ${shopDomain}? Background synchronization will be paused.`)) {
       return;
@@ -139,18 +205,91 @@ export default function IntegrationsPage({
         subtitle="Connect external commerce channels, marketing platforms, and logistics partners to aggregate real-time intelligence."
         onOpenMobileSidebar={onOpenMobileSidebar || (() => {})}
         action={
-          <Button
-            onClick={() => setIsConnectModalOpen(true)}
-            size="md"
-            className="bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Connect Storefront
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => router.push('/dashboard/integrations/developer-guide')}
+              className="gap-1.5 text-xs"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Developer Guide
+            </Button>
+            <Button
+              onClick={() => setIsConnectModalOpen(true)}
+              size="md"
+              className="bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] gap-2 font-bold"
+            >
+              <Plus className="w-4 h-4" />
+              Connect Storefront
+            </Button>
+          </div>
         }
       />
 
       <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto w-full pb-16">
+        {/* INCOMPLETE SCOPES NOTIFICATION BANNER */}
+        {incompleteScopeError && (
+          <div className="p-5 rounded-2xl bg-[var(--status-error-bg)] border border-[var(--status-error-border)] space-y-3">
+            <div className="flex items-start justify-between">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-[var(--status-error-text)] shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-bold text-[var(--status-error-text)]">
+                    Connection Incomplete: Mandatory Permissions Missing
+                  </h3>
+                  <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">
+                    NexoraPad rejected the connection for <strong>{incompleteScopeError.shop}</strong> because required access scopes were not granted during installation. Missing permissions prevent revenue, COGS, orders, and stock reconciliation.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowMissingDetails(!showMissingDetails)}
+                  className="text-xs h-8"
+                >
+                  {showMissingDetails ? 'Hide Details' : `View Missing (${incompleteScopeError.missing.length})`}
+                  {showMissingDetails ? <ChevronUp className="w-3.5 h-3.5 ml-1" /> : <ChevronDown className="w-3.5 h-3.5 ml-1" />}
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => setIsConnectModalOpen(true)}
+                  className="bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] text-xs h-8 font-bold"
+                >
+                  Reauthorize Store
+                </Button>
+              </div>
+            </div>
+
+            {showMissingDetails && (
+              <div className="pt-2 border-t border-[var(--status-error-border)]/40 space-y-2">
+                <span className="text-[11px] font-bold text-[var(--text-primary)] block">
+                  Missing Mandatory Scopes:
+                </span>
+                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto font-mono text-[11px]">
+                  {incompleteScopeError.missing.map((handle) => (
+                    <span
+                      key={handle}
+                      className="px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--status-error-border)] text-[var(--status-error-text)]"
+                    >
+                      {handle}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-[11px] text-[var(--text-muted)] pt-1">
+                  Ensure these scopes are enabled in your Shopify Partner Dashboard or <code>shopify.app.toml</code> file before reauthorizing. Refer to the{' '}
+                  <Link href="/dashboard/integrations/developer-guide" className="text-[var(--primary)] underline font-semibold">
+                    Developer Setup Guide
+                  </Link>.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* SECTION 1: ACTIVE CONNECTED PLATFORMS */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -189,12 +328,12 @@ export default function IntegrationsPage({
                           </h3>
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--status-success-bg)] text-[var(--status-success-text)] border border-[var(--status-success-border)]">
                             <CheckCircle2 className="w-3 h-3" />
-                            Connected
+                            Connected & Authorized
                           </span>
                         </div>
                         <p className="text-xs text-[var(--text-secondary)] mt-0.5 flex items-center gap-1">
                           <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
-                          Shopify App OAuth 2.0 • 13 Scopes Verified
+                          <span>Shopify App OAuth 2.0 • 20 Mandatory Scopes Verified</span>
                         </p>
                       </div>
                     </div>
@@ -203,7 +342,7 @@ export default function IntegrationsPage({
                       href={`https://${store.shop_domain}/admin`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 transition-colors"
+                      className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                     >
                       Admin <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
@@ -230,6 +369,20 @@ export default function IntegrationsPage({
                       <Button
                         size="sm"
                         variant="outline"
+                        disabled={verifyingStore === store.shop_domain}
+                        onClick={() => handleVerifyScopes(store.shop_domain)}
+                        className="h-8 px-2.5 text-xs gap-1.5"
+                      >
+                        <ShieldCheck
+                          className={`w-3.5 h-3.5 ${
+                            verifyingStore === store.shop_domain ? 'animate-spin' : ''
+                          }`}
+                        />
+                        Verify Scopes
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
                         disabled={syncingStore === store.shop_domain}
                         onClick={() => handleSyncStore(store.shop_domain)}
                         className="h-8 px-2.5 text-xs gap-1.5"
@@ -246,6 +399,7 @@ export default function IntegrationsPage({
                         variant="outline"
                         onClick={() => handleDisconnect(store.shop_domain)}
                         className="h-8 px-2.5 text-xs text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
+                        aria-label="Disconnect store"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
@@ -261,15 +415,25 @@ export default function IntegrationsPage({
               </div>
               <h3 className="text-base font-semibold text-[var(--text-primary)]">No storefronts connected yet</h3>
               <p className="text-xs text-[var(--text-secondary)] max-w-sm mt-1 mb-4">
-                Connect your Shopify storefront via OAuth to automatically synchronize products, stock levels, orders, and sales telemetry into NexoraPad.
+                Connect your Shopify storefront via streamlined OAuth to synchronize products, live inventory, orders, and sales telemetry into NexoraPad.
               </p>
-              <Button
-                onClick={() => setIsConnectModalOpen(true)}
-                className="bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                Connect Shopify Store
-              </Button>
+              <div className="flex items-center gap-3">
+                <Button
+                  onClick={() => setIsConnectModalOpen(true)}
+                  className="bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] gap-2 font-bold min-h-[44px]"
+                >
+                  <Plus className="w-4 h-4" />
+                  Connect Shopify Store
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => router.push('/dashboard/integrations/developer-guide')}
+                  className="min-h-[44px] text-xs gap-1.5"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Developer Setup Guide
+                </Button>
+              </div>
             </Card>
           )}
         </div>
@@ -306,20 +470,27 @@ export default function IntegrationsPage({
                 <div>
                   <h3 className="font-semibold text-sm text-[var(--text-primary)]">Shopify Storefronts</h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-1">
-                    Bi-directional sync of product catalogs, live inventory levels, order fulfillments, and customer revenue.
+                    Bi-directional sync of product catalogs, live inventory levels, order fulfillments, and customer revenue with mandatory 20-scope verification.
                   </p>
                 </div>
               </div>
-              <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
+              <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] space-y-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setIsConnectModalOpen(true)}
-                  className="w-full text-xs gap-1.5"
+                  className="w-full text-xs gap-1.5 min-h-[44px]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {connectedShopifyStores.length > 0 ? 'Connect Another Store' : 'Connect Shopify'}
                 </Button>
+                <Link
+                  href="/dashboard/integrations/developer-guide"
+                  className="text-[11px] text-[var(--primary)] hover:underline flex items-center justify-center gap-1 font-semibold py-1 block text-center"
+                >
+                  <BookOpen className="w-3 h-3 inline mr-1" />
+                  Developer Setup Walkthrough
+                </Link>
               </div>
             </Card>
 
@@ -342,7 +513,7 @@ export default function IntegrationsPage({
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
-                <Button variant="outline" size="sm" disabled className="w-full text-xs">
+                <Button variant="outline" size="sm" disabled className="w-full text-xs min-h-[44px]">
                   In Development
                 </Button>
               </div>
@@ -367,7 +538,7 @@ export default function IntegrationsPage({
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
-                <Button variant="outline" size="sm" disabled className="w-full text-xs">
+                <Button variant="outline" size="sm" disabled className="w-full text-xs min-h-[44px]">
                   In Development
                 </Button>
               </div>
@@ -392,7 +563,7 @@ export default function IntegrationsPage({
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
-                <Button variant="outline" size="sm" disabled className="w-full text-xs">
+                <Button variant="outline" size="sm" disabled className="w-full text-xs min-h-[44px]">
                   In Development
                 </Button>
               </div>
@@ -417,7 +588,7 @@ export default function IntegrationsPage({
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
-                <Button variant="outline" size="sm" disabled className="w-full text-xs">
+                <Button variant="outline" size="sm" disabled className="w-full text-xs min-h-[44px]">
                   In Development
                 </Button>
               </div>
@@ -426,7 +597,7 @@ export default function IntegrationsPage({
         </div>
       </div>
 
-      {/* Connect Storefront Modal */}
+      {/* Connect Storefront Modal: 3 Fields Only */}
       <ConnectShopifyModal
         isOpen={isConnectModalOpen}
         onClose={() => setIsConnectModalOpen(false)}

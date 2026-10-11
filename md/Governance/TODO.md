@@ -27,6 +27,7 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **AUDIT-01:** Comprehensive security & architecture audits across 38 domains in `md/Skill-Audits/`.
 - [x] **AUDIT-02:** Frontend skill audits (`/motion`, `/design-system`, `/design-taste-frontend`, `impeccable` Pass 1 & Pass 2 in `md/Skill-Audits/039-042`).
 - [x] **DESIGN-01:** Impeccable Design System Loop 1 & Loop 2 remediations (touch targets, tokens, dark mode parity, motion modernization, 25 routes clean).
+- [x] **INTEG-04:** Shopify connection simplification (3 fields), redundant UI elimination, Developer Setup Walkthrough (`/dashboard/integrations/developer-guide`), 147-scope reconciliation, and mandatory set-based scope validation (ADR-018).
 - [ ] **INTEG-02:** Build Shopify Webhook Ingestion Route Handlers (`/api/webhooks/shopify/orders-create`, `/api/webhooks/shopify/orders-updated`) with HMAC SHA256 verification.
 
 

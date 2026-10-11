@@ -52,6 +52,15 @@ export async function POST(request: Request) {
     }
 
     const integration = integrations[0];
+    if (integration.status === 'incomplete_scopes') {
+      return NextResponse.json(
+        {
+          error:
+            'Cannot synchronize store: Mandatory permissions incomplete. Please reauthorize the app in Integrations settings.',
+        },
+        { status: 403 }
+      );
+    }
     shopDomain = integration.shop_domain;
     let accessToken = integration.access_token;
     const integrationId = integration.id;
