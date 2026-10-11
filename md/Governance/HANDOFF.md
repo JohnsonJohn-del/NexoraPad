@@ -24,10 +24,17 @@
    - Moved `/api/` and `/auth/callback` path checks to the very beginning of `updateSession`.
    - Added `isValidUrl()` validation for `SUPABASE_CONFIG.url` and checked `SUPABASE_CONFIG.anonKey`. If missing, logs an actionable warning and allows the request to continue gracefully.
    - Isolated Supabase `auth.getUser()` and `profiles` database lookups with targeted `try / catch` blocks.
-3. **Build & Test Validation:**
-   - `npm test`: 12 passed, 0 failed.
-   - `npm run lint`: 0 errors.
-   - `npm run build`: Compiled all 27 Next.js routes with exit code 0.
+3. **Vercel CLI & API Automation:**
+   - Linked project `nexorapad` (`prj_dDgjgUM591hVdDH7ScAHRPfzS48x`, team `team_1RcZiK2yJbDwWqRf228mrxhu`) via Vercel CLI 62.7.0.
+   - Identified that `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_APP_URL`, and `NEXT_PUBLIC_APP_NAME` in Vercel project settings were populated with empty strings (`""`).
+   - Patched Vercel project environment variables via Vercel API with active Supabase production credentials and URL (`https://slivwfvsnchqdumljppj.supabase.co`).
+   - Updated `src/lib/supabase/config.ts` to automatically fall back to `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+   - Executed production deployment via `vercel deploy --prod --yes` (Deployment `dpl_63MzkQUpi5WAhxfUNGFhyNvknmgq`).
+4. **Live Verification in Region `bom1`:**
+   - Tested `https://nexorapad.vercel.app` via `vercel curl` -> Returned `HTTP/1.1 200 OK`.
+   - Tested `/login` -> Returned `HTTP/1.1 200 OK`.
+   - Tested protected `/dashboard` -> Returned `HTTP/1.1 307 Temporary Redirect` to `/login`.
+   - Confirmed 0 middleware invocation failures across all endpoints.
 
 ---
 
