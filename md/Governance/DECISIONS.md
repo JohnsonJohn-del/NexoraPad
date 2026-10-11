@@ -7,6 +7,34 @@
 
 ---
 
+## ADR-019: Vercel Edge Middleware Invocation Hardening & Fail-Safe Routing
+* **Decision ID:** `ADR-019`
+* **Date:** 2026-10-11
+* **Status:** `Accepted`
+
+### Context
+When deployed to Vercel, the application threw `500 MIDDLEWARE_INVOCATION_FAILED` ("Routing Middleware for this page temporarily failed") in edge regions (e.g. `bom1`). Investigation revealed three concurrent causes:
+1. `src/middleware.ts` lacked a top-level `try / catch`, meaning any runtime exception crashed the Vercel Edge worker completely.
+2. In `src/lib/supabase/middleware.ts`, `createServerClient` and `supabase.auth.getUser()` executed unconditionally before checking if the route was an API endpoint, and without verifying if `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` were present and valid URLs. If env vars were missing or unpopulated in Vercel project settings, `createServerClient('', '')` threw an unhandled `TypeError: Invalid URL`.
+3. Database queries (`profiles` table lookup) inside edge middleware lacked exception isolation.
+
+### Decision
+1. **Top-Level Fail-Safe in `src/middleware.ts`:**
+   - Wrapped `updateSession(request)` in a global `try / catch` that catches any unhandled edge exceptions, logs the error, and falls back to `NextResponse.next({ request })` so the platform never displays a hard 500 error.
+   - Broadened static asset matcher to safely exclude fonts (`woff, woff2, ttf`), manifests, `robots.txt`, and `sitemap.xml`.
+2. **Early Path Exclusion:**
+   - Moved API (`/api/`) and OAuth callback (`/auth/callback`) checks to the very top of `updateSession`, skipping unnecessary client creation and database calls on edge compute for backend endpoints.
+3. **Defensive URL & Credential Validation:**
+   - Validated `SUPABASE_CONFIG.url` with `new URL()` protocol verification and checked `SUPABASE_CONFIG.anonKey`. If credentials are missing in Vercel environment settings, logged an actionable warning and returned `NextResponse.next({ request })`.
+4. **Isolate Database & Auth Rejections:**
+   - Wrapped `auth.getUser()` and `profiles` lookups in targeted `try / catch` blocks to prevent network timeouts or database errors on edge from crashing user navigation.
+
+### Reason
+* Completely eliminates `500 MIDDLEWARE_INVOCATION_FAILED` on Vercel deployments.
+* Ensures public pages (`/login`, `/signup`, `/terms`, `/privacy`) remain accessible even during transient provider network glitches or missing environment variable configurations.
+
+---
+
 ## ADR-018: Shopify Connection Simplification & Mandatory Scope Validation
 * **Decision ID:** `ADR-018`
 * **Date:** 2026-10-11

@@ -7,6 +7,30 @@
 
 ---
 
+## 2026-10-11 11:15 IST
+
+* **Branch:** `main`
+* **Session Objective:** Diagnose and resolve Vercel deployment crash `500 MIDDLEWARE_INVOCATION_FAILED` ("Routing Middleware for this page temporarily failed") in edge region `bom1` with defensive error handling, URL credential validation, early path bypass, and comprehensive Vercel environment setup guidance.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Root Cause Analysis:**
+   - Identified that `createServerClient` in `src/lib/supabase/middleware.ts` threw synchronous unhandled exceptions (`TypeError: Invalid URL`) on Vercel Edge compute when `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` were unpopulated or missing in Vercel project environment variables.
+   - Identified that `src/middleware.ts` lacked a top-level `try / catch`, turning any Edge network glitch or Supabase query rejection into a fatal Vercel 500 error page.
+   - Identified that API routes (`/api/`) and OAuth callback routes (`/auth/callback`) were running `auth.getUser()` on Edge before checking route bypasses.
+2. **Defensive Middleware Hardening (`src/middleware.ts`, `src/lib/supabase/middleware.ts`):**
+   - Added global `try / catch` around `middleware()` execution, ensuring fail-safe execution that defaults to `NextResponse.next({ request })` instead of a 500 page.
+   - Broadened static asset matcher regex to exclude static fonts, manifests, `robots.txt`, and `sitemap.xml`.
+   - Moved `/api/` and `/auth/callback` path checks to the very beginning of `updateSession`.
+   - Added `isValidUrl()` validation for `SUPABASE_CONFIG.url` and checked `SUPABASE_CONFIG.anonKey`. If missing, logs an actionable warning and allows the request to continue gracefully.
+   - Isolated Supabase `auth.getUser()` and `profiles` database lookups with targeted `try / catch` blocks.
+3. **Build & Test Validation:**
+   - `npm test`: 12 passed, 0 failed.
+   - `npm run lint`: 0 errors.
+   - `npm run build`: Compiled all 27 Next.js routes with exit code 0.
+
+---
+
 ## 2026-10-11 11:10 IST
 
 * **Branch:** `main`

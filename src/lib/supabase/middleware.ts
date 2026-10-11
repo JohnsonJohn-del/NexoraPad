@@ -13,50 +13,80 @@ import { SUPABASE_CONFIG } from './config';
  * before any page payload is served to the client.
  */
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  // 1. Skip middleware authorization immediately on webhook endpoints, API routes, and OAuth callbacks
+  if (
+    pathname.startsWith('/api') ||
+    pathname.startsWith('/auth/callback')
+  ) {
+    return NextResponse.next({ request });
+  }
+
+  // 2. Validate Supabase environment credentials before client initialization
+  const isValidUrl = (url?: string): boolean => {
+    if (!url || typeof url !== 'string') return false;
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  };
+
+  if (!isValidUrl(SUPABASE_CONFIG.url) || !SUPABASE_CONFIG.anonKey) {
+    console.warn(
+      '[Middleware Warning] NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY is missing or invalid in environment. Skipping session validation to prevent 500 MIDDLEWARE_INVOCATION_FAILED crash.'
+    );
+    // Allow public pages and requests to proceed gracefully
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
-
-  const supabase = createServerClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        supabaseResponse = NextResponse.next({
-          request,
-        });
-        cookiesToSet.forEach(({ name, value, options }) =>
-          supabaseResponse.cookies.set(name, value, options)
-        );
-      },
-    },
-  });
-
-  // Verify authenticated user from token
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const pathname = request.nextUrl.pathname;
 
   // Helper to create redirect response while preserving all refreshed auth cookies
   const createRedirect = (destination: string) => {
     const redirectUrl = new URL(destination, request.url);
     const redirectResponse = NextResponse.redirect(redirectUrl);
-    supabaseResponse.cookies.getAll().forEach((cookie) => {
-      redirectResponse.cookies.set(cookie.name, cookie.value);
-    });
+    try {
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie.name, cookie.value);
+      });
+    } catch {
+      // Ignore cookie transfer errors on redirect
+    }
     return redirectResponse;
   };
 
-  // Skip middleware authorization on webhook endpoints, API routes, and OAuth callbacks
-  if (
-    pathname.startsWith('/api') ||
-    pathname.startsWith('/auth/callback')
-  ) {
-    return supabaseResponse;
+  let user = null;
+  let supabase = null;
+
+  try {
+    supabase = createServerClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          supabaseResponse = NextResponse.next({
+            request,
+          });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          );
+        },
+      },
+    });
+
+    // Verify authenticated user from token safely
+    const userRes = await supabase.auth.getUser();
+    user = userRes.data?.user || null;
+  } catch (authError) {
+    console.warn('[Middleware Warning] Error during Supabase auth.getUser() call:', authError);
+    user = null;
   }
 
   // --------------------------------------------------------------------------
@@ -73,7 +103,7 @@ export async function updateSession(request: NextRequest) {
       return createRedirect('/login');
     }
 
-    // Allow unauthenticated access to public routes (/login, /signup, /forgot-password, /reset-password, /)
+    // Allow unauthenticated access to public routes (/login, /signup, /forgot-password, /reset-password, /, /terms, /privacy)
     return supabaseResponse;
   }
 
@@ -83,15 +113,19 @@ export async function updateSession(request: NextRequest) {
 
   // 1. Resolve onboarding status: check metadata first, fallback to profiles query
   let isOnboarded = user.user_metadata?.onboarding_status === 'completed';
-  if (!isOnboarded) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('onboarding_status')
-      .eq('id', user.id)
-      .maybeSingle();
+  if (!isOnboarded && supabase) {
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('onboarding_status')
+        .eq('id', user.id)
+        .maybeSingle();
 
-    if (profile?.onboarding_status === 'completed') {
-      isOnboarded = true;
+      if (profile?.onboarding_status === 'completed') {
+        isOnboarded = true;
+      }
+    } catch (profileError) {
+      console.warn('[Middleware Warning] Error querying profiles in middleware:', profileError);
     }
   }
 

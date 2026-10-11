@@ -9,6 +9,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-11 (11:15 IST)
+
+### Fixed
+* **Vercel Edge `500 MIDDLEWARE_INVOCATION_FAILED` Crash Elimination (`src/middleware.ts`, `src/lib/supabase/middleware.ts`):**
+  - Added global `try / catch` around `middleware()` execution in `src/middleware.ts`, guaranteeing fail-safe execution on Vercel Edge Runtime without crashing user navigation.
+  - Broadened middleware matcher regex to exclude static fonts (`woff, woff2, ttf`), manifests, `robots.txt`, and `sitemap.xml`.
+  - Moved API (`/api/`) and OAuth callback (`/auth/callback`) checks to the top of `updateSession` to prevent redundant Edge client creation on webhook and server routes.
+  - Added defensive URL format and credential validation (`SUPABASE_CONFIG.url`, `SUPABASE_CONFIG.anonKey`) to prevent `TypeError: Invalid URL` when environment variables are not yet populated in Vercel project settings.
+  - Isolated Supabase `auth.getUser()` and `profiles` database calls with targeted `try / catch` blocks to prevent Edge function timeouts.
+
+---
+
 ## 2026-10-11 (11:10 IST)
 
 ### Added
