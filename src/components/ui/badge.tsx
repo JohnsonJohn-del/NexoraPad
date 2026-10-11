@@ -18,15 +18,15 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variantStyles = {
-    success: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--status-success-text)] border-[var(--status-success-border)]',
-    warning: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]',
-    error: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--status-error-text)] border-[var(--status-error-border)]',
-    neutral: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
-    info: 'bg-white dark:bg-[var(--bg-surface)] text-[var(--primary)] border-[var(--border-subtle)]',
+    success: 'bg-[var(--primary-tint)] text-[var(--primary)] border-[var(--status-success-border)]',
+    warning: 'bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]',
+    error: 'bg-[var(--status-error-bg)] text-[var(--status-error-text)] border-[var(--status-error-border)]',
+    neutral: 'bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+    info: 'bg-[var(--primary-tint)] text-[var(--primary)] border-[var(--status-success-border)]',
   };
 
   const dotStyles = {
-    success: 'bg-[var(--status-success-text)]',
+    success: 'bg-[var(--primary)]',
     warning: 'bg-[var(--status-warning-text)]',
     error: 'bg-[var(--status-error-text)]',
     neutral: 'bg-[var(--text-muted)]',
@@ -34,14 +34,14 @@ export function Badge({
   };
 
   const sizeStyles = {
-    sm: 'text-[11px] px-2 py-0.5 font-semibold tracking-wide',
-    md: 'text-xs px-2.5 py-1 font-medium',
+    sm: 'text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold tracking-tight',
+    md: 'text-[11px] font-mono px-2.5 py-0.5 rounded-md font-semibold tracking-tight',
   };
 
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-[var(--radius-full)] border select-none',
+        'inline-flex items-center gap-1.5 rounded-md border select-none',
         variantStyles[variant],
         sizeStyles[size],
         className

@@ -39,24 +39,24 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
               <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
                 True Net Profit
               </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] shadow-2xs">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[var(--primary-tint)] text-[var(--primary)] font-semibold border border-[var(--status-success-border)]">
                 Calibrated
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               {metrics.netMarginPercentage > 0 ? (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 shadow-2xs">
-                  <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
+                  <TrendingUp className="w-3 h-3 text-[var(--primary)]" />
                   +{metrics.netMarginPercentage.toFixed(1)}% Margin
                 </span>
               ) : metrics.netMarginPercentage < 0 ? (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-700 shadow-2xs">
-                  <TrendingDown className="w-3.5 h-3.5 text-rose-600" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--status-error-bg)] text-[var(--status-error-text)] border border-[var(--status-error-border)]">
+                  <TrendingDown className="w-3 h-3 text-[var(--status-error-text)]" />
                   {metrics.netMarginPercentage.toFixed(1)}% Margin
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)] shadow-2xs">
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
                   0.0% Margin
                 </span>
               )}
@@ -184,7 +184,7 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span className="truncate">Gross Sales − COGS − Ad Spend − Logistics</span>
             </div>
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400 shrink-0 text-[10px] sm:text-[11px]">
+            <span className="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)] shrink-0">
               100% Normalized
             </span>
           </div>
@@ -242,10 +242,10 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
             </span>
             {metrics.blendedRoas > 0 && (
               <span
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] shadow-2xs ${
+                className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border ${
                   metrics.blendedRoas >= metrics.breakEvenRoas
-                    ? 'text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700'
-                    : 'text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700'
+                    ? 'bg-[var(--primary-tint)] text-[var(--primary)] border-[var(--status-success-border)]'
+                    : 'bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]'
                 }`}
               >
                 {metrics.blendedRoas >= metrics.breakEvenRoas ? 'Profitable' : 'Below Target'}
@@ -277,12 +277,12 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
             </span>
           </div>
           <span
-            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] shadow-2xs ${
+            className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border ${
               metrics.rtoBleedRate > 15
-                ? 'text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-700'
+                ? 'bg-[var(--status-error-bg)] text-[var(--status-error-text)] border-[var(--status-error-border)]'
                 : metrics.rtoBleedRate > 0
-                ? 'text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700'
-                : 'text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700'
+                ? 'bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]'
+                : 'bg-[var(--primary-tint)] text-[var(--primary)] border-[var(--status-success-border)]'
             }`}
           >
             {metrics.rtoBleedRate > 15
@@ -335,17 +335,17 @@ export function MetricsBentoGrid({ metrics }: MetricsBentoGridProps) {
             </span>
           </div>
           {metrics.criticalStockoutsCount > 0 ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-700 shadow-2xs">
-              <AlertTriangle className="w-3 h-3 text-rose-600" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--status-error-bg)] text-[var(--status-error-text)] border border-[var(--status-error-border)]">
+              <AlertTriangle className="w-3 h-3 text-[var(--status-error-text)]" />
               {metrics.criticalStockoutsCount} Critical Stockout{metrics.criticalStockoutsCount > 1 ? 's' : ''}
             </span>
           ) : metrics.lowStockCount > 0 ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs">
-              <AlertTriangle className="w-3 h-3 text-amber-600" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border border-[var(--status-warning-border)]">
+              <AlertTriangle className="w-3 h-3 text-[var(--status-warning-text)]" />
               {metrics.lowStockCount} Low Stock
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-[var(--bg-surface)] text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 shadow-2xs">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]">
               Stock Levels Optimal
             </span>
           )}

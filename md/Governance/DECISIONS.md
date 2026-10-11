@@ -7,6 +7,26 @@
 
 ---
 
+## ADR-025: Harmonization of Metric Badges with Live Normalization Squircle Reference
+* **Decision ID:** `ADR-025`
+* **Date:** 2026-10-11
+* **Status:** `Accepted`
+
+### Context
+Merchants and users identified visual inconsistency across status pills and KPI badges. Generic stadium pills (`rounded-full`) or muddy greyish backgrounds did not match the polished look of the platform. A direct design reference (`media_1791732494920_7b5997da.jpg`) was designated as the ideal pattern, which is the `Live Normalization` badge from the `Unified Commerce Intelligence Engine`.
+
+### Decision
+1. **Geometry & Typography:**
+   - Standardize all status badges and metric pills on squircle corners (`rounded-md`), compact padding (`px-2 py-0.5`), and JetBrains Mono typography (`font-mono text-[10px]` or `text-[11px]` with `font-semibold` or `font-bold` and `tracking-tight`).
+2. **Semantic Token Palette:**
+   - **Success / Normalized:** Background `var(--primary-tint)` (`#F1F8F5`), text `var(--primary)` (`#008060`), border `var(--status-success-border)` (`#AEE9D1`).
+   - **Warning:** Background `var(--status-warning-bg)` (`#FFF8E7`), text `var(--status-warning-text)` (`#916A00`), border `var(--status-warning-border)` (`#FFD79D`).
+   - **Error / Stockout:** Background `var(--status-error-bg)` (`#FFF4F4`), text `var(--status-error-text)` (`#D72C0D`), border `var(--status-error-border)` (`#FED3D1`).
+3. **Application:**
+   - Applied globally in `src/components/ui/badge.tsx`, `metrics-bento-grid.tsx`, `dashboard-sidebar.tsx`, and `preview/dashboard/page.tsx`.
+
+---
+
 ## ADR-024: Editorial Fintech Metric Bento Grid Redesign & Responsive Architecture
 * **Decision ID:** `ADR-024`
 * **Date:** 2026-10-11

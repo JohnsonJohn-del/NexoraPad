@@ -563,16 +563,16 @@ export function DashboardSidebar({
                         {item.tag && (
                           <span
                             className={cn(
-                              'text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 tracking-tight',
+                              'text-[9px] font-mono font-bold px-1.5 py-0.2 rounded shrink-0 tracking-tight',
                               isActive
                                 ? 'bg-white/20 text-white'
-                                : item.tag === 'LIVE'
-                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                : item.tag === 'LIVE' || item.tag === 'SYNC'
+                                ? 'bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]'
                                 : item.tag === 'STUDIO'
-                                ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400'
+                                ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
                                 : item.tag === 'GENAI'
-                                ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                                : 'bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
+                                ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                                : 'bg-white dark:bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
                             )}
                           >
                             {item.tag}

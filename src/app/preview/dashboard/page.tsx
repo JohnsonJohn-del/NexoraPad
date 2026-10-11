@@ -237,8 +237,8 @@ export default function DashboardPreviewPage() {
                   </button>
                 </div>
                 {datasetMode === 'calibrated' && (
-                  <span className="text-xs font-semibold text-emerald-500 hidden sm:flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5" /> +18.4% WoW
+                  <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)] hidden sm:inline-flex items-center gap-1">
+                    <TrendingUp className="w-3.5 h-3.5 text-[var(--primary)]" /> +18.4% WoW
                   </span>
                 )}
               </div>

@@ -9,6 +9,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-11 (21:05 IST)
+
+### Improved
+* **Harmonized Metric Badges with Live Normalization Squircle Reference (`src/components/dashboard/metrics-bento-grid.tsx`, `src/components/ui/badge.tsx`, `src/components/dashboard/dashboard-sidebar.tsx`, `src/app/preview/dashboard/page.tsx`):**
+  - Updated all dashboard KPI status badges (`Calibrated`, `+39.3% Margin`, `100% Normalized`, `Profitable`, `8.4% RTO Rate`, `1 Critical Stockout`, `+18.4% WoW`) and navigation tags to match the exact `font-mono` squircle styling from the reference `Live Normalization` badge (`media_1791732494920_7b5997da.jpg`).
+  - Standardized geometry to `font-mono text-[10px]/text-[11px] font-semibold tracking-tight px-2 py-0.5 rounded-md border`.
+  - Applied semantic pastel tint fills and matching crisp borders:
+    - Success/Normalized: `bg-[var(--primary-tint)] text-[var(--primary)] border-[var(--status-success-border)]`
+    - Warning: `bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]`
+    - Error/Stockout: `bg-[var(--status-error-bg)] text-[var(--status-error-text)] border-[var(--status-error-border)]`
+  - Replaced sidebar fallback tags with crisp white/tinted backgrounds to remove any muddy grey inner fills.
+
+---
+
 ## 2026-10-11 (20:55 IST)
 
 ### Improved
