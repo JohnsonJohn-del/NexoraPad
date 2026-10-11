@@ -9,7 +9,19 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## 2026-10-11 (19:05 IST)
+## 2026-10-11 (20:45 IST)
+
+### Improved
+* **Executive Metrics Bento Grid Polish & Editorial Fintech Redesign (`src/components/dashboard/metrics-bento-grid.tsx`):**
+  - Resolved mobile and tablet layout squishing by refactoring grid layout to `grid-cols-1 md:grid-cols-2 xl:grid-cols-4`, giving the Hero card full 2-column breathing room across tablet viewports.
+  - Added proper `p-5 sm:p-6` padding to `.double-bezel-inner`, eliminating border-slamming and cramped typography.
+  - Replaced the squashed vertical deduction text list with a structured 4-pod recessed matrix (`Gross Sales`, `− COGS`, `− Ad Spend`, `− 3PL & Fees`) with fixed truncation safeguards.
+  - Introduced a 4-color Visual Capital Allocation Progress Bar (emerald, slate, indigo, amber) depicting proportional revenue retention at a glance.
+  - Converted the cluttered multi-line formula footer into an elegant single-line ledger verification badge with `ShieldCheck` icon and `100% Normalized` indicator.
+  - Polished zero-state handling (`₹0` baseline) for newly registered merchants to eliminate awkward negative signs and broken text wrapping.
+  - Added dynamic **Live Operations** vs **New Brand (₹0)** preview toggle to `src/app/preview/dashboard/page.tsx`.
+
+---
 
 ### Added
 * **Enterprise 38-Module Sidebar Navigation & Quick Search (`src/components/dashboard/dashboard-sidebar.tsx`):**

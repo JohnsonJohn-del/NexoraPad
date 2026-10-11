@@ -22,9 +22,40 @@ import Link from 'next/link';
 
 export default function DashboardPreviewPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [datasetMode, setDatasetMode] = useState<'calibrated' | 'zero'>('calibrated');
+
+  // Zero-state baseline metrics (for brand initial onboarding / zero orders)
+  const zeroMetrics = {
+    grossRevenue: 0,
+    cogs: 0,
+    shippingFees: 0,
+    marketingSpend: 0,
+    gatewayFees: 0,
+    trueNetProfit: 0,
+    netMarginPercentage: 0,
+    blendedRoas: 0,
+    breakEvenRoas: 1.5,
+    rtoBleedRate: 0,
+    rtoRevenueBleed: 0,
+    rtoShippingBleed: 0,
+    netDeliveredRevenue: 0,
+    adSpendByPlatform: {
+      meta: 0,
+      google: 0,
+      influencer: 0,
+      other: 0,
+    },
+    totalOrders: 0,
+    activeSkus: 3,
+    lowStockCount: 0,
+    criticalStockoutsCount: 0,
+    totalStockUnits: 150,
+    skuVelocity: [],
+    hasData: true,
+  };
 
   // Representative live-reconciled metrics
-  const metrics = {
+  const calibratedMetrics = {
     grossRevenue: 1245800,
     cogs: 420000,
     shippingFees: 112500,
@@ -105,6 +136,8 @@ export default function DashboardPreviewPage() {
     hasData: true,
   };
 
+  const metrics = datasetMode === 'calibrated' ? calibratedMetrics : zeroMetrics;
+
   return (
     <div className="min-h-[100dvh] flex bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
       {/* 1. Left Nav Rail with 38 modules */}
@@ -174,13 +207,41 @@ export default function DashboardPreviewPage() {
 
           {/* 1. Asymmetric Metrics Bento Grid */}
           <section className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">
                 Calibrated Operational KPIs
               </h2>
-              <span className="text-xs font-semibold text-emerald-500 flex items-center gap-1">
-                <TrendingUp className="w-3.5 h-3.5" /> +18.4% WoW Net Margin
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="bg-[var(--bg-surface-subtle)] p-0.5 rounded-lg border border-[var(--border-subtle)] flex items-center text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setDatasetMode('calibrated')}
+                    className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                      datasetMode === 'calibrated'
+                        ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs font-semibold'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    Live Operations
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDatasetMode('zero')}
+                    className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                      datasetMode === 'zero'
+                        ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs font-semibold'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    New Brand (₹0)
+                  </button>
+                </div>
+                {datasetMode === 'calibrated' && (
+                  <span className="text-xs font-semibold text-emerald-500 hidden sm:flex items-center gap-1">
+                    <TrendingUp className="w-3.5 h-3.5" /> +18.4% WoW
+                  </span>
+                )}
+              </div>
             </div>
             <MetricsBentoGrid metrics={metrics} />
           </section>

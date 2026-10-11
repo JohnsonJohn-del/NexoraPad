@@ -38,6 +38,7 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **REGISTRY-01:** Authoritative Data-Availability & Missing Requirements Registry (`requirements-registry.ts`) and zero-fabrication banners across all operational views.
 - [x] **USERS-01:** Users & Access Control screen replica (`/dashboard/users`) matching reference design with George Kennedy as Owner and pending invitations.
 - [x] **EXP-01:** Universal CSV & Excel batch export and import APIs (`/api/etl/export`, `/api/etl/import`).
+- [x] **UI-05:** Impeccable & Frontend-Design Redesign for Executive Metrics Bento Grid (resolved mobile/tablet squishing, double-bezel padding, 4-pod deduction matrix, visual capital allocation bar, and zero-state elegance) (ADR-024).
 
 ---
 

@@ -7,7 +7,33 @@
 
 ---
 
-## ADR-023: Enterprise Sidebar Taxonomy, Full ETL Workspace Engine, and Central Requirements Registry
+## ADR-024: Editorial Fintech Metric Bento Grid Redesign & Responsive Architecture
+* **Decision ID:** `ADR-024`
+* **Date:** 2026-10-11
+* **Status:** `Accepted`
+
+### Context
+On mobile screens and tablet viewports (768px-1024px), the Executive Command Center Bento Grid exhibited severe visual bugs:
+1. The sidebar (256px) reduced available main content area at 768px to ~512px. The prior `grid-cols-4` breakpoint attempted to fit 4 columns into 512px, resulting in ~120px column widths that violently squished cards and caused broken multi-line wraps in financial numbers.
+2. The Hero Card (`True Net Profit`) lacked inner padding on `.double-bezel-inner`, forcing labels and margin badges directly against card borders.
+3. The deduction waterfall was implemented as an unframed flex column that collapsed into broken lines (`- \n Logistics: \n ₹0`).
+4. Monospace zero states (`₹0`) felt harsh, wireframed, and visually unpolished for newly onboarded merchants.
+
+### Decision
+1. **Adaptive 3-Tier Responsive Breakpoints:**
+   - Redefined Bento Grid layout: `grid-cols-1 md:grid-cols-2 xl:grid-cols-4`.
+   - On tablet (`md`), the Hero card spans both columns (`md:col-span-2`), maintaining full horizontal width (~500px) and completely preventing deduction squishing. Cards 2 and 3 form a balanced 2-column second row; Cards 4 and 5 form a balanced 2-column third row.
+   - On wide desktop (`xl`), the grid expands into a symmetrical 4-column arrangement.
+2. **Double-Bezel Inner Geometry & Micro-Typography:**
+   - Enforced explicit `p-5 sm:p-6` padding on `.double-bezel-inner`.
+   - Swapped raw monospace for modern sans tabular numerals with softened currency symbols (`₹`) and dynamic margin badges (`+X.X% Margin`, `0.0% Margin`, or loss deficits).
+3. **Structured Deduction Matrix & Visual Capital Allocation Bar:**
+   - Created a recessed 4-pod matrix (`Gross Sales`, `− COGS`, `− Ad Spend`, `− 3PL & Fees`) with fixed truncation safeguards.
+   - Added a 4-color multi-segment progress bar showing retained net profit versus cost deductions at a glance.
+4. **Clean Ledger Verification Footer:**
+   - Replaced cluttered multi-line formula text with a single-line audit verification tag: `Gross Sales − COGS − Ad Spend − Logistics` paired with a `100% Normalized` badge.
+
+---
 * **Decision ID:** `ADR-023`
 * **Date:** 2026-10-11
 * **Status:** `Accepted`
