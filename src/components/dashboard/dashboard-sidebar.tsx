@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 import {
   // Top bar & actions
@@ -466,9 +467,14 @@ export function DashboardSidebar({
       <div className="p-4 pb-3 border-b border-[var(--border-subtle)] shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--primary)] flex items-center justify-center text-white font-bold text-sm shadow-sm">
+            <motion.div
+              whileHover={{ scale: 1.08, rotate: [0, -4, 4, 0] }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+              className="w-8 h-8 rounded-xl bg-[var(--primary)] flex items-center justify-center text-white font-bold text-sm shadow-sm cursor-pointer select-none"
+            >
               N
-            </div>
+            </motion.div>
             <div className="flex flex-col">
               <span className="font-bold tracking-tight text-sm text-[var(--text-primary)] leading-tight">
                 Nexora<span className="text-[var(--primary)]">Pad</span>
@@ -479,30 +485,34 @@ export function DashboardSidebar({
             </div>
           </div>
 
-          <button
+          <motion.button
             type="button"
             onClick={onCloseMobile}
+            whileTap={{ scale: 0.92 }}
             className="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-surface-subtle)] cursor-pointer"
             aria-label="Close navigation"
           >
             <X className="w-4 h-4" />
-          </button>
+          </motion.button>
         </div>
 
         {/* Quick Search Trigger Bar */}
-        <button
+        <motion.button
           type="button"
           onClick={() => setSearchOpen(true)}
+          whileHover={{ scale: 1.01 }}
+          whileTap={{ scale: 0.98 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
           className="mt-3 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer group"
         >
           <div className="flex items-center gap-2">
             <Search className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--primary)] transition-colors" />
             <span className="text-[11px]">Quick Search...</span>
           </div>
-          <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-muted)]">
+          <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-muted)] group-hover:border-[var(--primary)]/40 transition-colors">
             ⌘K
           </kbd>
-        </button>
+        </motion.button>
       </div>
 
       {/* 2. Scrollable Navigation Sections */}
@@ -518,71 +528,96 @@ export function DashboardSidebar({
                 className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-bold tracking-wider uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors group cursor-pointer"
               >
                 <span>{section.label}</span>
-                <span className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)]">
-                  {isCollapsed ? (
-                    <ChevronRight className="w-3 h-3" />
-                  ) : (
-                    <ChevronDown className="w-3 h-3" />
-                  )}
-                </span>
+                <motion.span
+                  animate={{ rotate: isCollapsed ? 0 : 90 }}
+                  transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                  className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] flex items-center justify-center"
+                >
+                  <ChevronRight className="w-3 h-3" />
+                </motion.span>
               </button>
 
               {/* Items List */}
-              {!isCollapsed && (
-                <div className="space-y-0.5 pt-0.5">
-                  {section.items.map((item) => {
-                    const isActive = item.exact
-                      ? pathname === item.href
-                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
-                    const Icon = item.icon;
+              <AnimatePresence initial={false}>
+                {!isCollapsed && (
+                  <motion.div
+                    key="section-items"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ type: 'spring', bounce: 0, duration: 0.22 }}
+                    className="overflow-hidden space-y-0.5 pt-0.5"
+                  >
+                    {section.items.map((item) => {
+                      const isActive = item.exact
+                        ? pathname === item.href
+                        : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                      const Icon = item.icon;
 
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={onCloseMobile}
-                        className={cn(
-                          'flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-[background-color,color] duration-150 min-h-[36px] group',
-                          isActive
-                            ? 'bg-[var(--primary)] text-white shadow-xs font-semibold'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]'
-                        )}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Icon
+                      return (
+                        <motion.div
+                          key={item.href}
+                          whileHover={!isActive ? { x: 3 } : undefined}
+                          whileTap={{ scale: 0.98 }}
+                          transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                          className="relative"
+                        >
+                          <Link
+                            href={item.href}
+                            onClick={onCloseMobile}
                             className={cn(
-                              'w-4 h-4 shrink-0 transition-colors',
+                              'flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 min-h-[36px] group relative',
                               isActive
-                                ? 'text-white'
-                                : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
-                            )}
-                          />
-                          <span className="truncate">{item.title}</span>
-                        </div>
-
-                        {item.tag && (
-                          <span
-                            className={cn(
-                              'text-[9px] font-mono font-bold px-1.5 py-0.2 rounded shrink-0 tracking-tight',
-                              isActive
-                                ? 'bg-white/20 text-white'
-                                : item.tag === 'LIVE' || item.tag === 'SYNC'
-                                ? 'bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]'
-                                : item.tag === 'STUDIO'
-                                ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
-                                : item.tag === 'GENAI'
-                                ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
-                                : 'bg-white dark:bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
+                                ? 'text-white font-semibold'
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]/70'
                             )}
                           >
-                            {item.tag}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
+                            {isActive && (
+                              <motion.div
+                                layoutId="active-sidebar-pill"
+                                className="absolute inset-0 bg-[var(--primary)] rounded-lg -z-10 shadow-xs"
+                                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                              />
+                            )}
+
+                            <div className="flex items-center gap-2.5 min-w-0 z-10">
+                              <Icon
+                                className={cn(
+                                  'w-4 h-4 shrink-0 transition-colors',
+                                  isActive
+                                    ? 'text-white'
+                                    : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
+                                )}
+                              />
+                              <span className="truncate">{item.title}</span>
+                            </div>
+
+                            {item.tag && (
+                              <motion.span
+                                whileHover={{ scale: 1.06 }}
+                                className={cn(
+                                  'text-[9px] font-mono font-bold px-1.5 py-0.2 rounded shrink-0 tracking-tight z-10',
+                                  isActive
+                                    ? 'bg-white/20 text-white'
+                                    : item.tag === 'LIVE' || item.tag === 'SYNC'
+                                    ? 'bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)]'
+                                    : item.tag === 'STUDIO'
+                                    ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+                                    : item.tag === 'GENAI'
+                                    ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                                    : 'bg-white dark:bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
+                                )}
+                              >
+                                {item.tag}
+                              </motion.span>
+                            )}
+                          </Link>
+                        </motion.div>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           );
         })}
@@ -605,15 +640,23 @@ export function DashboardSidebar({
         </div>
 
         {/* Merchant Card */}
-        <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)]">
+        <motion.div
+          whileHover={{ y: -1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+          className="flex items-center justify-between p-2 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors"
+        >
           <Link
             href="/dashboard/profile"
             onClick={onCloseMobile}
             className="flex items-center gap-2 min-w-0 flex-1 group"
           >
-            <div className="w-8 h-8 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] font-bold text-xs flex items-center justify-center shrink-0 border border-[var(--primary)]/20 group-hover:scale-105 transition-transform">
+            <motion.div
+              whileHover={{ scale: 1.08 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+              className="w-8 h-8 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] font-bold text-xs flex items-center justify-center shrink-0 border border-[var(--primary)]/20"
+            >
               {brandName ? brandName.charAt(0).toUpperCase() : 'M'}
-            </div>
+            </motion.div>
             <div className="truncate flex-1 min-w-0">
               <p className="text-xs font-bold truncate text-[var(--text-primary)] group-hover:text-[var(--primary)] transition-colors">
                 {brandName || 'Milele Forever'}
@@ -625,17 +668,18 @@ export function DashboardSidebar({
           </Link>
 
           {onSignOut && (
-            <button
+            <motion.button
               type="button"
               onClick={onSignOut}
+              whileTap={{ scale: 0.92 }}
               className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
               title="Sign Out"
               aria-label="Sign Out"
             >
               <LogOut className="w-3.5 h-3.5" />
-            </button>
+            </motion.button>
           )}
-        </div>
+        </motion.div>
       </div>
     </div>
   );
@@ -648,174 +692,201 @@ export function DashboardSidebar({
       </aside>
 
       {/* Mobile Drawer Overlay */}
-      {isOpenMobile && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="md:hidden fixed inset-0 z-50 flex"
-        >
+      <AnimatePresence>
+        {isOpenMobile && (
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
-            onClick={onCloseMobile}
-          />
-          <div className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl animate-slide-in-left">
-            {sidebarContent}
+            role="dialog"
+            aria-modal="true"
+            className="md:hidden fixed inset-0 z-50 flex"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+              onClick={onCloseMobile}
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 350, damping: 32 }}
+              className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl"
+            >
+              {sidebarContent}
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Interactive Quick Search (⌘K) Modal */}
-      {searchOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/60 backdrop-blur-xs"
-          onClick={() => setSearchOpen(false)}
-        >
-          <div
-            className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[75vh]"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={handleSearchKeyDown}
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            key="search-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/60 backdrop-blur-xs"
+            onClick={() => setSearchOpen(false)}
           >
-            {/* Search Input Bar */}
-            <div className="p-4 border-b border-[var(--border-subtle)] flex items-center gap-3">
-              <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setSelectedIndex(0);
-                }}
-                placeholder="Search all 38 modules, metrics, tools & datasets..."
-                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden"
-              />
-              <button
-                type="button"
-                onClick={() => setSearchOpen(false)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded-md"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <motion.div
+              key="search-modal-dialog"
+              initial={{ opacity: 0, scale: 0.96, y: -12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: -8 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={handleSearchKeyDown}
+            >
+              {/* Search Input Bar */}
+              <div className="p-4 border-b border-[var(--border-subtle)] flex items-center gap-3">
+                <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSelectedIndex(0);
+                  }}
+                  placeholder="Search all 38 modules, metrics, tools & datasets..."
+                  className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded-md"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-            {/* Search Results List */}
-            <div className="overflow-y-auto p-2 space-y-1 flex-1">
-              {filteredSearchItems.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[var(--text-muted)]">
-                  No modules match &quot;{searchQuery}&quot;
-                </div>
-              ) : (
-                filteredSearchItems.map((item, index) => {
-                  const Icon = item.icon;
-                  const isSelected = index === selectedIndex;
+              {/* Search Results List */}
+              <div className="overflow-y-auto p-2 space-y-1 flex-1">
+                {filteredSearchItems.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-[var(--text-muted)]">
+                    No modules match &quot;{searchQuery}&quot;
+                  </div>
+                ) : (
+                  filteredSearchItems.map((item, index) => {
+                    const Icon = item.icon;
+                    const isSelected = index === selectedIndex;
 
-                  return (
-                    <button
-                      key={item.href}
-                      type="button"
-                      onClick={() => {
-                        setSearchOpen(false);
-                        onCloseMobile();
-                        router.push(item.href);
-                      }}
-                      className={cn(
-                        'w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors cursor-pointer',
-                        isSelected
-                          ? 'bg-[var(--primary)] text-white'
-                          : 'hover:bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)]'
-                      )}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className={cn(
-                            'w-7 h-7 rounded-lg flex items-center justify-center shrink-0',
-                            isSelected
-                              ? 'bg-white/20 text-white'
-                              : 'bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
-                          )}
-                        >
-                          <Icon className="w-3.5 h-3.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <p
+                    return (
+                      <motion.button
+                        key={item.href}
+                        type="button"
+                        whileHover={{ x: 2 }}
+                        whileTap={{ scale: 0.99 }}
+                        transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                        onClick={() => {
+                          setSearchOpen(false);
+                          onCloseMobile();
+                          router.push(item.href);
+                        }}
+                        className={cn(
+                          'w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors cursor-pointer',
+                          isSelected
+                            ? 'bg-[var(--primary)] text-white'
+                            : 'hover:bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)]'
+                        )}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
                             className={cn(
-                              'font-bold truncate text-xs',
-                              isSelected ? 'text-white' : 'text-[var(--text-primary)]'
+                              'w-7 h-7 rounded-lg flex items-center justify-center shrink-0',
+                              isSelected
+                                ? 'bg-white/20 text-white'
+                                : 'bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
                             )}
                           >
-                            {item.title}
-                          </p>
-                          {item.description && (
+                            <Icon className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
                             <p
                               className={cn(
-                                'text-[11px] truncate',
-                                isSelected ? 'text-white/80' : 'text-[var(--text-muted)]'
+                                'font-bold truncate text-xs',
+                                isSelected ? 'text-white' : 'text-[var(--text-primary)]'
                               )}
                             >
-                              {item.description}
+                              {item.title}
                             </p>
-                          )}
+                            {item.description && (
+                              <p
+                                className={cn(
+                                  'text-[11px] truncate',
+                                  isSelected ? 'text-white/80' : 'text-[var(--text-muted)]'
+                                )}
+                              >
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span
-                          className={cn(
-                            'text-[10px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider',
-                            isSelected
-                              ? 'bg-white/20 text-white'
-                              : 'bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
-                          )}
-                        >
-                          {item.sectionLabel}
-                        </span>
-                        <ChevronRight
-                          className={cn(
-                            'w-3.5 h-3.5',
-                            isSelected ? 'text-white' : 'text-[var(--text-muted)]'
-                          )}
-                        />
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span
+                            className={cn(
+                              'text-[10px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider',
+                              isSelected
+                                ? 'bg-white/20 text-white'
+                                : 'bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
+                            )}
+                          >
+                            {item.sectionLabel}
+                          </span>
+                          <ChevronRight
+                            className={cn(
+                              'w-3.5 h-3.5',
+                              isSelected ? 'text-white' : 'text-[var(--text-muted)]'
+                            )}
+                          />
+                        </div>
+                      </motion.button>
+                    );
+                  })
+                )}
+              </div>
 
-            {/* Search Footer Hints */}
-            <div className="p-2.5 px-4 bg-[var(--bg-surface-subtle)] border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-              <div className="flex items-center gap-3">
-                <span>
-                  <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
-                    ↑
-                  </kbd>{' '}
-                  <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
-                    ↓
-                  </kbd>{' '}
-                  Navigate
-                </span>
-                <span>
-                  <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
-                    Enter
-                  </kbd>{' '}
-                  Open
-                </span>
-                <span>
-                  <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
-                    Esc
-                  </kbd>{' '}
-                  Close
+              {/* Search Footer Hints */}
+              <div className="p-2.5 px-4 bg-[var(--bg-surface-subtle)] border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                <div className="flex items-center gap-3">
+                  <span>
+                    <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
+                      ↑
+                    </kbd>{' '}
+                    <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
+                      ↓
+                    </kbd>{' '}
+                    Navigate
+                  </span>
+                  <span>
+                    <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
+                      Enter
+                    </kbd>{' '}
+                    Open
+                  </span>
+                  <span>
+                    <kbd className="px-1 py-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[10px] font-mono">
+                      Esc
+                    </kbd>{' '}
+                    Close
+                  </span>
+                </div>
+                <span className="font-semibold text-[var(--primary)]">
+                  38 Operational Modules
                 </span>
               </div>
-              <span className="font-semibold text-[var(--primary)]">
-                38 Operational Modules
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

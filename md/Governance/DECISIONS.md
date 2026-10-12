@@ -7,6 +7,28 @@
 
 ---
 
+## ADR-026: Physics-Based Motion System & Compositor-Friendly Micro-Interactions
+* **Decision ID:** `ADR-026`
+* **Date:** 2026-10-12
+* **Status:** `Accepted`
+
+### Context
+To elevate NexoraPad from a static enterprise dashboard to an executive-grade SaaS application, we required fluid transitions across navigation, interactive accordions, and metric cards. However, animations in enterprise data applications risk causing performance degradation, layout jitter, and visual noise if not rigorously controlled.
+
+### Decision
+1. **Motion Library & React 19 / Next.js 16 Concurrency:**
+   - Standardize on `motion/react` (Motion v14.0.0) avoiding legacy framer-motion import paths.
+2. **Compositor-Friendly Transform Constraints:**
+   - Restrict animations to hardware-accelerated CSS transforms (`x`, `y`, `scale`, `rotate`, `opacity`) preventing layout thrashing and forced reflows.
+3. **Hardware-Accelerated FLIP Transitions (`layoutId`):**
+   - Active navigation states (sidebar active pill, intelligence hub tabs, dataset mode switcher) utilize `layoutId` with spring physics (`stiffness: 380-450, damping: 30-32`) to achieve seamless magnetic sliding without manual coordinate math.
+4. **Accordion Reflow Prevention:**
+   - Accordion expansion/collapse is constrained with `bounce: 0, duration: 0.22s` to ensure immediate, snappy content revelation without rubber-band jitter or text clipping.
+5. **Micro-Scale Spring Boundaries:**
+   - Interactive squircle badges and metric cards use subtle springs (`scale: 1.05`, `y: -2px` to `-3px`) maintaining executive seriousness without arcade-like overshoots.
+
+---
+
 ## ADR-025: Harmonization of Metric Badges with Live Normalization Squircle Reference
 * **Decision ID:** `ADR-025`
 * **Date:** 2026-10-11

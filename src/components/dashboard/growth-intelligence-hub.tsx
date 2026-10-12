@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { DashboardMetrics, SkuInventoryVelocity } from '@/types/commerce';
 import {
   TrendingUp,
@@ -88,79 +90,82 @@ export function GrowthIntelligenceHub({
           aria-label="Intelligence Dimensions"
           className="flex items-center gap-1.5 overflow-x-auto pb-1"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'profit-waterfall'}
-            onClick={() => setActiveTab('profit-waterfall')}
-            className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer ${
-              activeTab === 'profit-waterfall'
-                ? 'bg-[var(--primary)] text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>True Net Profit Waterfall</span>
-          </button>
+          {[
+            {
+              id: 'profit-waterfall' as const,
+              label: 'True Net Profit Waterfall',
+              icon: TrendingUp,
+            },
+            {
+              id: 'blended-roas' as const,
+              label: 'Blended ROAS & Ad Efficiency',
+              icon: CreditCard,
+            },
+            {
+              id: 'rto-bleed' as const,
+              label: 'Courier & RTO Bleed Monitor',
+              icon: Truck,
+              alert: metrics.rtoBleedRate > 15,
+            },
+            {
+              id: 'inventory-velocity' as const,
+              label: 'Stockout Alerts & Velocity',
+              icon: Package,
+              badge: metrics.criticalStockoutsCount > 0 ? metrics.criticalStockoutsCount : undefined,
+            },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isSelected = activeTab === tab.id;
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'blended-roas'}
-            onClick={() => setActiveTab('blended-roas')}
-            className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer ${
-              activeTab === 'blended-roas'
-                ? 'bg-[var(--primary)] text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <CreditCard className="w-3.5 h-3.5" />
-            <span>Blended ROAS & Ad Efficiency</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'rto-bleed'}
-            onClick={() => setActiveTab('rto-bleed')}
-            className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer ${
-              activeTab === 'rto-bleed'
-                ? 'bg-[var(--primary)] text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <Truck className="w-3.5 h-3.5" />
-            <span>Courier & RTO Bleed Monitor</span>
-            {metrics.rtoBleedRate > 15 && (
-              <span className="w-2 h-2 rounded-full bg-[var(--status-error-text)] animate-ping" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'inventory-velocity'}
-            onClick={() => setActiveTab('inventory-velocity')}
-            className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer ${
-              activeTab === 'inventory-velocity'
-                ? 'bg-[var(--primary)] text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <Package className="w-3.5 h-3.5" />
-            <span>Stockout Alerts & Velocity</span>
-            {metrics.criticalStockoutsCount > 0 && (
-              <Badge variant="error" size="sm" hasDot={false}>
-                {metrics.criticalStockoutsCount}
-              </Badge>
-            )}
-          </button>
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  'relative min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer z-10',
+                  isSelected
+                    ? 'text-white'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                {isSelected && (
+                  <motion.div
+                    layoutId="active-intelligence-tab"
+                    className="absolute inset-0 bg-[var(--primary)] rounded-lg -z-10 shadow-sm"
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+                {tab.alert && (
+                  <span className="w-2 h-2 rounded-full bg-[var(--status-error-text)] animate-ping" />
+                )}
+                {tab.badge && (
+                  <Badge variant="error" size="sm" hasDot={false}>
+                    {tab.badge}
+                  </Badge>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Tab 1: True Net Profit Waterfall */}
-      {activeTab === 'profit-waterfall' && (
-        <div className="p-5 md:p-6 space-y-6 animate-fadeIn">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="p-5 md:p-6 space-y-6"
+        >
+          {/* Tab 1: True Net Profit Waterfall */}
+          {activeTab === 'profit-waterfall' && (
+            <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/40">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -284,7 +289,7 @@ export function GrowthIntelligenceHub({
 
       {/* Tab 2: Blended ROAS & Ad Efficiency */}
       {activeTab === 'blended-roas' && (
-        <div className="p-5 md:p-6 space-y-6 animate-fadeIn">
+        <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/40">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -410,7 +415,7 @@ export function GrowthIntelligenceHub({
 
       {/* Tab 3: Courier & RTO Bleed Monitor */}
       {activeTab === 'rto-bleed' && (
-        <div className="p-5 md:p-6 space-y-6 animate-fadeIn">
+        <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/40">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--status-error-text)]">
@@ -479,7 +484,7 @@ export function GrowthIntelligenceHub({
 
       {/* Tab 4: Stockout Alerts & Velocity Engine */}
       {activeTab === 'inventory-velocity' && (
-        <div className="p-5 md:p-6 space-y-6 animate-fadeIn">
+        <div className="space-y-6">
           {/* Critical Alert Banner if needed */}
           {topCriticalSkus.length > 0 && (
             <div className="p-4 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-bg)]/20 flex items-center justify-between gap-3">
@@ -584,6 +589,8 @@ export function GrowthIntelligenceHub({
           </div>
         </div>
       )}
+        </motion.div>
+      </AnimatePresence>
     </Card>
   );
 }

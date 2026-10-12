@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { DashboardSidebar } from '@/components/dashboard/dashboard-sidebar';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { MetricsBentoGrid } from '@/components/dashboard/metrics-bento-grid';
@@ -157,29 +158,37 @@ export default function DashboardPreviewPage() {
           onOpenMobileSidebar={() => setMobileOpen(true)}
           action={
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs h-9 px-3 border-[var(--border-subtle)]"
-              >
-                <Megaphone className="w-3.5 h-3.5 mr-1 text-[var(--primary)]" />
-                Log Ad Spend
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                className="text-xs h-9 px-3.5"
-              >
-                <PackagePlus className="w-3.5 h-3.5 mr-1" />
-                Add Product
-              </Button>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-9 px-3 border-[var(--border-subtle)]"
+                >
+                  <Megaphone className="w-3.5 h-3.5 mr-1 text-[var(--primary)]" />
+                  Log Ad Spend
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="text-xs h-9 px-3.5"
+                >
+                  <PackagePlus className="w-3.5 h-3.5 mr-1" />
+                  Add Product
+                </Button>
+              </motion.div>
             </div>
           }
         />
 
         <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto w-full">
           {/* Top Live Sync Pill Banner */}
-          <div className="flex items-center justify-between p-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-xs">
+          <motion.div
+            whileHover={{ y: -1 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+            className="flex items-center justify-between p-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-xs"
+          >
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold text-xs">
                 <ShieldCheck className="w-4 h-4" />
@@ -187,7 +196,10 @@ export default function DashboardPreviewPage() {
               <div>
                 <p className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-2">
                   <span>Shopify Storefront Connected</span>
-                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                  </span>
                 </p>
                 <p className="text-[11px] text-[var(--text-muted)] font-mono">
                   crmteststore-7wh6pdbr.myshopify.com • 17 Live SKUs Synced
@@ -203,7 +215,7 @@ export default function DashboardPreviewPage() {
                 Next.js 16 App Router
               </Badge>
             </div>
-          </div>
+          </motion.div>
 
           {/* 1. Asymmetric Metrics Bento Grid */}
           <section className="space-y-2">
@@ -212,34 +224,51 @@ export default function DashboardPreviewPage() {
                 Calibrated Operational KPIs
               </h2>
               <div className="flex items-center gap-2">
-                <div className="bg-[var(--bg-surface-subtle)] p-0.5 rounded-lg border border-[var(--border-subtle)] flex items-center text-xs">
+                <div className="bg-[var(--bg-surface-subtle)] p-0.5 rounded-lg border border-[var(--border-subtle)] flex items-center text-xs relative">
                   <button
                     type="button"
                     onClick={() => setDatasetMode('calibrated')}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                    className={`relative z-10 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                       datasetMode === 'calibrated'
-                        ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs font-semibold'
+                        ? 'text-[var(--primary)] font-semibold'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
+                    {datasetMode === 'calibrated' && (
+                      <motion.div
+                        layoutId="active-dataset-mode"
+                        className="absolute inset-0 bg-[var(--bg-surface)] rounded-md shadow-xs -z-10"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      />
+                    )}
                     Live Operations
                   </button>
                   <button
                     type="button"
                     onClick={() => setDatasetMode('zero')}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                    className={`relative z-10 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                       datasetMode === 'zero'
-                        ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs font-semibold'
+                        ? 'text-[var(--primary)] font-semibold'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
+                    {datasetMode === 'zero' && (
+                      <motion.div
+                        layoutId="active-dataset-mode"
+                        className="absolute inset-0 bg-[var(--bg-surface)] rounded-md shadow-xs -z-10"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      />
+                    )}
                     New Brand (₹0)
                   </button>
                 </div>
                 {datasetMode === 'calibrated' && (
-                  <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)] hidden sm:inline-flex items-center gap-1">
+                  <motion.span
+                    whileHover={{ scale: 1.05 }}
+                    className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[var(--primary-tint)] text-[var(--primary)] border border-[var(--status-success-border)] hidden sm:inline-flex items-center gap-1 cursor-default select-none"
+                  >
                     <TrendingUp className="w-3.5 h-3.5 text-[var(--primary)]" /> +18.4% WoW
-                  </span>
+                  </motion.span>
                 )}
               </div>
             </div>

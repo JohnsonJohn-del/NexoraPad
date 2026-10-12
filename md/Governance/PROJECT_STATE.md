@@ -1,6 +1,6 @@
 # NexoraPad — Current Project State (Source of Truth)
 
-**Last Updated:** October 11, 2026  
+**Last Updated:** October 12, 2026  
 **Document Status:** Current Baseline Snapshot  
 **Active Project:** NexoraPad (D2C Growth OS & Unified Commerce Intelligence SaaS)  
 
@@ -15,7 +15,7 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 * **Data Model:** Centralized ingestion and normalization engine atop PostgreSQL with tenant isolation (`org_id` / 1 GST per brand).
 * **Application Paradigm:** Next.js Server Components for high-speed dashboard hydration, Server Actions for mutations, Route Handlers for high-throughput webhook ingestion (Shopify HMAC verified).
 * **Database & Security:** Supabase PostgreSQL 17.6 with Row Level Security (RLS) policies enforcing multi-tenant boundaries.
-* **Design & Motion Engine:** Modern `motion` library, Emil Kowalski spring curves, 44px WCAG 2.2 AA touch targets, token-driven theming with `.dark` palette parity.
+* **Design & Motion Engine:** Modern `motion/react` (Motion v14.0.0), Emil Kowalski spring curves, FLIP hardware-accelerated sliding indicators (`layoutId`), WAAPI-friendly transforms, 44px WCAG 2.2 AA touch targets, token-driven theming with `.dark` palette parity.
 
 ---
 

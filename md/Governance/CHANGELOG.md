@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-12 (11:55 IST)
+
+### Added & Improved
+* **Physics-Based Motion & Micro-Interactions System (`src/components/dashboard/dashboard-sidebar.tsx`, `src/components/dashboard/metrics-bento-grid.tsx`, `src/components/dashboard/growth-intelligence-hub.tsx`, `src/app/preview/dashboard/page.tsx`):**
+  - **Sidebar Fluid Motion:** Integrated `{ motion, AnimatePresence }` from `'motion/react'`. Added kinetic spring hover to brand logo (`scale: 1.08`), 90° accordion rotation springs with zero-bounce height expansion, and FLIP-based active sliding pill indicator (`layoutId="active-sidebar-pill"` with `stiffness: 380, damping: 30`).
+  - **Metrics Bento Grid Micro-Interactions:** Added subtle spring elevation hover lifts (`y: -2` / `y: -3`) across all executive cards, animated multi-segment capital allocation bar with staggered widths, and tactile micro-scale springs (`scale: 1.05`) on squircle metric badges.
+  - **Growth Intelligence Hub Magnetic Tabs:** Replaced static tab borders with sliding magnetic pill indicator (`layoutId="active-intelligence-tab"`) and smooth cross-fade content transitions.
+  - **Header Tactile Buttons & Live Ping:** Enhanced header action buttons with tactile click springs (`whileTap={{ scale: 0.97 }}`), dual-ring emerald ping radar on connected Shopify storefront, and dataset mode toggle sliding pill indicator.
+
+---
+
 ## 2026-10-11 (21:05 IST)
 
 ### Improved
