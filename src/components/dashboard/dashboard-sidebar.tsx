@@ -549,9 +549,14 @@ export function DashboardSidebar({
                     className="overflow-hidden space-y-0.5 pt-0.5"
                   >
                     {section.items.map((item) => {
+                      const normalizedPathname = (pathname || '').replace(/\/$/, '');
+                      const normalizedHref = item.href.replace(/\/$/, '');
+                      const isOverview = item.href === '/dashboard';
                       const isActive = item.exact
-                        ? pathname === item.href
-                        : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                        ? normalizedPathname === normalizedHref ||
+                          (isOverview && normalizedPathname === '/preview/dashboard')
+                        : normalizedPathname === normalizedHref ||
+                          normalizedPathname.startsWith(`${normalizedHref}/`);
                       const Icon = item.icon;
 
                       return (
@@ -566,21 +571,13 @@ export function DashboardSidebar({
                             href={item.href}
                             onClick={onCloseMobile}
                             className={cn(
-                              'flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 min-h-[36px] group relative',
+                              'flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 min-h-[36px] group relative',
                               isActive
-                                ? 'text-white font-semibold'
+                                ? 'bg-[var(--primary)] text-white font-semibold shadow-xs'
                                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]/70'
                             )}
                           >
-                            {isActive && (
-                              <motion.div
-                                layoutId="active-sidebar-pill"
-                                className="absolute inset-0 bg-[var(--primary)] rounded-lg -z-10 shadow-xs"
-                                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                              />
-                            )}
-
-                            <div className="flex items-center gap-2.5 min-w-0 z-10">
+                            <div className="flex items-center gap-2.5 min-w-0">
                               <Icon
                                 className={cn(
                                   'w-4 h-4 shrink-0 transition-colors',
@@ -596,7 +593,7 @@ export function DashboardSidebar({
                               <motion.span
                                 whileHover={{ scale: 1.06 }}
                                 className={cn(
-                                  'text-[9px] font-mono font-bold px-1.5 py-0.2 rounded shrink-0 tracking-tight z-10',
+                                  'text-[9px] font-mono font-bold px-1.5 py-0.2 rounded shrink-0 tracking-tight',
                                   isActive
                                     ? 'bg-white/20 text-white'
                                     : item.tag === 'LIVE' || item.tag === 'SYNC'

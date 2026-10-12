@@ -7,6 +7,32 @@
 
 ---
 
+## 2026-10-13 00:15 IST
+
+* **Branch:** `main`
+* **Session Objective:** Diagnose and resolve the sidebar disappearing active state bug ("sidebar goes white after motion") where active navigation items rendered white text without background due to `-z-10` stacking context clipping and cross-route `layoutId` projection failures.
+* **Developer:** Johnson (Intern)
+
+### Root Cause Analysis & Resolution
+1. **Root Cause:**
+   - In `src/components/dashboard/dashboard-sidebar.tsx`, the active state indicator previously attempted to use `<motion.div layoutId="active-sidebar-pill" className="... -z-10" />`.
+   - Because parent containers (`<motion.div>` with `transform` and `<AnimatePresence>`) created CSS stacking contexts, the `-z-10` child was composited *behind* the opaque white sidebar background (`bg-[var(--bg-surface)]`).
+   - Furthermore, `layoutId` across 7 separate unmounting accordion subtrees and Next.js full-page route transitions (`/dashboard`, `/dashboard/returns-qc`) failed coordinate continuity.
+   - Because `isActive` applied `text-white`, the missing green pill left pure white text and icons directly over the white sidebar background—creating an invisible "white hole" (as captured in user screenshot `media_1791830017438_23de5380.png`).
+2. **Implementation Fix:**
+   - **Direct Solid Background:** Replaced fragile `-z-10` layout pill with direct, non-destructible `bg-[var(--primary)] text-white font-semibold shadow-xs` on the `<Link>` element itself whenever `isActive` is true.
+   - **Path Normalization:** Added trailing slash normalization and preview route handling (`(pathname || '').replace(/\/$/, '')`) so `Overview` and all 38 modules retain active highlight reliably.
+   - **Stacking Isolation:** Added CSS `isolate` (`isolation: isolate`) to tabs in `growth-intelligence-hub.tsx` and toggle buttons in `preview/dashboard/page.tsx` to strictly contain internal stacking contexts.
+   - **Tactile Motion Preserved:** Preserved smooth spring hover micro-nudges (`whileHover={{ x: 3 }}` on non-active items), click scale (`whileTap={{ scale: 0.98 }}`), 90° accordion chevrons, and logo hover pop.
+3. **Verification:**
+   - Validated via Chrome DevTools MCP with live screenshot at `http://localhost:3000/preview/dashboard`.
+   - Overview and active items render with vibrant solid emerald fill (`#008060`) and crisp white contrast.
+   - Hovering triggers smooth 3px spring nudge.
+   - `npx tsc --noEmit` passed with 0 errors.
+   - `npm test` passed 17/17 tests in 202ms.
+
+---
+
 ## 2026-10-12 11:55 IST
 
 * **Branch:** `main`

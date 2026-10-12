@@ -7,6 +7,25 @@
 
 ---
 
+## ADR-027: Direct Solid Active State Architecture & Stacking Context Isolation
+* **Decision ID:** `ADR-027`
+* **Date:** 2026-10-13
+* **Status:** `Accepted`
+
+### Context
+Following the addition of motion to the sidebar rail, active navigation links suffered a critical regression where the emerald pill background vanished behind the white sidebar background (`-z-10` stacking context clipping) and cross-route `layoutId` failed to maintain continuity across separate accordion subtrees. Because `isActive` set text and icons to white, active items became invisible white voids ("the sidebar goes white after motion").
+
+### Decision
+1. **Direct Background Attachment on Navigation Links:**
+   - Active state styling (`bg-[var(--primary)] text-white font-semibold shadow-xs`) must be applied directly to the `<Link>` element class list rather than via an absolute child with negative z-index (`-z-10`).
+   - This guarantees that the background is intrinsically tied to the element and can never be occluded by parent background planes or transform stacking contexts.
+2. **Explicit Stacking Context Isolation (`isolation: isolate`):**
+   - For components using floating indicators or micro-layers (e.g. tabs in `<GrowthIntelligenceHub />` and dataset mode toggles), apply Tailwind `isolate` to the parent button/container to prevent internal layers from escaping their local stacking boundaries.
+3. **Route Path Normalization:**
+   - Normalize paths using `.replace(/\/$/, '')` before matching, and provide alias support for development preview routes (`/preview/dashboard` $\leftrightarrow$ `/dashboard`).
+
+---
+
 ## ADR-026: Physics-Based Motion System & Compositor-Friendly Micro-Interactions
 * **Decision ID:** `ADR-026`
 * **Date:** 2026-10-12

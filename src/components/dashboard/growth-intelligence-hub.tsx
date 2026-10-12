@@ -125,7 +125,7 @@ export function GrowthIntelligenceHub({
                 aria-selected={isSelected}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  'relative min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer z-10',
+                  'relative isolate min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer z-10',
                   isSelected
                     ? 'text-white'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'

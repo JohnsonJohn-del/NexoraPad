@@ -228,7 +228,7 @@ export default function DashboardPreviewPage() {
                   <button
                     type="button"
                     onClick={() => setDatasetMode('calibrated')}
-                    className={`relative z-10 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                    className={`relative isolate z-10 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                       datasetMode === 'calibrated'
                         ? 'text-[var(--primary)] font-semibold'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -246,7 +246,7 @@ export default function DashboardPreviewPage() {
                   <button
                     type="button"
                     onClick={() => setDatasetMode('zero')}
-                    className={`relative z-10 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                    className={`relative isolate z-10 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                       datasetMode === 'zero'
                         ? 'text-[var(--primary)] font-semibold'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'

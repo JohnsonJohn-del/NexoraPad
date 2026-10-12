@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-10-13 (00:15 IST)
+
+### Fixed
+* **Sidebar Active Link Visibility & Stacking Context Isolation (`src/components/dashboard/dashboard-sidebar.tsx`, `src/components/dashboard/growth-intelligence-hub.tsx`, `src/app/preview/dashboard/page.tsx`):**
+  - Resolved regression where active navigation items rendered white text with an invisible background ("sidebar goes white after motion") by replacing fragile `-z-10` layoutId pill with direct `bg-[var(--primary)] text-white font-semibold shadow-xs` class on `<Link>` elements.
+  - Normalized route path comparison with trailing slash stripping and preview alias handling to ensure `Overview` and all 38 modules retain active highlight reliably.
+  - Added CSS `isolate` property to tabs and toggle button groups to prevent internal z-indices from slipping beneath parent container backgrounds.
+  - Maintained smooth spring hover nudges (`whileHover={{ x: 3 }}`), tactile press feedback, and accordion spring chevrons.
+
+---
+
 ## 2026-10-12 (11:55 IST)
 
 ### Added & Improved

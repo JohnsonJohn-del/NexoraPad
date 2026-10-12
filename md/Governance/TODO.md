@@ -41,6 +41,7 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 - [x] **UI-05:** Impeccable & Frontend-Design Redesign for Executive Metrics Bento Grid (resolved mobile/tablet squishing, double-bezel padding, 4-pod deduction matrix, visual capital allocation bar, and zero-state elegance) (ADR-024).
 - [x] **UI-06:** Harmonize all status badges and metric pills with the Live Normalization squircle reference design (squircle geometry, JetBrains Mono font, and semantic tint tokens) (ADR-025).
 - [x] **UI-07:** Implement physics-based spring motion across 38-module sidebar navigation, active sliding indicators, modal dialogs, and Bento Grid KPI micro-interactions (ADR-026).
+- [x] **UI-08:** Fix sidebar active link visibility and stacking context isolation ("sidebar goes white after motion") (ADR-027).
 
 ---
 
