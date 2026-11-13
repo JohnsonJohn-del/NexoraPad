@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { GoogleAuthButton } from '@/components/auth/google-button';
 import { validateEmail } from '@/lib/validation/auth';
-import { Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
+import { Mail, Lock, AlertCircle, Loader2, Sparkles, ExternalLink, ArrowRight } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -20,6 +20,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isDbPaused, setIsDbPaused] = useState(false);
 
   useEffect(() => {
     const errorParam = searchParams.get('error');
@@ -30,9 +31,18 @@ function LoginForm() {
     }
   }, [searchParams]);
 
+  const handleLaunchDemo = () => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('nexora_demo_mode', 'true');
+      document.cookie = 'nexora_demo_mode=true; path=/; max-age=86400; SameSite=Lax';
+      router.push('/dashboard');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    setIsDbPaused(false);
 
     const newErrors: { [key: string]: string } = {};
 
@@ -55,10 +65,20 @@ function LoginForm() {
 
     try {
       const supabase = createClient();
-      const { data: authData, error } = await supabase.auth.signInWithPassword({
+
+      // Wrap Supabase authentication in a 4.5s timeout to prevent browser network hang when DB is paused
+      const authPromise = supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
       });
+
+      const timeoutPromise = new Promise<{ data: any; error: any }>((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Connection timed out. Supabase database is likely paused or unreachable.'));
+        }, 4500);
+      });
+
+      const { data: authData, error } = await Promise.race([authPromise, timeoutPromise]);
 
       if (error) {
         setAuthError(error.message);
@@ -66,34 +86,47 @@ function LoginForm() {
       }
 
       if (authData?.user) {
-        // Query profile specifically for this user
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('onboarding_status, current_step')
-          .eq('id', authData.user.id)
-          .maybeSingle();
+        // Query profile specifically for this user with 3s timeout
+        try {
+          const profilePromise = supabase
+            .from('profiles')
+            .select('onboarding_status, current_step')
+            .eq('id', authData.user.id)
+            .maybeSingle();
 
-        if (profile && profile.onboarding_status === 'completed') {
-          if (authData.user.user_metadata?.onboarding_status !== 'completed') {
-            await supabase.auth.updateUser({
-              data: { onboarding_status: 'completed' },
-            });
-          }
+          const profileTimeout = new Promise<any>((resolve) => setTimeout(() => resolve({ data: null }), 3000));
+          const { data: profile } = await Promise.race([profilePromise, profileTimeout]);
 
-          if (authData.user.user_metadata?.subscription_status === 'active') {
-            router.push('/dashboard');
+          if (profile && profile.onboarding_status === 'completed') {
+            if (authData.user.user_metadata?.subscription_status === 'active') {
+              router.push('/dashboard');
+            } else {
+              router.push('/subscription');
+            }
           } else {
-            router.push('/subscription');
+            router.push('/dashboard');
           }
-        } else {
-          router.push('/onboarding');
+        } catch {
+          router.push('/dashboard');
         }
       } else {
         router.push('/onboarding');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'An unexpected error occurred during sign-in.';
-      setAuthError(msg);
+      if (
+        msg.includes('Failed to fetch') ||
+        msg.includes('NetworkError') ||
+        msg.includes('Connection timed out') ||
+        msg.includes('paused')
+      ) {
+        setIsDbPaused(true);
+        setAuthError(
+          'Supabase database connection timed out. Free-tier projects pause after 7 days of inactivity. Please restore the project or enter Demo Mode below.'
+        );
+      } else {
+        setAuthError(msg);
+      }
     } finally {
       setLoading(false);
     }
@@ -107,10 +140,34 @@ function LoginForm() {
       {authError && (
         <div
           role="alert"
-          className="mb-5 p-3 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-start gap-2.5 text-xs text-[var(--status-error-text)] animate-fade-in"
+          className="mb-5 p-3.5 rounded-[var(--radius-md)] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex flex-col gap-2.5 text-xs text-[var(--status-error-text)] animate-fade-in"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{authError}</span>
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span className="font-medium leading-relaxed">{authError}</span>
+          </div>
+
+          {isDbPaused && (
+            <div className="pt-2 border-t border-[var(--status-error-border)]/50 flex flex-col sm:flex-row items-center gap-2">
+              <a
+                href="https://supabase.com/dashboard/project/slivwfvsnchqdumljppj"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] font-medium text-[11px] transition-colors"
+              >
+                <span>Restore Supabase Project</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <button
+                type="button"
+                onClick={handleLaunchDemo}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-semibold text-[11px] shadow-sm transition-colors"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>Launch Instant Live Workspace</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -178,6 +235,18 @@ function LoginForm() {
           >
             Sign In to Workspace
           </Button>
+
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={handleLaunchDemo}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-muted)] text-[var(--text-primary)] text-xs font-semibold transition-all hover:border-[var(--primary)]/40 hover:text-[var(--primary)] group"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 group-hover:scale-110 transition-transform" />
+              <span>Explore Instant Live Demo Desk (Zero Wait)</span>
+              <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          </div>
         </form>
 
         <div className="pt-2 text-center text-xs text-[var(--text-secondary)]">

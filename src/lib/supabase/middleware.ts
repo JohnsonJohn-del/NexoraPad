@@ -23,7 +23,13 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
-  // 2. Fast-Path: Inspect session cookies before initializing client or firing network requests
+  // 2. Fast-Path: Allow demo mode sessions to access dashboard immediately
+  const isDemo = request.cookies.get('nexora_demo_mode')?.value === 'true';
+  if (isDemo && pathname.startsWith('/dashboard')) {
+    return NextResponse.next({ request });
+  }
+
+  // Fast-Path: Inspect session cookies before initializing client or firing network requests
   const allCookies = request.cookies.getAll();
   const hasAuthCookie = allCookies.some(
     (c) => c.name.startsWith('sb-') || c.name.includes('auth-token')

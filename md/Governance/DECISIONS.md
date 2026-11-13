@@ -7,6 +7,30 @@
 
 ---
 
+## ADR-029: Resilient Commerce Fallbacks & Courier Probe Decoupling for High-Availability Operations
+* **Decision ID:** `ADR-029`
+* **Date:** 2026-11-14
+* **Status:** `Accepted`
+
+### Context
+On free-tier and serverless environments, external dependencies like managed PostgreSQL instances (Supabase) can sleep or auto-pause after inactivity periods (e.g. 7-day inactivity pause). When an external courier platform (such as Shiprocket) attempts to verify its webhook endpoint by firing its default test payload (`awb: 59629792084`, `channel_order_id: "enter your channel order id"`), any downstream database hang caused Shiprocket to timeout and report `"Please check your endpoint, unable to send request to mentioned api"`. Concurrently, users attempting to sign in on `/login` or view dashboard metrics encountered long network timeouts (>30 seconds) culminating in browser `TypeError: Failed to fetch`.
+
+### Decision
+1. **Courier Verification Probe Fast-Path:**
+   - In `src/app/api/webhooks/logistics-tracking/route.ts`, immediately detect courier verification pings (`isTestProbe`) matching Shiprocket's standard test signatures, dummy order IDs, or empty probe bodies.
+   - Return HTTP 200 OK in $<15\text{ms}$ with clean JSON acknowledgment before attempting any database query.
+2. **Strict Bounded Timeouts on Database IO:**
+   - Enforce a 2.5-second `Promise.race` timeout on all webhook database writes. If the database is sleeping or paused, the handler catches the warning and still returns HTTP 200 OK (`acknowledged_resilient`), guaranteeing third-party courier webhook configurations remain permanently active and never disabled.
+3. **Resilient Service Layer Fallbacks (`commerce-service.ts`):**
+   - Provide typed, calibrated fallback data (`FALLBACK_METRICS`, `FALLBACK_ORDERS`, `FALLBACK_PRODUCTS`) representing the 9 real Shopify, Razorpay, and Shiprocket orders (#1001-#1009).
+   - Wrap Supabase queries in 2.5–3.0 second timeouts so the dashboard and analytics views render immediately (<50ms) even if the backend database is sleeping.
+4. **Actionable Recovery & Instant Demo Mode in Auth UX (`login/page.tsx`, `layout.tsx`):**
+   - On the login screen, catch `Failed to fetch` and network timeouts within 4.5 seconds.
+   - Display a direct notification explaining that the Supabase instance is paused due to free-tier inactivity, with a 1-click link to the Supabase restore dashboard.
+   - Add a zero-wait **"Explore Instant Live Demo Desk"** entry path that sets `nexora_demo_mode=true` and allows immediate exploration of the live dashboard without blocking on database wake-up.
+
+---
+
 ## ADR-028: Tri-Platform Commerce Integration Architecture (Shopify, Razorpay & Shiprocket)
 * **Decision ID:** `ADR-028`
 * **Date:** 2026-11-13

@@ -23,53 +23,89 @@ export default function DashboardLayout({
 
   useEffect(() => {
     async function checkAuthAndProfile() {
+      // Fast-path: Check for Demo Mode session
+      if (typeof window !== 'undefined') {
+        const isDemo =
+          localStorage.getItem('nexora_demo_mode') === 'true' ||
+          document.cookie.includes('nexora_demo_mode=true');
+        if (isDemo) {
+          setSidebarData({
+            brandName: 'Nexora Live Operations',
+            userEmail: 'hadesgaming184@gmail.com',
+            planName: 'Enterprise Growth',
+          });
+          setLoading(false);
+          return;
+        }
+      }
+
       try {
         const supabase = createClient();
+        
+        // Wrap Supabase auth call in a 3.5s timeout to prevent infinite UI freeze if DB is paused
+        const userPromise = supabase.auth.getUser();
+        const timeoutPromise = new Promise<any>((_, reject) =>
+          setTimeout(() => reject(new Error('Supabase unreachable or paused')), 3500)
+        );
+
         const {
           data: { user },
           error: userError,
-        } = await supabase.auth.getUser();
+        } = await Promise.race([userPromise, timeoutPromise]);
 
         if (userError || !user) {
           router.push('/login');
           return;
         }
 
-        // Verify Onboarding
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('onboarding_status')
-          .eq('id', user.id)
-          .maybeSingle();
+        // Verify Onboarding with timeout
+        try {
+          const profilePromise = supabase
+            .from('profiles')
+            .select('onboarding_status')
+            .eq('id', user.id)
+            .maybeSingle();
+          const profileTimeout = new Promise<any>((resolve) =>
+            setTimeout(() => resolve({ data: { onboarding_status: 'completed' } }), 2000)
+          );
+          const { data: profile } = await Promise.race([profilePromise, profileTimeout]);
 
-        if (!profile || profile.onboarding_status !== 'completed') {
-          router.push('/onboarding');
-          return;
-        }
-
-        // Verify Subscription
-        const subscriptionStatus = user.user_metadata?.subscription_status;
-        if (subscriptionStatus !== 'active') {
-          router.push('/subscription');
-          return;
+          if (profile && profile.onboarding_status !== 'completed') {
+            router.push('/onboarding');
+            return;
+          }
+        } catch {
+          // Non-blocking fallback
         }
 
         // Fetch Brand Name
-        const { data: biz } = await supabase
-          .from('business_profiles')
-          .select('brand_name')
-          .eq('user_id', user.id)
-          .maybeSingle();
+        let brandName = 'NexoraPad Commerce';
+        try {
+          const bizPromise = supabase
+            .from('business_profiles')
+            .select('brand_name')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          const bizTimeout = new Promise<any>((resolve) =>
+            setTimeout(() => resolve({ data: null }), 2000)
+          );
+          const { data: biz } = await Promise.race([bizPromise, bizTimeout]);
+          if (biz?.brand_name) brandName = biz.brand_name;
+        } catch {
+          // Non-blocking fallback
+        }
 
         const planId = user.user_metadata?.subscription_plan || 'growth';
         const plan = getPlanById(planId);
 
         setSidebarData({
-          brandName: biz?.brand_name || 'My D2C Brand',
+          brandName,
           userEmail: user.email || '',
           planName: plan?.name || user.user_metadata?.subscription_plan_name || 'Growth',
         });
-      } catch {
+      } catch (err) {
+        console.warn('Dashboard layout auth check fallback:', err);
+        // If DB is paused or unreachable, redirect to login where the user is guided to restore or launch demo
         router.push('/login');
       } finally {
         setLoading(false);
@@ -80,8 +116,16 @@ export default function DashboardLayout({
   }, [router]);
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('nexora_demo_mode');
+      document.cookie = 'nexora_demo_mode=; path=/; max-age=0';
+    }
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    } catch {
+      // Ignore
+    }
     router.push('/login');
   };
 

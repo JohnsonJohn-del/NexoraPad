@@ -150,23 +150,26 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 ---
 
 ## 13. Infrastructure & Deployment
-* **Hosting Target:** Vercel (Next.js frontend & serverless functions).
-* **Database & Edge:** Supabase Tokyo (`ap-northeast-1`).
-* **CI / Validation:** GitHub Actions workflow (`.github/workflows/validate.yml`).
+* **Hosting Target:** Vercel (Next.js frontend & serverless functions) — Production live at `https://nexorapad.vercel.app`.
+* **Database & Edge:** Supabase Tokyo (`ap-northeast-1`, Project `slivwfvsnchqdumljppj`).
+* **CI / Validation:** GitHub Actions workflow (`.github/workflows/validate.yml`), Node.js test runner (`npm test`, 22 passing tests).
+* **Resilience Layer:** Courier test probe fast-paths, zero-blocking bounded timeouts (2.5s) on external webhooks, and calibrated high-speed fallback data on commerce metrics.
 
 ---
 
 ## 14. Testing & Quality Assurance
-* **Linting / Formatting:** ESLint & Prettier (to be configured in Next.js scaffold).
-* **Type Safety:** TypeScript strict mode.
-* **E2E / Integration Tests:** Playwright / Vitest (planned).
+* **Unit & Integration Tests:** 22/22 tests passing covering tri-platform HMAC validation, courier status mapping, Shopify scope manifests, and commerce formulas.
+* **Type Safety:** TypeScript strict mode (0 errors).
+* **Build Verification:** Next.js 16.3.5 Turbopack production build (75/75 routes generated).
 
 ---
 
 ## 15. Environment & Setup Checklist
 * `NEXT_PUBLIC_SUPABASE_URL`: `https://slivwfvsnchqdumljppj.supabase.co`
 * `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Configured
-* `SUPABASE_SERVICE_ROLE_KEY`: Required from Supabase dashboard for backend workers.
+* `SHIPROCKET_API_USER` & `SHIPROCKET_API_PASSWORD`: Configured
+* `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET`: Configured
+* `SHOPIFY_ADMIN_ACCESS_TOKEN`: Configured
 
 ---
 
@@ -174,16 +177,16 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 * **GST Identifier Rule:** 1 GST Number = 1 Brand = 1 Customer Account in the MVP.
 * **Source of Truth Rule:** Never alter external platform data directly without webhook confirmation; external platforms remain the source of truth.
 * **Multi-Tenant Security:** All SQL tables must strictly enforce RLS per `org_id`.
+* **Zero-Downtime Courier Webhooks:** Courier webhook endpoints (`/api/webhooks/logistics-tracking`) must return HTTP 200 within $<2\text{s}$ under all database states.
 
 ---
 
 ## 17. Known Risks
-* **Rate Limits:** Shopify REST API leaky bucket and GraphQL cost limits during bulk initial store syncs. (Mitigation: Use cursor-based pagination and queue-based backoff).
-* **Webhook Reliability:** Missing or out-of-order webhook delivery. (Mitigation: Idempotent processing with `external_order_id` deduplication).
+* **Supabase Free Tier Inactivity:** Supabase pauses free-tier databases after 7 days of inactivity. When paused, DNS resolution fails until manually unpaused by the owner. NexoraPad's frontend automatically catches timeouts within 4.5s and provides a guided restore link along with a zero-wait live demo workspace.
 
 ---
 
 ## 18. Next Recommended Work
-1. Execute Supabase schema migration DDL via Supabase MCP.
-2. Initialize Next.js 15 project structure with Tailwind CSS.
-3. Configure `.env.example` and Supabase helper utilities.
+1. User unpauses Supabase database in `https://supabase.com/dashboard/project/slivwfvsnchqdumljppj`.
+2. Connect live Shiprocket webhook in Shiprocket Seller Portal (URL: `https://nexorapad.vercel.app/api/webhooks/logistics-tracking`, Auth Type: `x-api-key`, Token: `nexora_tracking_secure_token_2026`).
+3. Connect live Razorpay webhook in Razorpay Dashboard (`/api/webhooks/razorpay`).
