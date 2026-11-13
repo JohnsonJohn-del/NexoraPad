@@ -91,6 +91,14 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 - [x] Automated background synchronization endpoint (`/api/integrations/shopify/sync/auto`) with scheduler token authentication.
 - [x] Content-Security-Policy frame-ancestors configured in `next.config.ts` allowing Shopify Admin embedding.
 - [x] Extended automated test suite (`bridge-and-webhooks.test.ts`) covering HMAC signatures, domain SSRF sanitization, and mathematical formulas for True Net Profit, COGS, Blended ROAS, and RTO Bleed Rate. Total 16 tests passing.
+- [x] Tri-platform commerce integration implemented across Shopify storefronts, Razorpay payments, and Shiprocket logistics (`ADR-028`):
+  - `RazorpayClient` with live `/v1/payments?count=1` handshake, payment fetching, settlements tracking, and HMAC-SHA256 webhook signature validation.
+  - `ShiprocketClient` with automated JWT Bearer login against `https://apiv2.shiprocket.in/v1/external/auth/login`, 9-day token caching, AWB tracking, and NDR detection.
+  - `UnifiedCommerceBridge` linking Shopify Orders $\leftrightarrow$ Razorpay captured payments $\leftrightarrow$ Shiprocket courier dispatches and AWBs.
+  - Full route handlers and webhook listeners for Razorpay (`/api/integrations/razorpay/*`, `/api/webhooks/razorpay`) and Shiprocket (`/api/integrations/shiprocket/*`, `/api/webhooks/shiprocket`).
+  - Interactive connection modals (`ConnectRazorpayModal`, `ConnectShiprocketModal`) and active channel desks added to `/dashboard/integrations`.
+  - Database schema migration authored (`20261113_razorpay_shiprocket_integration.sql`) adding `payments` table and Shiprocket logistics fields to `shipments`.
+  - Automated test suite expanded with 21/21 passing tests.
 
 ---
 
@@ -133,10 +141,11 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
 ---
 
 ## 12. APIs / Integrations Status
-* **Shopify:** P0 integration specified; webhook handlers & OAuth endpoints in design.
+* **Shopify:** P0 integration active and verified (`crmteststore-7wh6pdbr.myshopify.com` OAuth & sync).
+* **Razorpay:** Active integration; typed `RazorpayClient`, connect/status/sync APIs, webhook handler, and UI connect modal live.
+* **Shiprocket / Logistics:** Active integration; typed `ShiprocketClient`, JWT Bearer auth, tracking/AWB sync, webhook handler, and UI connect modal live.
+* **Unified Commerce Bridge:** Active tri-platform reconciliation engine correlating orders, payments, and shipments.
 * **Meta Marketing API:** P1 integration specified; schema ready.
-* **Razorpay / Stripe:** P1 integration specified; schema ready.
-* **Shiprocket / Logistics:** P1 integration specified; schema ready.
 
 ---
 

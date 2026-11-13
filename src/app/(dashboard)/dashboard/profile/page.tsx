@@ -116,7 +116,7 @@ export default function ProfilePage({
         .eq('user_id', user.id)
         .maybeSingle();
 
-        if (biz) {
+      if (biz) {
         setBrandName(biz.brand_name || '');
         setCategory(biz.category || '');
         setBusinessType(biz.business_type || 'Direct-to-Consumer (D2C)');
@@ -348,7 +348,7 @@ export default function ProfilePage({
         <DashboardHeader
           title="Profile & Settings"
           subtitle="Manage your brand identity, business credentials, security, and session"
-          onOpenMobileSidebar={onOpenMobileSidebar || (() => {})}
+          onOpenMobileSidebar={onOpenMobileSidebar || (() => { })}
         />
         <div className="p-4 md:p-8 space-y-6 max-w-5xl mx-auto w-full animate-pulse">
           <div className="h-32 rounded-2xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)]" />
@@ -366,7 +366,7 @@ export default function ProfilePage({
       <DashboardHeader
         title="Profile & Settings"
         subtitle="Manage your brand identity, business credentials, security, and session"
-        onOpenMobileSidebar={onOpenMobileSidebar || (() => {})}
+        onOpenMobileSidebar={onOpenMobileSidebar || (() => { })}
       />
 
       <div className="p-4 md:p-8 space-y-8 max-w-5xl mx-auto w-full">
@@ -790,9 +790,9 @@ export default function ProfilePage({
                   <span className="text-xs font-mono text-[var(--text-secondary)] block">
                     {shopifyIntegration.last_synced_at
                       ? new Date(shopifyIntegration.last_synced_at).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
                       : 'Just now'}
                   </span>
                 </div>

@@ -9,6 +9,27 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-11-13 (23:15 IST)
+
+### Added
+* **Tri-Platform Commerce Integration Architecture (Shopify, Razorpay & Shiprocket):**
+  - **Razorpay Integration Engine (`src/lib/integrations/razorpay/`):** Built typed `RazorpayClient` supporting live credential verification (`/v1/payments?count=1`), payments list/detail retrieval, settlements auditing, and HMAC-SHA256 webhook signature verification.
+  - **Shiprocket Logistics Engine (`src/lib/integrations/shiprocket/`):** Built typed `ShiprocketClient` supporting automated JWT Bearer authentication against `https://apiv2.shiprocket.in/v1/external/auth/login`, token caching with 9-day lifecycle, AWB tracking (`/v1/external/courier/track/awb/`), order creation, and courier assignment.
+  - **Unified Commerce Bridge (`src/lib/services/unified-commerce-bridge.ts`):** Cross-platform reconciliation service correlating Shopify storefront orders with Razorpay payments (exact 2% + GST fee deduction and net realized revenue) and Shiprocket courier shipments (live tracking AWBs, delivery confirmation, NDR alerts, and RTO return bleed).
+  - **Route Handlers & Webhooks:**
+    - `POST /api/integrations/razorpay/connect` & `GET|POST /api/integrations/razorpay/status` & `POST /api/integrations/razorpay/sync`
+    - `POST /api/integrations/shiprocket/connect` & `GET|POST /api/integrations/shiprocket/status` & `POST /api/integrations/shiprocket/sync`
+    - `POST /api/webhooks/razorpay` (handling payment authorization, capture, failed, and refund events)
+    - `POST /api/webhooks/shiprocket` (handling live carrier tracking, delivery, NDR, and RTO status events)
+  - **Database Migration (`supabase/migrations/20261113_razorpay_shiprocket_integration.sql`):** Added `public.payments` table with full RLS tenant isolation and generated `net_amount` column; extended `public.shipments` with `shiprocket_shipment_id`, `tracking_url`, `ndr_status`, and `rto_reason`.
+  - **Interactive Integrations UI (`src/app/(dashboard)/dashboard/integrations/page.tsx`):**
+    - Upgraded Razorpay and Shiprocket from "Coming Soon" into fully interactive connected channel desks.
+    - Added `ConnectRazorpayModal` and `ConnectShiprocketModal` with live API handshakes, key masking, and guidance on API key generation.
+    - Added live "Verify" and "Sync Now" controls.
+  - **Test Suite (`src/lib/integrations/__tests__/tri-platform-integrations.test.ts`):** Added comprehensive automated test suite verifying HMAC webhook signatures, gateway fee mathematics, courier status normalization, and tri-platform order lifecycle correlation (21/21 tests passing).
+
+---
+
 ## 2026-10-13 (00:15 IST)
 
 ### Fixed

@@ -46,7 +46,8 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 ---
 
 ## 🔹 Medium Priority
-- [ ] **LOG-01:** Implement Shiprocket / Courier shipment status ingestion & NDR (Non-Delivery Report) tracking.
+- [x] **LOG-01:** Implement Shiprocket / Courier shipment status ingestion & NDR (Non-Delivery Report) tracking (ADR-028).
+- [x] **PAY-01:** Implement Razorpay payment reconciliation, gateway fee deductions, and webhook ingestion (ADR-028).
 - [ ] **MKT-01:** Implement Meta Marketing API daily ad spend ingestion sync.
 - [ ] **INS-01:** Build automated rule-based AI alerts (e.g., "Meta Ad spend surging on SKU X with >25% RTO rate").
 

@@ -29,6 +29,9 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { ConnectShopifyModal } from '@/components/dashboard/modals/connect-shopify-modal';
+import { ConnectRazorpayModal } from '@/components/dashboard/modals/connect-razorpay-modal';
+import { ConnectShiprocketModal } from '@/components/dashboard/modals/connect-shiprocket-modal';
+import { Truck } from 'lucide-react';
 
 interface StoreIntegration {
   id: string;
@@ -56,6 +59,26 @@ export default function IntegrationsPage({
   const [syncingStore, setSyncingStore] = useState<string | null>(null);
   const [verifyingStore, setVerifyingStore] = useState<string | null>(null);
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
+  const [isRazorpayModalOpen, setIsRazorpayModalOpen] = useState(false);
+  const [isShiprocketModalOpen, setIsShiprocketModalOpen] = useState(false);
+
+  // Razorpay and Shiprocket states
+  const [razorpayStatus, setRazorpayStatus] = useState<{
+    configured: boolean;
+    isActive: boolean;
+    maskedKey?: string;
+    lastSyncedAt?: string | null;
+  }>({ configured: false, isActive: false });
+  const [shiprocketStatus, setShiprocketStatus] = useState<{
+    configured: boolean;
+    isActive: boolean;
+    email?: string;
+    lastSyncedAt?: string | null;
+  }>({ configured: false, isActive: false });
+  const [syncingRazorpay, setSyncingRazorpay] = useState(false);
+  const [verifyingRazorpay, setVerifyingRazorpay] = useState(false);
+  const [syncingShiprocket, setSyncingShiprocket] = useState(false);
+  const [verifyingShiprocket, setVerifyingShiprocket] = useState(false);
 
   // Incomplete scope banner state
   const [incompleteScopeError, setIncompleteScopeError] = useState<{
@@ -118,9 +141,103 @@ export default function IntegrationsPage({
     }
   };
 
+  const fetchRazorpayStatus = async () => {
+    try {
+      const res = await fetch('/api/integrations/razorpay/status');
+      if (res.ok) {
+        const data = await res.json();
+        setRazorpayStatus(data);
+      }
+    } catch (e) {
+      console.warn('Failed to load Razorpay status');
+    }
+  };
+
+  const fetchShiprocketStatus = async () => {
+    try {
+      const res = await fetch('/api/integrations/shiprocket/status');
+      if (res.ok) {
+        const data = await res.json();
+        setShiprocketStatus(data);
+      }
+    } catch (e) {
+      console.warn('Failed to load Shiprocket status');
+    }
+  };
+
   useEffect(() => {
     fetchIntegrations();
+    fetchRazorpayStatus();
+    fetchShiprocketStatus();
   }, []);
+
+  const handleSyncRazorpay = async () => {
+    try {
+      setSyncingRazorpay(true);
+      const res = await fetch('/api/integrations/razorpay/sync', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to sync payments');
+      showToast(
+        'Razorpay Reconciled',
+        'success',
+        `Reconciled ${data.summary?.totalOrders || 0} orders with ₹${(data.summary?.prepaidCaptured || 0).toLocaleString()} in captured transactions.`
+      );
+      fetchRazorpayStatus();
+    } catch (err: any) {
+      showToast('Razorpay Sync Failed', 'error', err?.message);
+    } finally {
+      setSyncingRazorpay(false);
+    }
+  };
+
+  const handleVerifyRazorpay = async () => {
+    try {
+      setVerifyingRazorpay(true);
+      const res = await fetch('/api/integrations/razorpay/status', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Verification failed');
+      showToast('Razorpay Verified', 'success', data.message || 'API credentials validated successfully.');
+      fetchRazorpayStatus();
+    } catch (err: any) {
+      showToast('Razorpay Handshake Failed', 'error', err?.message);
+    } finally {
+      setVerifyingRazorpay(false);
+    }
+  };
+
+  const handleSyncShiprocket = async () => {
+    try {
+      setSyncingShiprocket(true);
+      const res = await fetch('/api/integrations/shiprocket/sync', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to sync logistics');
+      showToast(
+        'Shiprocket Synced',
+        'success',
+        `Synchronized AWBs and telemetry: ${data.summary?.deliveredShipments || 0} delivered, ${data.summary?.ndrFlagged || 0} NDR alerts.`
+      );
+      fetchShiprocketStatus();
+    } catch (err: any) {
+      showToast('Shiprocket Sync Failed', 'error', err?.message);
+    } finally {
+      setSyncingShiprocket(false);
+    }
+  };
+
+  const handleVerifyShiprocket = async () => {
+    try {
+      setVerifyingShiprocket(true);
+      const res = await fetch('/api/integrations/shiprocket/status', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Verification failed');
+      showToast('Shiprocket Verified', 'success', data.message || 'API User credentials validated.');
+      fetchShiprocketStatus();
+    } catch (err: any) {
+      showToast('Shiprocket Handshake Failed', 'error', err?.message);
+    } finally {
+      setVerifyingShiprocket(false);
+    }
+  };
 
   const handleSyncStore = async (shopDomain: string) => {
     try {
@@ -520,52 +637,154 @@ export default function IntegrationsPage({
             </Card>
 
             {/* Razorpay Platform Card */}
-            <Card className="p-5 border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between opacity-80">
+            <Card className="p-5 border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold text-lg">
                     ₹
                   </div>
-                  <span className="text-[11px] font-medium text-[var(--status-warning-text)] bg-[var(--status-warning-bg)] px-2 py-0.5 rounded-full border border-[var(--status-warning-border)]">
-                    Coming Soon
-                  </span>
+                  {razorpayStatus.configured ? (
+                    <span className="text-[11px] font-medium text-[var(--status-success-text)] bg-[var(--status-success-bg)] px-2 py-0.5 rounded-full border border-[var(--status-success-border)] flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> Live Payment Rail
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-medium text-[var(--text-muted)] bg-[var(--bg-surface-subtle)] px-2 py-0.5 rounded-full">
+                      Ready to Connect
+                    </span>
+                  )}
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-[var(--text-primary)]">Razorpay Payment Gateway</h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-1">
-                    Prepaid payment reconciliation, gateway transaction fees deduction, and automated settlement tracking.
+                    Prepaid payment reconciliation, 2% transaction fee deduction, and automated settlement tracking matched to Shopify orders.
                   </p>
+                  {razorpayStatus.configured && (
+                    <div className="mt-3 p-2.5 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[11px] space-y-1">
+                      <div className="flex justify-between">
+                        <span className="text-[var(--text-muted)]">Key ID:</span>
+                        <span className="font-mono text-[var(--text-primary)]">{razorpayStatus.maskedKey}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[var(--text-muted)]">Last Synced:</span>
+                        <span className="text-[var(--text-primary)]">
+                          {razorpayStatus.lastSyncedAt
+                            ? new Date(razorpayStatus.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                            : 'Pending sync'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
-                <Button variant="outline" size="sm" disabled className="w-full text-xs min-h-[44px]">
-                  In Development
-                </Button>
+                {razorpayStatus.configured ? (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleVerifyRazorpay}
+                      disabled={verifyingRazorpay}
+                      className="flex-1 text-xs min-h-[40px] gap-1"
+                    >
+                      <ShieldCheck className={`w-3.5 h-3.5 ${verifyingRazorpay ? 'animate-spin' : ''}`} />
+                      Verify
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleSyncRazorpay}
+                      disabled={syncingRazorpay}
+                      className="flex-1 text-xs min-h-[40px] gap-1 bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/20 border-indigo-200 dark:border-indigo-800"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${syncingRazorpay ? 'animate-spin' : ''}`} />
+                      Sync Payments
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    onClick={() => setIsRazorpayModalOpen(true)}
+                    className="w-full text-xs min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Connect Razorpay
+                  </Button>
+                )}
               </div>
             </Card>
 
             {/* Shiprocket Logistics Card */}
-            <Card className="p-5 border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between opacity-80">
+            <Card className="p-5 border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center font-bold text-lg">
-                    S
+                    <Truck className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] font-medium text-[var(--status-warning-text)] bg-[var(--status-warning-bg)] px-2 py-0.5 rounded-full border border-[var(--status-warning-border)]">
-                    Coming Soon
-                  </span>
+                  {shiprocketStatus.configured ? (
+                    <span className="text-[11px] font-medium text-[var(--status-success-text)] bg-[var(--status-success-bg)] px-2 py-0.5 rounded-full border border-[var(--status-success-border)] flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> Active Courier Dispatch
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-medium text-[var(--text-muted)] bg-[var(--bg-surface-subtle)] px-2 py-0.5 rounded-full">
+                      Ready to Connect
+                    </span>
+                  )}
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-[var(--text-primary)]">Shiprocket Logistics</h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-1">
-                    Live AWB tracking, courier freight cost deductions, Non-Delivery Reports (NDR), and Return-to-Origin (RTO) tracking.
+                    Multi-courier dispatch, automated AWB generation, NDR delivery re-attempts, and RTO return bleed tracking.
                   </p>
+                  {shiprocketStatus.configured && (
+                    <div className="mt-3 p-2.5 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[11px] space-y-1">
+                      <div className="flex justify-between">
+                        <span className="text-[var(--text-muted)]">API User:</span>
+                        <span className="font-mono text-[var(--text-primary)]">{shiprocketStatus.email}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[var(--text-muted)]">Last Synced:</span>
+                        <span className="text-[var(--text-primary)]">
+                          {shiprocketStatus.lastSyncedAt
+                            ? new Date(shiprocketStatus.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                            : 'Pending sync'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--border-subtle)]">
-                <Button variant="outline" size="sm" disabled className="w-full text-xs min-h-[44px]">
-                  In Development
-                </Button>
+                {shiprocketStatus.configured ? (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleVerifyShiprocket}
+                      disabled={verifyingShiprocket}
+                      className="flex-1 text-xs min-h-[40px] gap-1"
+                    >
+                      <ShieldCheck className={`w-3.5 h-3.5 ${verifyingShiprocket ? 'animate-spin' : ''}`} />
+                      Verify
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleSyncShiprocket}
+                      disabled={syncingShiprocket}
+                      className="flex-1 text-xs min-h-[40px] gap-1 bg-orange-500/10 text-orange-600 hover:bg-orange-500/20 border-orange-200 dark:border-orange-800"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${syncingShiprocket ? 'animate-spin' : ''}`} />
+                      Sync Logistics
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    onClick={() => setIsShiprocketModalOpen(true)}
+                    className="w-full text-xs min-h-[44px] bg-orange-600 hover:bg-orange-700 text-white font-bold gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Connect Shiprocket
+                  </Button>
+                )}
               </div>
             </Card>
 
@@ -602,6 +821,20 @@ export default function IntegrationsPage({
         isOpen={isConnectModalOpen}
         onClose={() => setIsConnectModalOpen(false)}
         onConnected={() => fetchIntegrations()}
+      />
+
+      {/* Connect Razorpay Modal */}
+      <ConnectRazorpayModal
+        isOpen={isRazorpayModalOpen}
+        onClose={() => setIsRazorpayModalOpen(false)}
+        onSuccess={() => fetchRazorpayStatus()}
+      />
+
+      {/* Connect Shiprocket Modal */}
+      <ConnectShiprocketModal
+        isOpen={isShiprocketModalOpen}
+        onClose={() => setIsShiprocketModalOpen(false)}
+        onSuccess={() => fetchShiprocketStatus()}
       />
     </div>
   );

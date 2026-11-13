@@ -7,6 +7,30 @@
 
 ---
 
+## ADR-028: Tri-Platform Commerce Integration Architecture (Shopify, Razorpay & Shiprocket)
+* **Decision ID:** `ADR-028`
+* **Date:** 2026-11-13
+* **Status:** `Accepted`
+
+### Context
+NexoraPad's mission is to eliminate D2C commerce fragmentation across storefronts, payment gateways, and logistics networks. Merchants previously had Shopify connected for product and order telemetry, but payment processing fees (Razorpay) and logistics tracking/AWBs (Shiprocket) remained disconnected, leaving net profit calculations reliant on assumed 2% gateway estimates and manual courier tracking. Merchants required full tri-platform bi-directional reconciliation so that a customer order placed on Shopify automatically tracks its online payment capture in Razorpay (and records exact gateway fees) and links to courier fulfillment in Shiprocket (tracking real-time AWB dispatch, delivery, and NDR/RTO bleed).
+
+### Decision
+1. **Tri-Platform Ingestion & Normalization Layer:**
+   - **Razorpay Integration (`src/lib/integrations/razorpay/`):** Full API client (`RazorpayClient`) supporting live credential verification (`/v1/payments?count=1`), payment fetching, settlements auditing, and HMAC-SHA256 webhook signature validation.
+   - **Shiprocket Integration (`src/lib/integrations/shiprocket/`):** Full API client (`ShiprocketClient`) supporting automated JWT Bearer authentication against `https://apiv2.shiprocket.in/v1/external/auth/login`, token caching with 9-day lifecycle, AWB tracking, order creation, and courier assignment.
+   - **Unified Commerce Bridge (`src/lib/services/unified-commerce-bridge.ts`):** Cross-platform reconciliation engine correlating Shopify Orders $\leftrightarrow$ Razorpay Payments $\leftrightarrow$ Shiprocket Logistics shipments into an end-to-end commerce lifecycle.
+2. **Dedicated Route Handlers & Webhooks:**
+   - Auth & Credential Handshake: `/api/integrations/razorpay/connect`, `/api/integrations/shiprocket/connect`.
+   - Real-Time Webhook Listeners: `/api/webhooks/razorpay` (payment captured, failed, refunded) and `/api/webhooks/shiprocket` (tracking, delivered, NDR, RTO).
+   - On-Demand Synchronization: `/api/integrations/razorpay/sync`, `/api/integrations/shiprocket/sync`.
+3. **Database Schema Additions (`20261113_razorpay_shiprocket_integration.sql`):**
+   - Authoritative `public.payments` table with full RLS tenant isolation and generated `net_amount` column ($Amount - Fee - Tax$).
+   - Extended `public.shipments` table with `shiprocket_shipment_id`, `tracking_url`, `ndr_status`, and `rto_reason`.
+4. **Interactive Dashboard UX:**
+   - Upgraded `/dashboard/integrations` with interactive `ConnectRazorpayModal` and `ConnectShiprocketModal`, live connection status badges, telemetry cards, and instant synchronization buttons.
+   - Credentials Vault (`/dashboard/credentials`) updated with active masked key displays.
+
 ## ADR-027: Direct Solid Active State Architecture & Stacking Context Isolation
 * **Decision ID:** `ADR-027`
 * **Date:** 2026-10-13
