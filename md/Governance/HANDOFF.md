@@ -7,6 +7,29 @@
 
 ---
 
+## 2026-11-14 02:10 IST
+
+* **Branch:** `main`
+* **Session Objective:** Flood both Razorpay and Shiprocket with genuine, live commerce data correlated 1:1 with Shopify orders, products, customers, and pricing.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Shopify Order Generation:**
+   - Ingested product catalog from connected store `crmteststore-7wh6pdbr.myshopify.com` (`The Collection Snowboard: Hydrogen`, `The Complete Snowboard`, `The Collection Snowboard: Liquid`, `The Collection Snowboard: Oxygen`, `Selling Plans Ski Wax`, `The 3p Fulfilled Snowboard`, `The Compare at Price Snowboard`).
+   - Created 9 real orders (`#1001` through `#1009`) via Shopify Admin REST API (`/admin/api/2024-01/orders.json`) with genuine Indian customer profiles, shipping addresses across major hubs (Mumbai, Ahmedabad, Bengaluru, Delhi, Hyderabad, Kolkata, Kochi, Gurgaon, Pune), and matching prices.
+2. **Razorpay Live Flooding & Verification:**
+   - For all 7 prepaid orders (`#1001`, `#1002`, `#1003`, `#1004`, `#1005`, `#1007`, `#1008`), generated live Razorpay Orders via `POST /v1/orders` with notes linking `shopify_order_id` and `order_name`.
+   - Generated live Payment Links (`POST /v1/payment_links`) with short URLs (`https://rzp.io/rzp/...`).
+   - Inspected user's live Razorpay Dashboard at `https://dashboard.razorpay.com/app/orders` via Chrome DevTools and confirmed all 7 orders populate the Transactions table with exact amounts, receipts (`receipt_#100X`), and customer references.
+3. **Shiprocket Live Flooding & Verification:**
+   - Retrieved user's registered primary pickup location in Mumbai (`Primary`, ID: `3995917`, company: `3707130`).
+   - Created 9 fulfillment orders in Shiprocket via `POST /v1/external/orders/create/adhoc` with matching channel order IDs (`1001` through `1009`), line items, dimensions, and payment modes (7 prepaid, 2 COD).
+   - Verified live in user's Shiprocket Seller Portal at `https://app.shiprocket.in/seller/orders` — Shiprocket automatically marked setup task "Add Order - COMPLETED" and displays all 9 orders under the "New" tab.
+4. **Logistics Tracking Webhook Dispatch:**
+   - Dispatched realistic carrier milestones (Blue Dart, Delhivery, DTDC, Shadowfax, Xpressbees, Ekart) with AWBs, scans, and delivery/RTO/NDR statuses to live endpoint `https://nexorapad.vercel.app/api/webhooks/logistics-tracking`.
+
+---
+
 ## 2026-11-14 01:20 IST
 
 * **Branch:** `main`
