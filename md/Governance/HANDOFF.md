@@ -7,6 +7,25 @@
 
 ---
 
+## 2026-11-14 02:45 IST
+
+* **Branch:** `main`
+* **Session Objective:** Fix 504 MIDDLEWARE_INVOCATION_TIMEOUT on Vercel production by implementing fast-path cookie check and bounded timeout on Supabase authentication.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Root Cause Diagnosis of 504 Gateway Timeout:**
+   - On Vercel Edge Runtime, requests to public pages like `/login` were encountering `504 MIDDLEWARE_INVOCATION_TIMEOUT` because `src/lib/supabase/middleware.ts` unconditionally initialized `createServerClient` and invoked `supabase.auth.getUser()`. When the Supabase endpoint took time to respond or perform DNS resolution, the Edge request hung past Vercel's 10-second middleware limit.
+2. **Fast-Path & Bounded Timeout Implementation:**
+   - Implemented cookie-inspection fast-path in `src/lib/supabase/middleware.ts`: If a request to a public page has no Supabase auth session cookies (`sb-*`, `auth-token`), the middleware immediately returns `NextResponse.next({ request })` with 0ms network latency.
+   - For requests bearing auth cookies, wrapped `supabase.auth.getUser()` and `profiles` queries in strict 2.5s and 1.5s `Promise.race` timeouts with defensive catch blocks.
+3. **Deployment & Verification:**
+   - Committed changes (`c69042d`) and deployed to Vercel production (`Cm1oTSPT8H9xLUbfeygSLeobaNJe`).
+   - Verified live with curl/fetch: `https://nexorapad.vercel.app/login` returned **HTTP 200 in 1182ms** (down from >10,000ms timeout).
+   - Re-navigated browser to `/login` via DevTools — rendered cleanly with zero errors.
+
+---
+
 ## 2026-11-14 02:10 IST
 
 * **Branch:** `main`

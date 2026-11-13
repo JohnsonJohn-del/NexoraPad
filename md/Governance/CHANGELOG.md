@@ -9,6 +9,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-11-14 (02:45 IST)
+
+### Fixed & Deployed
+* **Edge Middleware 504 Gateway Timeout Resolution:**
+  - Added cookie-inspection fast-path in `src/lib/supabase/middleware.ts` so public pages (`/login`, `/signup`, `/`, etc.) render with zero network calls and zero latency when unauthenticated.
+  - Added 2.5s and 1.5s bounded `Promise.race` timeouts to Supabase `auth.getUser()` and profile queries to eliminate gateway timeouts on Vercel Edge Runtime.
+  - Deployed to Vercel production; verified `/login` loading in ~1100ms with HTTP 200.
+
+---
+
 ## 2026-11-14 (02:10 IST)
 
 ### Added & Verified
