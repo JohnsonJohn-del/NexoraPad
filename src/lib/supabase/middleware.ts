@@ -23,7 +23,29 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
-  // 2. Validate Supabase environment credentials before client initialization
+  // 2. Fast-Path: Inspect session cookies before initializing client or firing network requests
+  const allCookies = request.cookies.getAll();
+  const hasAuthCookie = allCookies.some(
+    (c) => c.name.startsWith('sb-') || c.name.includes('auth-token')
+  );
+
+  const protectedRoutes = ['/onboarding', '/subscription', '/payment', '/dashboard'];
+  const isProtected = protectedRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+
+  // If user has no auth session cookies at all:
+  if (!hasAuthCookie) {
+    if (isProtected) {
+      const redirectUrl = new URL('/login', request.url);
+      return NextResponse.redirect(redirectUrl);
+    }
+    // Allow public pages (/login, /signup, /, /privacy, /terms, /forgot-password, /reset-password)
+    // to render instantly with zero network/DNS overhead to prevent 504 MIDDLEWARE_INVOCATION_TIMEOUT
+    return NextResponse.next({ request });
+  }
+
+  // 3. Validate Supabase environment credentials before client initialization
   const isValidUrl = (url?: string): boolean => {
     if (!url || typeof url !== 'string') return false;
     try {
@@ -81,8 +103,16 @@ export async function updateSession(request: NextRequest) {
       },
     });
 
-    // Verify authenticated user from token safely
-    const userRes = await supabase.auth.getUser();
+    // Verify authenticated user with a strict 2.5-second timeout to prevent 504 Gateway Timeout
+    const authTimeout = new Promise<{ data: { user: null }; error: Error }>((_, reject) =>
+      setTimeout(() => reject(new Error('Supabase auth.getUser() timeout')), 2500)
+    );
+
+    const userRes = (await Promise.race([
+      supabase.auth.getUser(),
+      authTimeout,
+    ])) as { data: { user: any } };
+
     user = userRes.data?.user || null;
   } catch (authError) {
     console.warn('[Middleware Warning] Error during Supabase auth.getUser() call:', authError);
@@ -115,13 +145,15 @@ export async function updateSession(request: NextRequest) {
   let isOnboarded = user.user_metadata?.onboarding_status === 'completed';
   if (!isOnboarded && supabase) {
     try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('onboarding_status')
-        .eq('id', user.id)
-        .maybeSingle();
+      const profileTimeout = new Promise<{ data: null }>((_, reject) =>
+        setTimeout(() => reject(new Error('Profile query timeout')), 1500)
+      );
+      const profileRes = (await Promise.race([
+        supabase.from('profiles').select('onboarding_status').eq('id', user.id).maybeSingle(),
+        profileTimeout,
+      ])) as { data: { onboarding_status?: string } | null };
 
-      if (profile?.onboarding_status === 'completed') {
+      if (profileRes.data?.onboarding_status === 'completed') {
         isOnboarded = true;
       }
     } catch (profileError) {
