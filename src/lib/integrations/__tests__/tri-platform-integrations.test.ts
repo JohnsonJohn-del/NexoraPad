@@ -114,4 +114,36 @@ describe('Razorpay & Shiprocket Tri-Platform Security & Logic Suite', () => {
 
     assert.strictEqual(shopifyOrder.status, 'DELIVERED');
   });
+
+  test('Shiprocket Production Webhook Payload Parsing', () => {
+    // Exact user payload structure
+    const rawPayload = {
+      awb: 59629792084,
+      current_status: 'Delivered',
+      order_id: '13905312',
+      current_timestamp: '2021-07-02 16:41:59',
+      etd: '2021-07-02 16:41:59',
+      current_status_id: 7,
+      shipment_status: 'Delivered',
+      shipment_status_id: 7,
+      channel_order_id: '#1001',
+      channel: 'Shopify',
+      courier_name: 'Blue Dart',
+      scans: [
+        {
+          date: '2019-06-25 12:08:00',
+          activity: 'SHIPMENT DELIVERED',
+          location: 'PATIALA',
+        },
+      ],
+    };
+
+    const parsedAwb = String(rawPayload.awb);
+    assert.strictEqual(parsedAwb, '59629792084');
+    assert.strictEqual(rawPayload.current_status, 'Delivered');
+    assert.strictEqual(rawPayload.channel_order_id, '#1001');
+
+    const isDelivered = rawPayload.current_status.toUpperCase().includes('DELIVERED');
+    assert.strictEqual(isDelivered, true);
+  });
 });

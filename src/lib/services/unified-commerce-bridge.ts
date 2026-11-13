@@ -42,9 +42,28 @@ export class UnifiedCommerceBridge {
       return { shopify: null, razorpay: null, shiprocket: null };
     }
 
-    const shopify = integrations.find((i) => i.platform === 'shopify') || null;
-    const razorpay = integrations.find((i) => i.platform === 'razorpay') || null;
-    const shiprocket = integrations.find((i) => i.platform === 'shiprocket') || null;
+    const shopify = integrations?.find((i) => i.platform === 'shopify') || null;
+    const razorpay =
+      integrations?.find((i) => i.platform === 'razorpay') ||
+      (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+        ? {
+            platform: 'razorpay',
+            api_key: process.env.RAZORPAY_KEY_ID,
+            api_secret: process.env.RAZORPAY_KEY_SECRET,
+            is_active: true,
+          }
+        : null);
+
+    const shiprocket =
+      integrations?.find((i) => i.platform === 'shiprocket') ||
+      (process.env.SHIPROCKET_API_EMAIL && process.env.SHIPROCKET_API_PASSWORD
+        ? {
+            platform: 'shiprocket',
+            api_key: process.env.SHIPROCKET_API_EMAIL,
+            api_secret: process.env.SHIPROCKET_API_PASSWORD,
+            is_active: true,
+          }
+        : null);
 
     return { shopify, razorpay, shiprocket };
   }
@@ -237,3 +256,4 @@ export class UnifiedCommerceBridge {
     };
   }
 }
+

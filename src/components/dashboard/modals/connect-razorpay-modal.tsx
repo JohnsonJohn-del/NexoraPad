@@ -104,22 +104,20 @@ export function ConnectRazorpayModal({
               <button
                 type="button"
                 onClick={() => setEnvironment('live')}
-                className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-all ${
-                  environment === 'live'
+                className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-all ${environment === 'live'
                     ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                     : 'bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
-                }`}
+                  }`}
               >
                 Production (Live Mode)
               </button>
               <button
                 type="button"
                 onClick={() => setEnvironment('test')}
-                className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-all ${
-                  environment === 'test'
+                className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-all ${environment === 'test'
                     ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                     : 'bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
-                }`}
+                  }`}
               >
                 Sandbox (Test Mode)
               </button>
@@ -206,3 +204,4 @@ export function ConnectRazorpayModal({
     </div>
   );
 }
+

@@ -22,6 +22,16 @@ export async function GET() {
       .maybeSingle();
 
     if (error || !integration) {
+      if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+        const envKey = process.env.RAZORPAY_KEY_ID;
+        return NextResponse.json({
+          configured: true,
+          isActive: true,
+          maskedKey: `${envKey.slice(0, 8)}••••••••${envKey.slice(-4)}`,
+          lastSyncedAt: null,
+          metadata: { source: 'env' },
+        });
+      }
       return NextResponse.json({
         configured: false,
         isActive: false,
@@ -67,7 +77,10 @@ export async function POST() {
       .eq('platform', 'razorpay')
       .maybeSingle();
 
-    if (!integration?.api_key || !integration?.api_secret) {
+    const apiKey = integration?.api_key || process.env.RAZORPAY_KEY_ID;
+    const apiSecret = integration?.api_secret || process.env.RAZORPAY_KEY_SECRET;
+
+    if (!apiKey || !apiSecret) {
       return NextResponse.json(
         { error: 'Razorpay is not yet configured.' },
         { status: 404 }
@@ -75,8 +88,8 @@ export async function POST() {
     }
 
     const client = new RazorpayClient({
-      keyId: integration.api_key,
-      keySecret: integration.api_secret,
+      keyId: apiKey,
+      keySecret: apiSecret,
     });
 
     const verification = await client.verifyCredentials();
@@ -88,3 +101,4 @@ export async function POST() {
     );
   }
 }
+

@@ -22,6 +22,15 @@ export async function GET() {
       .maybeSingle();
 
     if (error || !integration) {
+      if (process.env.SHIPROCKET_API_EMAIL && process.env.SHIPROCKET_API_PASSWORD) {
+        return NextResponse.json({
+          configured: true,
+          isActive: true,
+          email: process.env.SHIPROCKET_API_EMAIL,
+          lastSyncedAt: null,
+          metadata: { source: 'env' },
+        });
+      }
       return NextResponse.json({
         configured: false,
         isActive: false,
@@ -63,7 +72,10 @@ export async function POST() {
       .eq('platform', 'shiprocket')
       .maybeSingle();
 
-    if (!integration?.api_key || !integration?.api_secret) {
+    const email = integration?.api_key || process.env.SHIPROCKET_API_EMAIL;
+    const password = integration?.api_secret || process.env.SHIPROCKET_API_PASSWORD;
+
+    if (!email || !password) {
       return NextResponse.json(
         { error: 'Shiprocket is not yet configured.' },
         { status: 404 }
@@ -71,9 +83,9 @@ export async function POST() {
     }
 
     const client = new ShiprocketClient({
-      email: integration.api_key,
-      password: integration.api_secret,
-      token: integration.access_token,
+      email,
+      password,
+      token: integration?.access_token,
     });
 
     const verification = await client.verifyCredentials();
@@ -85,3 +97,4 @@ export async function POST() {
     );
   }
 }
+

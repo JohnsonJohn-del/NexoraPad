@@ -69,3 +69,4 @@ CREATE INDEX IF NOT EXISTS idx_payments_status ON public.payments(status);
 CREATE INDEX IF NOT EXISTS idx_shipments_awb ON public.shipments(tracking_awb);
 CREATE INDEX IF NOT EXISTS idx_shipments_shiprocket_id ON public.shipments(shiprocket_shipment_id);
 CREATE INDEX IF NOT EXISTS idx_store_integrations_platform ON public.store_integrations(user_id, platform);
+

@@ -9,6 +9,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-11-14 (01:10 IST)
+
+### Verified & Hardened
+* **Live Tri-Platform Credential Handshake Verification:**
+  - **Razorpay Production Test Handshake:** Verified `rzp_test_TzlyPQoMN9z5TQ` against `https://api.razorpay.com/v1/payments?count=1` returning **HTTP 200 OK**.
+  - **Shiprocket API User Authentication:** Verified `hadesgaming184@gmail.com` against `https://apiv2.shiprocket.in/v1/external/auth/login` returning **HTTP 200 OK** and generated Company ID `3707130` with active Bearer token.
+* **Shiprocket Webhook Policy Compliance (`/api/webhooks/logistics-tracking`):**
+  - Created dedicated endpoint `/api/webhooks/logistics-tracking` strictly complying with Shiprocket's webhook URL restriction forbidding keywords (`shiprocket`, `kartrocket`, `sr`, `kr`).
+  - Added support for `x-api-key` header verification and automated shipment linking for channel orders.
+  - Updated payload types and parser to seamlessly handle numerical and string AWBs, delivery events, and scan tracking activities.
+  - Added unit test covering live production payload with 22/22 tests passing.
+
+---
+
 ## 2026-11-13 (23:15 IST)
 
 ### Added

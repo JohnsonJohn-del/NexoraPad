@@ -96,16 +96,21 @@ export interface ShiprocketCourierPartner {
 }
 
 export interface ShiprocketWebhookPayload {
-  awb: string;
-  courier_name: string;
+  awb: string | number;
+  courier_name?: string;
   current_status: string;
-  current_status_id: number;
-  shipment_id: number;
-  order_id: string;
-  sr_order_id: number;
+  current_status_id?: number;
+  shipment_status?: string;
+  shipment_status_id?: number;
+  shipment_id?: number | string;
+  order_id?: string | number;
+  sr_order_id?: number;
   channel_order_id?: string;
+  channel?: string;
+  current_timestamp?: string;
   scans?: ShiprocketTrackingActivity[];
   etd?: string;
   delivered_date?: string;
   rto_delivered_date?: string;
 }
+

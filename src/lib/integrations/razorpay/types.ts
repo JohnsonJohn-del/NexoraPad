@@ -67,12 +67,12 @@ export interface RazorpayWebhookPayload {
   entity: string;
   account_id: string;
   event:
-    | 'payment.authorized'
-    | 'payment.captured'
-    | 'payment.failed'
-    | 'order.paid'
-    | 'refund.created'
-    | 'settlement.processed';
+  | 'payment.authorized'
+  | 'payment.captured'
+  | 'payment.failed'
+  | 'order.paid'
+  | 'refund.created'
+  | 'settlement.processed';
   contains: string[];
   payload: {
     payment?: {
@@ -87,3 +87,4 @@ export interface RazorpayWebhookPayload {
   };
   created_at: number;
 }
+
