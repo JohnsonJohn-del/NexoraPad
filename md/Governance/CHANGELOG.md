@@ -9,6 +9,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-11-14 (01:20 IST)
+
+### Fixed & Deployed
+* **Vercel Production Deployment Resolution:**
+  - Resolved Next.js Turbopack build error in `src/app/(dashboard)/dashboard/profile/page.tsx` caused by whitespace in `' use client';`.
+  - Full production build now cleanly generates all 75 static/dynamic routes.
+* **Shiprocket Webhook Gateway Hardening (`/api/webhooks/logistics-tracking`):**
+  - Hardened request body parsing with try/catch to gracefully tolerate empty/ping bodies.
+  - Automatically acknowledges connectivity test probes with HTTP 200 OK.
+  - Added HTTP `HEAD` and `OPTIONS` handler support for webhook preflight checks.
+  - Deployed to Vercel production (`https://nexorapad.vercel.app`), verified with live HTTP GET and POST tests returning HTTP 200 OK.
+
+---
+
 ## 2026-11-14 (01:10 IST)
 
 ### Verified & Hardened

@@ -7,6 +7,27 @@
 
 ---
 
+## 2026-11-14 01:20 IST
+
+* **Branch:** `main`
+* **Session Objective:** Fix Shiprocket webhook test failure ("unable to send request to mentioned api"), fix Next.js Turbopack production build error, and deploy live compliant endpoint to Vercel production.
+* **Developer:** Johnson (Intern)
+
+### Work Completed
+1. **Root Cause Analysis of Shiprocket Error:**
+   - The webhook test failure in Shiprocket ("unable to send request to mentioned api") was caused by two factors:
+     a) The production Vercel deployment had failed during Turbopack compilation due to an extraneous space in `' use client';` at `src/app/(dashboard)/dashboard/profile/page.tsx` line 1, leaving the production deployment on an older version where `/api/webhooks/logistics-tracking` did not exist (returning 404).
+     b) The initial webhook implementation expected specific order/AWB parameters and returned 400 when empty/probe test bodies were sent by webhook test ping tools.
+2. **Build & Route Hardening:**
+   - Corrected `'use client';` directive in `src/app/(dashboard)/dashboard/profile/page.tsx`.
+   - Updated `src/app/api/webhooks/logistics-tracking/route.ts` with safe request parsing, fallback handling for empty/text bodies, connectivity test probe detection returning HTTP 200 OK (`{ success: true, message: 'Shiprocket webhook endpoint verified and active' }`), and added HTTP `HEAD` and `OPTIONS` handlers.
+3. **Vercel Production Deployment & Verification:**
+   - Committed changes (`215a695`) and pushed to `origin/main`.
+   - Successfully deployed to Vercel production (`DHrwCWh1Sc1G3rb7eZ54fTo3RjDX`), aliased to `https://nexorapad.vercel.app`.
+   - Executed live HTTP GET, probe POST, and Shiprocket sample payload POST (AWB `59629792084`) against production — all returning **HTTP 200 OK**.
+
+---
+
 ## 2026-11-14 01:10 IST
 
 * **Branch:** `main`
