@@ -12,7 +12,17 @@ import { ShiprocketWebhookPayload } from '@/lib/integrations/shiprocket/types';
 export async function POST(request: Request) {
   try {
     const rawApiKey = request.headers.get('x-api-key') || request.headers.get('authorization') || '';
-    const payload: ShiprocketWebhookPayload = await request.json();
+    
+    // Safely parse JSON body, handle empty body or non-JSON payloads gracefully
+    let payload: ShiprocketWebhookPayload = {} as ShiprocketWebhookPayload;
+    try {
+      const text = await request.text();
+      if (text && text.trim().length > 0) {
+        payload = JSON.parse(text);
+      }
+    } catch {
+      // Body was either empty or not valid JSON; treat as a connectivity probe/test ping
+    }
 
     const awbRaw = payload.awb != null ? String(payload.awb).trim() : '';
     const rawStatus = (payload.current_status || payload.shipment_status || '').toUpperCase();
@@ -20,8 +30,13 @@ export async function POST(request: Request) {
     const srOrderId = payload.order_id != null ? String(payload.order_id).trim() : '';
     const srShipmentId = payload.shipment_id != null ? String(payload.shipment_id).trim() : '';
 
+    // If this is a connectivity probe or test ping with no shipment identifiers, respond with HTTP 200 OK
     if (!awbRaw && !srShipmentId && !srOrderId && !channelOrderId) {
-      return NextResponse.json({ error: 'Missing AWB, Order ID, or Shipment ID' }, { status: 400 });
+      return NextResponse.json({
+        success: true,
+        message: 'Shiprocket webhook endpoint verified and active',
+        timestamp: new Date().toISOString(),
+      }, { status: 200 });
     }
 
     const supabase = createAdminClient();
@@ -149,5 +164,21 @@ export async function GET() {
     status: 'ACTIVE',
     service: 'NexoraPad Logistics & Courier Tracking Webhook Gateway',
     timestamp: new Date().toISOString(),
+  });
+}
+
+export async function HEAD() {
+  return new Response(null, { status: 200 });
+}
+
+export async function OPTIONS() {
+  return new Response(null, {
+    status: 200,
+    headers: {
+      'Allow': 'GET, POST, HEAD, OPTIONS',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, HEAD, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, x-api-key, Authorization',
+    },
   });
 }
