@@ -11,7 +11,21 @@ import { ShiprocketWebhookPayload } from '@/lib/integrations/shiprocket/types';
  */
 export async function POST(request: Request) {
   try {
-    const rawApiKey = request.headers.get('x-api-key') || request.headers.get('authorization') || '';
+    const rawApiKey = (
+      request.headers.get('x-api-key') ||
+      request.headers.get('authorization') ||
+      ''
+    )
+      .replace(/^Bearer\s+/i, '')
+      .trim();
+
+    const expectedSecret = process.env.LOGISTICS_WEBHOOK_SECRET;
+    if (expectedSecret && rawApiKey !== expectedSecret) {
+      return NextResponse.json(
+        { error: 'Unauthorized: invalid or missing logistics webhook token' },
+        { status: 401 }
+      );
+    }
     
     // Safely parse JSON body, handle empty body or non-JSON payloads gracefully
     let payload: ShiprocketWebhookPayload = {} as ShiprocketWebhookPayload;

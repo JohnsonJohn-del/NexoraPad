@@ -9,6 +9,25 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## 2026-12-10 (20:55 IST)
+
+### Added, Hardened & Synced
+* **P0 Security Hardening & Fallback Removal:**
+  - Enforced `401 Unauthorized` in `/api/etl/export` and `/api/etl/import`, `x-razorpay-signature` in `/api/webhooks/razorpay`, `LOGISTICS_WEBHOOK_SECRET` in `/api/webhooks/logistics-tracking`, and fail-closed `CRON_SECRET` in `/api/integrations/shopify/sync/auto`.
+  - Removed hardcoded migration passkey in `/api/admin/migrate`, `nexora_demo_mode` middleware bypass on `/dashboard/*`, and hardcoded fallback datasets in `src/lib/services/commerce-service.ts`.
+  - Added AES-256 secret encryption (`src/lib/security/encryption.ts`) for Razorpay and Shiprocket credentials at rest.
+* **Core Workflows, Notifications & Persistence:**
+  - Added `supabase/migrations/20261202_audit_completion_schema.sql` for rules, notifications, activity logs, and marketing/returns support.
+  - Implemented `src/lib/services/notification-service.ts`, `/api/notifications`, `/dashboard/notifications`, and `NotificationLiveBridge`.
+  - Implemented `/api/rules`, `/api/rules/[id]`, `/api/activity-logs`, `/api/returns-qc/restock`, `/api/products/[id]`, and `/api/integrations/shiprocket/fulfill`.
+  - Fixed `timeRange` (`7d`/`30d`/`90d`/`all`) filtering in `/dashboard/analytics`.
+* **Event Simulator & Marketing Prep:**
+  - Built `/simulator` + `/api/simulator/events` (30 operational scenarios), `/api/communications/whatsapp-otp`, `src/lib/integrations/meta/client.ts`, `/api/webhooks/meta`, and `src/lib/integrations/google-ads/client.ts`.
+* **Documentation Organization:**
+  - Consolidated `2026-12-02` audit and architecture reports into `md/Antigravity/audit-2026-12-02/`.
+
+---
+
 ## 2026-11-14 (03:20 IST)
 
 ### Fixed & Enhanced

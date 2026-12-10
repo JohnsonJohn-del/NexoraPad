@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { ShiprocketClient } from '@/lib/integrations/shiprocket/client';
+import { decryptSecretString } from '@/lib/security/encryption';
 
 export async function GET() {
   try {
@@ -22,15 +23,6 @@ export async function GET() {
       .maybeSingle();
 
     if (error || !integration) {
-      if (process.env.SHIPROCKET_API_EMAIL && process.env.SHIPROCKET_API_PASSWORD) {
-        return NextResponse.json({
-          configured: true,
-          isActive: true,
-          email: process.env.SHIPROCKET_API_EMAIL,
-          lastSyncedAt: null,
-          metadata: { source: 'env' },
-        });
-      }
       return NextResponse.json({
         configured: false,
         isActive: false,
@@ -72,12 +64,13 @@ export async function POST() {
       .eq('platform', 'shiprocket')
       .maybeSingle();
 
-    const email = integration?.api_key || process.env.SHIPROCKET_API_EMAIL;
-    const password = integration?.api_secret || process.env.SHIPROCKET_API_PASSWORD;
+    const email = integration?.api_key;
+    const password = decryptSecretString(integration?.api_secret);
+    const token = decryptSecretString(integration?.access_token);
 
     if (!email || !password) {
       return NextResponse.json(
-        { error: 'Shiprocket is not yet configured.' },
+        { error: 'Shiprocket is not yet configured for this workspace.' },
         { status: 404 }
       );
     }
@@ -85,7 +78,7 @@ export async function POST() {
     const client = new ShiprocketClient({
       email,
       password,
-      token: integration?.access_token,
+      token,
     });
 
     const verification = await client.verifyCredentials();

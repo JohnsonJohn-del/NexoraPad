@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { DashboardSidebar } from '@/components/dashboard/dashboard-sidebar';
+import { NotificationLiveBridge } from '@/components/dashboard/notification-bell-and-toasts';
 import { getPlanById } from '@/lib/subscription/plans';
 import { Loader2 } from 'lucide-react';
 
@@ -23,29 +24,13 @@ export default function DashboardLayout({
 
   useEffect(() => {
     async function checkAuthAndProfile() {
-      // Fast-path: Check for Demo Mode session
-      if (typeof window !== 'undefined') {
-        const isDemo =
-          localStorage.getItem('nexora_demo_mode') === 'true' ||
-          document.cookie.includes('nexora_demo_mode=true');
-        if (isDemo) {
-          setSidebarData({
-            brandName: 'Nexora Live Operations',
-            userEmail: 'hadesgaming184@gmail.com',
-            planName: 'Enterprise Growth',
-          });
-          setLoading(false);
-          return;
-        }
-      }
-
       try {
         const supabase = createClient();
         
-        // Wrap Supabase auth call in a 3.5s timeout to prevent infinite UI freeze if DB is paused
+        // Wrap Supabase auth call in a 4.5s timeout to prevent infinite UI freeze if DB is paused
         const userPromise = supabase.auth.getUser();
         const timeoutPromise = new Promise<any>((_, reject) =>
-          setTimeout(() => reject(new Error('Supabase unreachable or paused')), 3500)
+          setTimeout(() => reject(new Error('Supabase unreachable or paused')), 4500)
         );
 
         const {
@@ -58,24 +43,23 @@ export default function DashboardLayout({
           return;
         }
 
-        // Verify Onboarding with timeout
-        try {
-          const profilePromise = supabase
-            .from('profiles')
-            .select('onboarding_status')
-            .eq('id', user.id)
-            .maybeSingle();
-          const profileTimeout = new Promise<any>((resolve) =>
-            setTimeout(() => resolve({ data: { onboarding_status: 'completed' } }), 2000)
-          );
-          const { data: profile } = await Promise.race([profilePromise, profileTimeout]);
+        // Verify Onboarding
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('onboarding_status')
+          .eq('id', user.id)
+          .maybeSingle();
 
-          if (profile && profile.onboarding_status !== 'completed') {
-            router.push('/onboarding');
-            return;
-          }
-        } catch {
-          // Non-blocking fallback
+        if (!profile || profile.onboarding_status !== 'completed') {
+          router.push('/onboarding');
+          return;
+        }
+
+        // Verify Subscription
+        const subscriptionStatus = user.user_metadata?.subscription_status;
+        if (subscriptionStatus !== 'active') {
+          router.push('/subscription');
+          return;
         }
 
         // Fetch Brand Name
@@ -154,6 +138,7 @@ export default function DashboardLayout({
 
       {/* Main View Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto h-[100dvh]">
+        <NotificationLiveBridge />
         {/* Pass toggle helper to children through custom context or event */}
         {React.cloneElement(children as React.ReactElement<any>, {
           onOpenMobileSidebar: () => setIsMobileOpen(true),

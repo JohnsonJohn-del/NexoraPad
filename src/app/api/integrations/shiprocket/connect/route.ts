@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { ShiprocketClient } from '@/lib/integrations/shiprocket/client';
+import { encryptSecretString } from '@/lib/security/encryption';
 
 export async function POST(request: Request) {
   try {
@@ -47,8 +48,8 @@ export async function POST(request: Request) {
           platform: 'shiprocket',
           shop_domain: 'shiprocket.in',
           api_key: email.trim(),
-          api_secret: password.trim(),
-          access_token: verification.token || '',
+          api_secret: encryptSecretString(password.trim()),
+          access_token: verification.token ? encryptSecretString(verification.token) : '',
           metadata: {
             company_id: verification.companyId,
             verified_at: new Date().toISOString(),

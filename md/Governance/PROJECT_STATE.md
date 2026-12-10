@@ -1,6 +1,6 @@
 # NexoraPad — Current Project State (Source of Truth)
 
-**Last Updated:** November 14, 2026  
+**Last Updated:** December 10, 2026  
 **Document Status:** Production Verified Snapshot  
 **Active Project:** NexoraPad (D2C Growth OS & Unified Commerce Intelligence SaaS)  
 
@@ -55,6 +55,7 @@ NexoraPad is a unified intelligence SaaS platform built for direct-to-consumer (
   - `20260924_commerce_operations_schema.sql`: Multi-tenant commerce schema (`products`, `inventory_logs`, `orders`, `order_items`, `shipments`, `marketing_spends`) with RLS and automated stock deduction triggers (Applied).
   - `20261007_commerce_and_shopify_schema.sql`: Extended commerce schema with `external_id` references, `store_integrations` table with RLS, and stock deduction trigger (Applied).
   - `20261011_shopify_scopes_and_connection_states.sql`: Added `status`, `scopes_granted`, and `missing_scopes` to `store_integrations` table (Applied on Production).
+  - `20261202_audit_completion_schema.sql`: Schema additions for notifications, automation rules, activity logs, returns QC, and marketing integrations (Authored, pending apply after Supabase restore).
 
 ---
 

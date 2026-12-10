@@ -72,3 +72,28 @@ export function decryptToken(payload: EncryptedPayload): string {
 
   return decrypted.toString('utf8');
 }
+
+/**
+ * Serializes AES-256-GCM encrypted payload as JSON string for TEXT columns.
+ */
+export function encryptSecretString(plainText: string): string {
+  return JSON.stringify(encryptToken(plainText));
+}
+
+/**
+ * Decrypts a JSON-serialized EncryptedPayload, with safe plaintext fallback for legacy rows.
+ */
+export function decryptSecretString(val?: string | null): string {
+  if (!val) return '';
+  const trimmed = val.trim();
+  if (!trimmed.startsWith('{')) return val;
+  try {
+    const parsed = JSON.parse(trimmed) as EncryptedPayload;
+    if (parsed.cipherText && parsed.iv && parsed.authTag) {
+      return decryptToken(parsed);
+    }
+  } catch {
+    // Fallback to raw value if not a valid EncryptedPayload JSON
+  }
+  return val;
+}

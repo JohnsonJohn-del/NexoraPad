@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { RazorpayClient } from '@/lib/integrations/razorpay/client';
 import { RazorpayWebhookPayload } from '@/lib/integrations/razorpay/types';
+import { decryptSecretString } from '@/lib/security/encryption';
 
 export async function POST(request: Request) {
   try {
@@ -10,6 +11,10 @@ export async function POST(request: Request) {
 
     if (!rawBody) {
       return NextResponse.json({ error: 'Empty payload' }, { status: 400 });
+    }
+
+    if (!signature) {
+      return NextResponse.json({ error: 'Missing x-razorpay-signature header' }, { status: 401 });
     }
 
     const payload: RazorpayWebhookPayload = JSON.parse(rawBody);
@@ -29,20 +34,19 @@ export async function POST(request: Request) {
     // Verify signature against webhook_secret or api_secret
     let matchedIntegration = null;
     for (const integ of integrations) {
-      const secret = integ.webhook_secret || integ.api_secret;
+      const secret = decryptSecretString(integ.webhook_secret) || decryptSecretString(integ.api_secret);
       if (secret && RazorpayClient.verifyWebhookSignature(rawBody, signature, secret)) {
         matchedIntegration = integ;
         break;
       }
     }
 
-    // If signature check failed on all integrations and a signature was sent
-    if (signature && !matchedIntegration) {
+    if (!matchedIntegration) {
       console.warn('[Razorpay Webhook] Invalid signature match');
-      return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 });
     }
 
-    const targetUser = matchedIntegration ? matchedIntegration.user_id : integrations[0].user_id;
+    const targetUser = matchedIntegration.user_id;
 
     // Process event
     if (payload.event === 'payment.captured' || payload.event === 'order.paid') {
@@ -52,13 +56,26 @@ export async function POST(request: Request) {
         const feeInr = (p.fee || 0) / 100;
         const taxInr = (p.tax || 0) / 100;
 
-        // Find matching order
-        const { data: order } = await supabase
-          .from('orders')
-          .select('id, status')
-          .eq('user_id', targetUser)
-          .or(`order_number.eq.${p.notes?.order_number || ''},id.eq.${p.notes?.order_id || ''}`)
-          .maybeSingle();
+        // Find matching order safely without passing empty string to UUID column
+        let order: { id: string; status: string } | null = null;
+        if (p.notes?.order_id) {
+          const { data } = await supabase
+            .from('orders')
+            .select('id, status')
+            .eq('user_id', targetUser)
+            .eq('id', p.notes.order_id)
+            .maybeSingle();
+          order = data;
+        }
+        if (!order && p.notes?.order_number) {
+          const { data } = await supabase
+            .from('orders')
+            .select('id, status')
+            .eq('user_id', targetUser)
+            .eq('order_number', p.notes.order_number)
+            .maybeSingle();
+          order = data;
+        }
 
         // Upsert payment
         await supabase.from('payments').upsert(

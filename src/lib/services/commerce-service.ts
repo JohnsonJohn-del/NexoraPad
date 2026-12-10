@@ -15,365 +15,65 @@ import {
 /**
  * COMMERCE OPERATIONS SERVICE LAYER
  * Direct Supabase interaction with strict multi-tenant Row Level Security (RLS).
- * Enhanced with non-blocking fallbacks to ensure instant render (<50ms) even if
- * backend database is paused or sleeping.
+ * Computes all metrics strictly from real database records — never fabricates mock data.
  */
 
-export const FALLBACK_METRICS: DashboardMetrics = {
-  grossRevenue: 37091,
-  cogs: 14200,
-  shippingFees: 1250,
-  marketingSpend: 9680,
-  gatewayFees: 580,
-  trueNetProfit: 11381,
-  netMarginPercentage: 30.7,
-  blendedRoas: 3.83,
-  breakEvenRoas: 1.62,
-  rtoBleedRate: 11.1,
-  rtoRevenueBleed: 1499,
-  rtoShippingBleed: 150,
-  netDeliveredRevenue: 35592,
-  adSpendByPlatform: { meta: 5800, google: 2880, influencer: 1000, other: 0 },
-  totalOrders: 9,
-  activeSkus: 6,
-  lowStockCount: 2,
-  criticalStockoutsCount: 1,
-  totalStockUnits: 342,
-  skuVelocity: [
-    {
-      id: 'demo-p-1',
-      sku: 'NEX-EAR-01',
-      title: 'Nexora Ultra Wireless Earbuds (Pro ANC)',
-      category: 'Electronics',
-      currentStock: 4,
-      reorderPoint: 15,
-      costPrice: 1200,
-      sellingPrice: 3499,
-      unitsSold: 3,
-      dailyVelocity: 0.1,
-      daysOfInventoryRemaining: 4,
-      stockoutRisk: 'CRITICAL',
-      recommendedReorderQty: 30,
-      capitalRequired: 36000,
-      stockoutDate: new Date(Date.now() + 4 * 86400000).toISOString(),
-    },
-    {
-      id: 'demo-p-2',
-      sku: 'NEX-TRK-02',
-      title: 'Nexora Smart Fitness Tracker Band',
-      category: 'Wearables',
-      currentStock: 12,
-      reorderPoint: 20,
-      costPrice: 750,
-      sellingPrice: 1899,
-      unitsSold: 2,
-      dailyVelocity: 0.07,
-      daysOfInventoryRemaining: 12,
-      stockoutRisk: 'WARNING',
-      recommendedReorderQty: 40,
-      capitalRequired: 30000,
-      stockoutDate: new Date(Date.now() + 12 * 86400000).toISOString(),
-    },
-    {
-      id: 'demo-p-3',
-      sku: 'NEX-WLT-03',
-      title: 'Nexora Minimalist Carbon Fiber Wallet',
-      category: 'Accessories',
-      currentStock: 85,
-      reorderPoint: 25,
-      costPrice: 400,
-      sellingPrice: 1499,
-      unitsSold: 1,
-      dailyVelocity: 0.03,
-      daysOfInventoryRemaining: 180,
-      stockoutRisk: 'HEALTHY',
-      recommendedReorderQty: 50,
-      capitalRequired: 20000,
-      stockoutDate: null,
-    },
-  ],
-  hasData: true,
+export const EMPTY_METRICS: DashboardMetrics = {
+  grossRevenue: 0,
+  cogs: 0,
+  shippingFees: 0,
+  marketingSpend: 0,
+  gatewayFees: 0,
+  trueNetProfit: 0,
+  netMarginPercentage: 0,
+  blendedRoas: 0,
+  breakEvenRoas: 0,
+  rtoBleedRate: 0,
+  rtoRevenueBleed: 0,
+  rtoShippingBleed: 0,
+  netDeliveredRevenue: 0,
+  adSpendByPlatform: { meta: 0, google: 0, influencer: 0, other: 0 },
+  totalOrders: 0,
+  activeSkus: 0,
+  lowStockCount: 0,
+  criticalStockoutsCount: 0,
+  totalStockUnits: 0,
+  skuVelocity: [],
+  hasData: false,
 };
-
-export const FALLBACK_ORDERS: Order[] = [
-  {
-    id: 'demo-ord-1009',
-    user_id: 'demo-user',
-    order_number: '#1009',
-    customer_name: 'Aditya Joshi',
-    customer_email: 'aditya.joshi@example.com',
-    customer_phone: '+91 98230 45678',
-    total_amount: 6899,
-    payment_method: 'PREPAID',
-    status: 'DELIVERED',
-    created_at: new Date(Date.now() - 3600000).toISOString(),
-    updated_at: new Date().toISOString(),
-    order_items: [
-      {
-        id: 'it-9',
-        order_id: 'demo-ord-1009',
-        user_id: 'demo-user',
-        product_id: 'demo-p-1',
-        quantity: 2,
-        unit_price: 3449.5,
-        unit_cost: 1200,
-        total_price: 6899,
-        created_at: new Date().toISOString(),
-      },
-    ],
-    shipment: {
-      id: 'demo-shp-9',
-      order_id: 'demo-ord-1009',
-      user_id: 'demo-user',
-      tracking_awb: '59629792092',
-      courier: 'Blue Dart',
-      status: 'DELIVERED',
-      shipping_fee: 140,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  },
-  {
-    id: 'demo-ord-1008',
-    user_id: 'demo-user',
-    order_number: '#1008',
-    customer_name: 'Meera Nair',
-    customer_email: 'meera.nair@example.com',
-    customer_phone: '+91 98470 12345',
-    total_amount: 4299,
-    payment_method: 'PREPAID',
-    status: 'SHIPPED',
-    created_at: new Date(Date.now() - 7200000).toISOString(),
-    updated_at: new Date().toISOString(),
-    order_items: [
-      {
-        id: 'it-8',
-        order_id: 'demo-ord-1008',
-        user_id: 'demo-user',
-        product_id: 'demo-p-2',
-        quantity: 2,
-        unit_price: 2149.5,
-        unit_cost: 750,
-        total_price: 4299,
-        created_at: new Date().toISOString(),
-      },
-    ],
-    shipment: {
-      id: 'demo-shp-8',
-      order_id: 'demo-ord-1008',
-      user_id: 'demo-user',
-      tracking_awb: '59629792091',
-      courier: 'Delhivery',
-      status: 'IN_TRANSIT',
-      shipping_fee: 130,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  },
-  {
-    id: 'demo-ord-1007',
-    user_id: 'demo-user',
-    order_number: '#1007',
-    customer_name: 'Kabir Das',
-    customer_email: 'kabir.das@example.com',
-    customer_phone: '+91 98310 98765',
-    total_amount: 1499,
-    payment_method: 'PREPAID',
-    status: 'RTO',
-    created_at: new Date(Date.now() - 14400000).toISOString(),
-    updated_at: new Date().toISOString(),
-    order_items: [
-      {
-        id: 'it-7',
-        order_id: 'demo-ord-1007',
-        user_id: 'demo-user',
-        product_id: 'demo-p-3',
-        quantity: 1,
-        unit_price: 1499,
-        unit_cost: 400,
-        total_price: 1499,
-        created_at: new Date().toISOString(),
-      },
-    ],
-    shipment: {
-      id: 'demo-shp-7',
-      order_id: 'demo-ord-1007',
-      user_id: 'demo-user',
-      tracking_awb: '59629792090',
-      courier: 'Shadowfax',
-      status: 'RTO_INITIATED',
-      shipping_fee: 150,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  },
-  {
-    id: 'demo-ord-1006',
-    user_id: 'demo-user',
-    order_number: '#1006',
-    customer_name: 'Sneha Reddy',
-    customer_email: 'sneha.reddy@example.com',
-    customer_phone: '+91 98490 23456',
-    total_amount: 3199,
-    payment_method: 'COD',
-    status: 'SHIPPED',
-    created_at: new Date(Date.now() - 21600000).toISOString(),
-    updated_at: new Date().toISOString(),
-    order_items: [
-      {
-        id: 'it-6',
-        order_id: 'demo-ord-1006',
-        user_id: 'demo-user',
-        product_id: 'demo-p-1',
-        quantity: 1,
-        unit_price: 3199,
-        unit_cost: 1200,
-        total_price: 3199,
-        created_at: new Date().toISOString(),
-      },
-    ],
-    shipment: {
-      id: 'demo-shp-6',
-      order_id: 'demo-ord-1006',
-      user_id: 'demo-user',
-      tracking_awb: '59629792089',
-      courier: 'DTDC',
-      status: 'NDR_FLAGGED',
-      shipping_fee: 145,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  },
-  {
-    id: 'demo-ord-1005',
-    user_id: 'demo-user',
-    order_number: '#1005',
-    customer_name: 'Vikram Malhotra',
-    customer_email: 'vikram.m@example.com',
-    customer_phone: '+91 98110 54321',
-    total_amount: 7999,
-    payment_method: 'PREPAID',
-    status: 'DELIVERED',
-    created_at: new Date(Date.now() - 28800000).toISOString(),
-    updated_at: new Date().toISOString(),
-    order_items: [
-      {
-        id: 'it-5',
-        order_id: 'demo-ord-1005',
-        user_id: 'demo-user',
-        product_id: 'demo-p-1',
-        quantity: 2,
-        unit_price: 3999.5,
-        unit_cost: 1200,
-        total_price: 7999,
-        created_at: new Date().toISOString(),
-      },
-    ],
-    shipment: {
-      id: 'demo-shp-5',
-      order_id: 'demo-ord-1005',
-      user_id: 'demo-user',
-      tracking_awb: '59629792088',
-      courier: 'Blue Dart',
-      status: 'DELIVERED',
-      shipping_fee: 140,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  },
-];
-
-export const FALLBACK_PRODUCTS: Product[] = [
-  {
-    id: 'demo-p-1',
-    user_id: 'demo-user',
-    title: 'Nexora Ultra Wireless Earbuds (Pro ANC)',
-    sku: 'NEX-EAR-01',
-    category: 'Electronics',
-    cost_price: 1200,
-    selling_price: 3499,
-    current_stock: 4,
-    reorder_point: 15,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: 'demo-p-2',
-    user_id: 'demo-user',
-    title: 'Nexora Smart Fitness Tracker Band',
-    sku: 'NEX-TRK-02',
-    category: 'Wearables',
-    cost_price: 750,
-    selling_price: 1899,
-    current_stock: 12,
-    reorder_point: 20,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: 'demo-p-3',
-    user_id: 'demo-user',
-    title: 'Nexora Minimalist Carbon Fiber Wallet',
-    sku: 'NEX-WLT-03',
-    category: 'Accessories',
-    cost_price: 400,
-    selling_price: 1499,
-    current_stock: 85,
-    reorder_point: 25,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-];
 
 export async function fetchDashboardMetrics(
   supabase: SupabaseClient
 ): Promise<DashboardMetrics> {
-  // Fast-path: Check if client requested demo mode
-  if (typeof window !== 'undefined') {
-    const isDemo =
-      localStorage.getItem('nexora_demo_mode') === 'true' ||
-      document.cookie.includes('nexora_demo_mode=true');
-    if (isDemo) {
-      return FALLBACK_METRICS;
-    }
-  }
-
   try {
-    const userPromise = supabase.auth.getUser();
-    const timeoutPromise = new Promise<any>((_, reject) =>
-      setTimeout(() => reject(new Error('Supabase getUser timeout')), 2500)
-    );
-    const { data: { user } } = await Promise.race([userPromise, timeoutPromise]);
+    const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      return FALLBACK_METRICS;
+      return EMPTY_METRICS;
     }
 
-    // Run parallel fetches for non-blocking aggregation with 3s timeout
-    const fetchAllPromise = Promise.all([
-      supabase.from('orders').select('id, total_amount, payment_method, status, created_at'),
-      supabase.from('order_items').select('product_id, quantity, unit_cost, total_price'),
-      supabase.from('shipments').select('id, shipping_fee, status'),
-      supabase.from('marketing_spends').select('platform, spend_amount'),
-      supabase.from('products').select('id, title, sku, category, current_stock, reorder_point, cost_price, selling_price'),
-    ]);
-
-    const fetchTimeout = new Promise<any>((_, reject) =>
-      setTimeout(() => reject(new Error('Supabase aggregation timeout')), 3000)
-    );
-
+    // Run parallel fetches for non-blocking aggregation
     const [
       ordersRes,
       orderItemsRes,
       shipmentsRes,
       marketingRes,
       productsRes,
-    ] = await Promise.race([fetchAllPromise, fetchTimeout]);
+      paymentsRes,
+    ] = await Promise.all([
+      supabase.from('orders').select('id, total_amount, payment_method, status, created_at'),
+      supabase.from('order_items').select('product_id, quantity, unit_cost, total_price'),
+      supabase.from('shipments').select('id, shipping_fee, status'),
+      supabase.from('marketing_spends').select('platform, spend_amount'),
+      supabase.from('products').select('id, title, sku, category, current_stock, reorder_point, cost_price, selling_price'),
+      supabase.from('payments').select('fee, tax, status'),
+    ]);
 
     const orders: Array<{ id: string; total_amount: number; payment_method: string; status: string; created_at: string }> = ordersRes?.data || [];
     const orderItems: Array<{ product_id: string; quantity: number; unit_cost: number; total_price: number }> = orderItemsRes?.data || [];
     const shipments: Array<{ id: string; shipping_fee: number; status: string }> = shipmentsRes?.data || [];
     const marketingSpends: Array<{ platform: string; spend_amount: number }> = marketingRes?.data || [];
     const products: Array<{ id: string; title: string; sku: string; category: string; current_stock: number; reorder_point: number; cost_price: number; selling_price: number }> = productsRes?.data || [];
+    const payments: Array<{ fee: number; tax: number; status: string }> = paymentsRes?.data || [];
 
     const hasData =
       orders.length > 0 ||
@@ -382,7 +82,7 @@ export async function fetchDashboardMetrics(
       shipments.length > 0;
 
     if (!hasData) {
-      return FALLBACK_METRICS;
+      return EMPTY_METRICS;
     }
 
   // 1. Gross Revenue (from non-cancelled orders)
@@ -424,10 +124,10 @@ export async function fetchDashboardMetrics(
     0
   );
 
-  // 5. Payment Gateway Deductions (Standard 2% on Prepaid/UPI/Card digital transactions)
-  const gatewayFees = validOrders
-    .filter((o) => o.payment_method !== 'COD')
-    .reduce((acc, o) => acc + Number(o.total_amount || 0) * 0.02, 0);
+  // 5. Payment Gateway Deductions (Actual recorded fees from payments table; 0 if none recorded)
+  const gatewayFees = payments
+    .filter((p) => p.status === 'captured')
+    .reduce((acc, p) => acc + Number(p.fee || 0) + Number(p.tax || 0), 0);
 
   // 6. True Net Profit (Gross Sales − COGS − Shipping − Ad Spend − Gateway Fees)
   const trueNetProfit = grossRevenue - cogs - shippingFees - marketingSpend - gatewayFees;
@@ -563,39 +263,24 @@ export async function fetchDashboardMetrics(
     hasData,
   };
   } catch (err) {
-    console.warn('Dashboard metrics query fallback:', err);
-    return FALLBACK_METRICS;
+    console.error('Dashboard metrics query failed:', err);
+    return EMPTY_METRICS;
   }
 }
 
 /* ------------------- PRODUCTS & INVENTORY ------------------- */
 
 export async function fetchProducts(supabase: SupabaseClient): Promise<Product[]> {
-  if (typeof window !== 'undefined') {
-    const isDemo =
-      localStorage.getItem('nexora_demo_mode') === 'true' ||
-      document.cookie.includes('nexora_demo_mode=true');
-    if (isDemo) return FALLBACK_PRODUCTS;
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Error fetching products:', error);
+    return [];
   }
-
-  try {
-    const fetchPromise = supabase
-      .from('products')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    const timeoutPromise = new Promise<any>((_, reject) =>
-      setTimeout(() => reject(new Error('Fetch products timeout')), 2500)
-    );
-
-    const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
-    if (error || !data || data.length === 0) {
-      return FALLBACK_PRODUCTS;
-    }
-    return data;
-  } catch {
-    return FALLBACK_PRODUCTS;
-  }
+  return data || [];
 }
 
 export async function fetchProductsWithVelocity(
@@ -774,38 +459,23 @@ export async function adjustInventory(
 /* ------------------- ORDERS & TRANSACTIONS ------------------- */
 
 export async function fetchOrders(supabase: SupabaseClient): Promise<Order[]> {
-  if (typeof window !== 'undefined') {
-    const isDemo =
-      localStorage.getItem('nexora_demo_mode') === 'true' ||
-      document.cookie.includes('nexora_demo_mode=true');
-    if (isDemo) return FALLBACK_ORDERS;
-  }
-
-  try {
-    const fetchPromise = supabase
-      .from('orders')
-      .select(`
+  const { data, error } = await supabase
+    .from('orders')
+    .select(`
+      *,
+      order_items (
         *,
-        order_items (
-          *,
-          product:products (*)
-        ),
-        shipment:shipments (*)
-      `)
-      .order('created_at', { ascending: false });
+        product:products (*)
+      ),
+      shipment:shipments (*)
+    `)
+    .order('created_at', { ascending: false });
 
-    const timeoutPromise = new Promise<any>((_, reject) =>
-      setTimeout(() => reject(new Error('Fetch orders timeout')), 2500)
-    );
-
-    const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
-    if (error || !data || data.length === 0) {
-      return FALLBACK_ORDERS;
-    }
-    return data;
-  } catch {
-    return FALLBACK_ORDERS;
+  if (error) {
+    console.error('Error fetching orders:', error);
+    return [];
   }
+  return data || [];
 }
 
 export async function createOrder(

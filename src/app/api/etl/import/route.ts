@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
 import { EtlTargetEntity } from '@/lib/etl/transformation-engine';
 
 export async function POST(req: Request) {
@@ -8,9 +7,15 @@ export async function POST(req: Request) {
     const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-    // Fallback to admin client if service key configured for background execution
-    const client = user ? supabase : createAdminClient();
-    const userId = user?.id || '00000000-0000-0000-0000-000000000001';
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: 'Unauthorized: authentication required for ETL import.' },
+        { status: 401 }
+      );
+    }
+
+    const client = supabase;
+    const userId = user.id;
 
     const body = await req.json();
     const {

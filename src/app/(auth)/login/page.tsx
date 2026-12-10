@@ -32,11 +32,7 @@ function LoginForm() {
   }, [searchParams]);
 
   const handleLaunchDemo = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('nexora_demo_mode', 'true');
-      document.cookie = 'nexora_demo_mode=true; path=/; max-age=86400; SameSite=Lax';
-      router.push('/dashboard');
-    }
+    router.push('/preview/dashboard');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

@@ -1,6 +1,7 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import { RazorpayClient } from '@/lib/integrations/razorpay/client';
 import { ShiprocketClient } from '@/lib/integrations/shiprocket/client';
+import { decryptSecretString } from '@/lib/security/encryption';
 
 export interface TriPlatformReconciliationSummary {
   totalOrders: number;
@@ -43,27 +44,23 @@ export class UnifiedCommerceBridge {
     }
 
     const shopify = integrations?.find((i) => i.platform === 'shopify') || null;
-    const razorpay =
-      integrations?.find((i) => i.platform === 'razorpay') ||
-      (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
-        ? {
-            platform: 'razorpay',
-            api_key: process.env.RAZORPAY_KEY_ID,
-            api_secret: process.env.RAZORPAY_KEY_SECRET,
-            is_active: true,
-          }
-        : null);
+    const rawRzp = integrations?.find((i) => i.platform === 'razorpay') || null;
+    const razorpay = rawRzp
+      ? {
+          ...rawRzp,
+          api_secret: decryptSecretString(rawRzp.api_secret),
+          webhook_secret: decryptSecretString(rawRzp.webhook_secret),
+        }
+      : null;
 
-    const shiprocket =
-      integrations?.find((i) => i.platform === 'shiprocket') ||
-      (process.env.SHIPROCKET_API_EMAIL && process.env.SHIPROCKET_API_PASSWORD
-        ? {
-            platform: 'shiprocket',
-            api_key: process.env.SHIPROCKET_API_EMAIL,
-            api_secret: process.env.SHIPROCKET_API_PASSWORD,
-            is_active: true,
-          }
-        : null);
+    const rawSr = integrations?.find((i) => i.platform === 'shiprocket') || null;
+    const shiprocket = rawSr
+      ? {
+          ...rawSr,
+          api_secret: decryptSecretString(rawSr.api_secret),
+          access_token: decryptSecretString(rawSr.access_token),
+        }
+      : null;
 
     return { shopify, razorpay, shiprocket };
   }

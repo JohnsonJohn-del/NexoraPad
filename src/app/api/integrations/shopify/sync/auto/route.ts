@@ -14,15 +14,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify Authorization Bearer token if CRON_SECRET is configured
+    // Verify Authorization Bearer token (fail-closed)
     const authHeader = request.headers.get('authorization') || '';
     const cronSecret = process.env.CRON_SECRET || process.env.SHOPIFY_API_SECRET;
 
-    if (cronSecret) {
-      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-      if (token !== cronSecret) {
-        return NextResponse.json({ error: 'Unauthorized scheduler token' }, { status: 401 });
-      }
+    if (!cronSecret) {
+      return NextResponse.json({ error: 'Scheduler secret not configured' }, { status: 500 });
+    }
+
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (token !== cronSecret) {
+      return NextResponse.json({ error: 'Unauthorized scheduler token' }, { status: 401 });
     }
 
     const supabase = createAdminClient();
@@ -245,4 +247,8 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function GET(request: Request) {
+  return POST(request);
 }

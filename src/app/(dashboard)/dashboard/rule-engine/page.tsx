@@ -1,143 +1,236 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Workflow, Plus, Play, Pause, Trash2, SlidersHorizontal, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/components/ui/toast';
+import { Cpu, Plus, Play, Pause, Trash2 } from 'lucide-react';
+
+interface RuleRow {
+  id: string;
+  name: string;
+  trigger_event: string;
+  condition_config: Record<string, unknown>;
+  action_config: Record<string, unknown>;
+  is_enabled: boolean;
+  execution_count: number;
+}
 
 export default function RuleEnginePage({
   onOpenMobileSidebar,
 }: {
   onOpenMobileSidebar?: () => void;
 }) {
-  const [rules, setRules] = useState([
-    {
-      id: 'rule_101',
-      name: 'High-Value COD Risk Check',
-      trigger: 'Shopify Webhook: orders/create',
-      condition: 'total_amount >= 3000 AND payment_method == COD',
-      action: 'Flag NDR risk & Tag Order in Supabase',
-      active: true,
-      executions: 18,
-    },
-    {
-      id: 'rule_102',
-      name: 'Critical SKU Stockout Reorder Draft',
-      trigger: 'Inventory Run-Rate Calculation',
-      condition: 'days_remaining <= 7',
-      action: 'Generate Purchase Order Draft',
-      active: true,
-      executions: 5,
-    },
-    {
-      id: 'rule_103',
-      name: 'High Blended ROAS Slack Alert',
-      trigger: 'Marketing Ingest: daily_spend',
-      condition: 'blended_roas >= 4.0',
-      action: 'Dispatch Slack notification to growth team',
-      active: false,
-      executions: 0,
-    },
-  ]);
+  const { showToast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [rules, setRules] = useState<RuleRow[]>([]);
+  const [showCreate, setShowCreate] = useState(false);
+  const [name, setName] = useState('');
+  const [triggerEvent, setTriggerEvent] = useState('inventory.low_stock');
+  const [conditionText, setConditionText] = useState('current_stock <= reorder_point');
+  const [actionText, setActionText] = useState('Create inventory alert notification');
+  const [saving, setSaving] = useState(false);
+
+  const loadRules = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/rules?ruleType=rule_engine', { cache: 'no-store' });
+      if (!res.ok) {
+        setRules([]);
+        return;
+      }
+      const data = await res.json();
+      setRules(data.rules || []);
+    } catch {
+      setRules([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRules();
+  }, [loadRules]);
+
+  const handleToggle = async (rule: RuleRow) => {
+    try {
+      const res = await fetch(`/api/rules/${rule.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_enabled: !rule.is_enabled }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update');
+      setRules((prev) => prev.map((r) => (r.id === rule.id ? data.rule : r)));
+      showToast(
+        data.rule.is_enabled ? `Rule "${rule.name}" enabled` : `Rule "${rule.name}" paused`,
+        'success'
+      );
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to toggle rule', 'error');
+    }
+  };
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    try {
+      setSaving(true);
+      const res = await fetch('/api/rules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          ruleType: 'rule_engine',
+          triggerEvent,
+          conditionConfig: { expression: conditionText },
+          actionConfig: { action: actionText },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Create failed');
+      setRules((prev) => [data.rule, ...prev]);
+      setName('');
+      setShowCreate(false);
+      showToast('Business rule saved', 'success');
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to create rule', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      const res = await fetch(`/api/rules/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
+      setRules((prev) => prev.filter((r) => r.id !== id));
+      showToast('Rule removed', 'info');
+    } catch {
+      showToast('Could not delete rule', 'error');
+    }
+  };
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[var(--bg-base)]">
       <DashboardHeader
-        title="Automation Rule Engine"
-        subtitle="Visual trigger-condition-action workflow automation builder for commerce operations"
+        title="Business Rule Engine"
+        subtitle="Persistent IF-THIS-THEN-THAT operational rules backed by Supabase and activity audit logging"
         onOpenMobileSidebar={onOpenMobileSidebar || (() => {})}
         action={
-          <Button variant="primary" size="md" leftIcon={<Plus className="w-4 h-4" />}>
+          <Button variant="primary" size="md" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setShowCreate((v) => !v)}>
             Create New Rule
           </Button>
         }
       />
 
       <main className="p-4 md:p-8 space-y-6 flex-1 max-w-7xl w-full mx-auto">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
-              Active Automation Rules ({rules.filter((r) => r.active).length} enabled)
-            </h2>
+        {showCreate && (
+          <Card className="p-5">
+            <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Rule Name</label>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., Low Stock Alert Threshold"
+                  required
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Trigger Event</label>
+                <select
+                  value={triggerEvent}
+                  onChange={(e) => setTriggerEvent(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+                >
+                  <option value="inventory.low_stock">Inventory Low Stock</option>
+                  <option value="inventory.out_of_stock">Inventory Out of Stock</option>
+                  <option value="order.created">Order Created</option>
+                  <option value="payment.failed">Payment Failed</option>
+                  <option value="logistics.rto">Shipment RTO</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Condition Expression</label>
+                <input
+                  value={conditionText}
+                  onChange={(e) => setConditionText(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Action</label>
+                <input
+                  value={actionText}
+                  onChange={(e) => setActionText(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+                />
+              </div>
+              <div className="md:col-span-2 flex justify-end gap-2">
+                <Button type="button" variant="secondary" onClick={() => setShowCreate(false)}>Cancel</Button>
+                <Button type="submit" variant="primary" isLoading={saving}>Create Rule</Button>
+              </div>
+            </form>
+          </Card>
+        )}
+
+        {loading ? (
+          <div className="space-y-3">
+            {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
           </div>
-
-          <div className="grid grid-cols-1 gap-4">
-            {rules.map((rule) => (
-              <Card
-                key={rule.id}
-                className="p-5 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        rule.active
-                          ? 'bg-purple-500/10 text-purple-500'
-                          : 'bg-zinc-500/10 text-zinc-500'
-                      }`}
-                    >
-                      <Workflow className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold text-[var(--text-primary)]">{rule.name}</h3>
-                      <span className="text-[10px] font-mono text-[var(--text-muted)]">
-                        {rule.id} · {rule.executions} executions
-                      </span>
-                    </div>
-                  </div>
-
+        ) : rules.length === 0 ? (
+          <Card className="p-8">
+            <EmptyState
+              icon={<Cpu className="w-6 h-6" />}
+              title="No Business Rules Defined"
+              description="Create a rule to automate alerts and operational actions when commerce events occur."
+              actionLabel="Create First Rule"
+              onAction={() => setShowCreate(true)}
+            />
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {rules.map((r) => (
+              <Card key={r.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <Badge variant={rule.active ? 'success' : 'neutral'} size="sm">
-                      {rule.active ? 'Enabled' : 'Disabled'}
+                    <span className="text-sm font-bold text-[var(--text-primary)]">{r.name}</span>
+                    <Badge variant={r.is_enabled ? 'success' : 'neutral'}>
+                      {r.is_enabled ? 'ACTIVE' : 'PAUSED'}
                     </Badge>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() =>
-                        setRules(
-                          rules.map((r) => (r.id === rule.id ? { ...r, active: !r.active } : r))
-                        )
-                      }
-                    >
-                      {rule.active ? 'Disable' : 'Enable'}
-                    </Button>
                   </div>
+                  <p className="text-xs font-mono text-[var(--text-secondary)]">
+                    IF [{r.trigger_event}: {String(r.condition_config?.expression || '')}] THEN [{String(r.action_config?.action || '')}]
+                  </p>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-[var(--border-subtle)]">
-                  <div className="p-2.5 rounded-xl bg-[var(--bg-surface-subtle)]">
-                    <span className="text-[10px] font-mono uppercase text-[var(--text-muted)] block">
-                      Trigger
-                    </span>
-                    <span className="font-medium text-[var(--text-secondary)] mt-0.5 block">
-                      {rule.trigger}
-                    </span>
-                  </div>
-
-                  <div className="p-2.5 rounded-xl bg-[var(--bg-surface-subtle)]">
-                    <span className="text-[10px] font-mono uppercase text-[var(--text-muted)] block">
-                      Condition
-                    </span>
-                    <span className="font-mono text-amber-500 text-[11px] mt-0.5 block">
-                      {rule.condition}
-                    </span>
-                  </div>
-
-                  <div className="p-2.5 rounded-xl bg-[var(--bg-surface-subtle)]">
-                    <span className="text-[10px] font-mono uppercase text-[var(--text-muted)] block">
-                      Action
-                    </span>
-                    <span className="font-medium text-[var(--text-secondary)] mt-0.5 block">
-                      {rule.action}
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={r.is_enabled ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                    onClick={() => handleToggle(r)}
+                  >
+                    {r.is_enabled ? 'Pause Rule' : 'Resume Rule'}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(r.id)}
+                    className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] transition-colors"
+                    aria-label="Delete rule"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               </Card>
             ))}
           </div>
-        </div>
+        )}
       </main>
     </div>
   );

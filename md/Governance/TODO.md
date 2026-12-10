@@ -48,8 +48,9 @@ This file tracks all active, prioritized, and backlog tasks across the engineeri
 ## 🔹 Medium Priority
 - [x] **LOG-01:** Implement Shiprocket / Courier shipment status ingestion & NDR (Non-Delivery Report) tracking (ADR-028).
 - [x] **PAY-01:** Implement Razorpay payment reconciliation, gateway fee deductions, and webhook ingestion (ADR-028).
-- [ ] **MKT-01:** Implement Meta Marketing API daily ad spend ingestion sync.
-- [ ] **INS-01:** Build automated rule-based AI alerts (e.g., "Meta Ad spend surging on SKU X with >25% RTO rate").
+- [x] **INS-01:** Build automated rule-based AI alerts & persistence (`/api/rules`, `/dashboard/rule-engine`, `/dashboard/ops-autopilot`).
+- [ ] **MKT-01:** Complete live Meta Marketing API daily ad spend ingestion sync (client & webhook scaffolded; awaiting Meta credentials).
+- [ ] **DB-04:** Restore paused Supabase project `slivwfvsnchqdumljppj` and apply `supabase/migrations/20261202_audit_completion_schema.sql`.
 
 ---
 

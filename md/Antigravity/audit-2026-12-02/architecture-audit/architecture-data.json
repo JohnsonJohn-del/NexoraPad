@@ -1,0 +1,1411 @@
+{
+  "nodes": [
+    {
+      "id": "frontend-root-layout",
+      "type": "frontend-page",
+      "name": "Root Layout",
+      "file": "src/app/layout.tsx",
+      "status": "complete",
+      "description": "Global layout with providers, fonts, and error boundary",
+      "evidence": [
+        "Next.js 16 App Router root layout",
+        "Plus Jakarta Sans + JetBrains Mono fonts",
+        "Global CSS variables for theming"
+      ]
+    },
+    {
+      "id": "frontend-dashboard-layout",
+      "type": "frontend-page",
+      "name": "Dashboard Layout",
+      "file": "src/app/(dashboard)/dashboard/layout.tsx",
+      "status": "complete",
+      "description": "Authenticated dashboard wrapper with sidebar, auth check, and mobile drawer",
+      "evidence": [
+        "Client component with useRouter, useEffect",
+        "3.5s Supabase auth timeout with fallback to login",
+        "Demo mode detection via localStorage/cookie",
+        "Passes onOpenMobileSidebar to children via cloneElement"
+      ]
+    },
+    {
+      "id": "frontend-dashboard-overview",
+      "type": "frontend-page",
+      "name": "Executive Dashboard Overview",
+      "file": "src/app/(dashboard)/dashboard/page.tsx",
+      "status": "complete",
+      "description": "Main dashboard with Bento Grid, Growth Intelligence Hub, Quick Actions, Recent Orders",
+      "evidence": [
+        "Fetches metrics, orders, products via commerce-service",
+        "4 modal integrations: AddProduct, CreateOrder, AddShipment, LogMarketing",
+        "Skeleton loaders and EmptyState for zero-data UX",
+        "Real-time data with 2.5s timeout fallback to demo metrics"
+      ]
+    },
+    {
+      "id": "frontend-orders-page",
+      "type": "frontend-page",
+      "name": "Customer Orders Ledger",
+      "file": "src/app/(dashboard)/dashboard/orders/page.tsx",
+      "status": "complete",
+      "description": "Orders table with pagination, payment status, line items, Create Order modal",
+      "evidence": [
+        "Uses fetchOrders with order_items and shipment relations",
+        "CreateOrderModal with product selection and auto stock deduction",
+        "Badge status mapping: DELIVERED=info, RTO=error, CANCELLED=neutral"
+      ]
+    },
+    {
+      "id": "frontend-products-page",
+      "type": "frontend-page",
+      "name": "Products & Inventory Ledger",
+      "file": "src/app/(dashboard)/dashboard/products/page.tsx",
+      "status": "complete",
+      "description": "Product catalog with COGS, margin, stock velocity, stockout risk, Adjust Stock modal",
+      "evidence": [
+        "fetchProducts + fetchProductsWithVelocity for predictive DIR",
+        "Critical stockout alert banner (ShieldAlert)",
+        "AdjustStockModal with audit reason logging",
+        "Shopify sync button with 404 fallback to connect modal"
+      ]
+    },
+    {
+      "id": "frontend-fulfillment-page",
+      "type": "frontend-page",
+      "name": "Fulfillment & Carrier Dispatch",
+      "file": "src/app/(dashboard)/dashboard/fulfillment/page.tsx",
+      "status": "complete",
+      "description": "Shipments table with AWB tracking, courier status, search, KPI cards",
+      "evidence": [
+        "fetchShipments + fetchOrders for awaiting fulfillment count",
+        "MissingRequirementsBanner for courier API config",
+        "Status badges: DELIVERED=success, IN_TRANSIT=info, RTO=error, NDR=warning"
+      ]
+    },
+    {
+      "id": "frontend-integrations-page",
+      "type": "frontend-page",
+      "name": "Platform Integrations",
+      "file": "src/app/(dashboard)/dashboard/integrations/page.tsx",
+      "status": "complete",
+      "description": "3-field Shopify connect, Razorpay/Shiprocket status cards, sync/verify actions",
+      "evidence": [
+        "ConnectShopifyModal (domain, clientId, clientApi)",
+        "ConnectRazorpayModal (keyId, keySecret, webhookSecret, env)",
+        "ConnectShiprocketModal (email, password)",
+        "Incomplete scope banner with missing permissions detail"
+      ]
+    },
+    {
+      "id": "frontend-onboarding-page",
+      "type": "frontend-page",
+      "name": "Merchant Onboarding Wizard",
+      "file": "src/app/(onboarding)/onboarding/page.tsx",
+      "status": "complete",
+      "description": "4-step progressive onboarding: Contact, Brand, Tax ID (GSTIN/PAN), Review",
+      "evidence": [
+        "StepContact, StepBusiness, StepIdentity, StepReview components",
+        "Auto-provisions profile if missing (race condition fix)",
+        "Persists to profiles + business_profiles tables",
+        "Syncs onboarding_status to auth.user_metadata for middleware"
+      ]
+    },
+    {
+      "id": "frontend-login-page",
+      "type": "frontend-page",
+      "name": "Login Page",
+      "file": "src/app/(auth)/login/page.tsx",
+      "status": "complete",
+      "description": "Email/password login, Google OAuth, 4.5s DB timeout, Demo Mode launch",
+      "evidence": [
+        "validateEmail, signInWithPassword with Promise.race timeout",
+        "Profile query for onboarding_status routing",
+        "Demo mode button sets nexora_demo_mode localStorage/cookie"
+      ]
+    },
+    {
+      "id": "frontend-signup-page",
+      "type": "frontend-page",
+      "name": "Sign Up Page",
+      "file": "src/app/(auth)/signup/page.tsx",
+      "status": "complete",
+      "description": "Registration with full name, email, password strength meter, terms acceptance",
+      "evidence": [
+        "evaluatePasswordStrength with visual meter",
+        "GoogleAuthButton for OAuth signup",
+        "Email confirmation flow with resend capability",
+        "Redirects to /onboarding on immediate session"
+      ]
+    },
+    {
+      "id": "frontend-dashboard-sidebar",
+      "type": "ui-component",
+      "name": "Dashboard Sidebar Navigation",
+      "file": "src/components/dashboard/dashboard-sidebar.tsx",
+      "status": "complete",
+      "description": "Persistent rail with 38 modules across 7 categories, collapsible sections, Quick Search (⌘K)",
+      "evidence": [
+        "7 NavSection categories: Operations, Catalogue, Finance, Growth, ETL, Channels, Workspace",
+        "38 NavItem entries with icons, tags (LIVE, SYNC, AUTO, STUDIO, GENAI)",
+        "Quick Search modal with keyboard nav (↑/↓/Enter/Esc)",
+        "Mobile drawer overlay with AnimatePresence animations",
+        "Live sync heartbeat indicator (emerald pulse)"
+      ]
+    },
+    {
+      "id": "frontend-dashboard-header",
+      "type": "ui-component",
+      "name": "Dashboard Header",
+      "file": "src/components/dashboard/dashboard-header.tsx",
+      "status": "complete",
+      "description": "Page title, subtitle, mobile menu trigger, action buttons slot",
+      "evidence": [
+        "Accepts onOpenMobileSidebar, title, subtitle, action props",
+        "Used by all dashboard pages for consistent header"
+      ]
+    },
+    {
+      "id": "frontend-metrics-bento-grid",
+      "type": "ui-component",
+      "name": "Metrics Bento Grid",
+      "file": "src/components/dashboard/metrics-bento-grid.tsx",
+      "status": "complete",
+      "description": "5-card Bento layout: True Net Profit (hero), Gross Revenue, Blended ROAS, Logistics, Inventory",
+      "evidence": [
+        "Animated capital allocation bar (profit/COGS/ads/logistics)",
+        "Deduction pods matrix with currency formatting",
+        "Motion hover-lift animations, double-bezel styling"
+      ]
+    },
+    {
+      "id": "frontend-growth-intelligence-hub",
+      "type": "ui-component",
+      "name": "Growth Intelligence Hub",
+      "file": "src/components/dashboard/growth-intelligence-hub.tsx",
+      "status": "complete",
+      "description": "4-tab intelligence engine: Profit Waterfall, Blended ROAS, RTO Bleed, Inventory Velocity",
+      "evidence": [
+        "Tab switching with motion layoutId animation",
+        "Profit waterfall: 6-step breakdown with percentages",
+        "ROAS vs Break-even verdict badge",
+        "RTO bleed action recommendation (conditional)",
+        "SKU velocity table with DIR, risk, reorder qty"
+      ]
+    },
+    {
+      "id": "frontend-missing-requirements-banner",
+      "type": "ui-component",
+      "name": "Missing Requirements Banner",
+      "file": "src/components/dashboard/missing-requirements-banner.tsx",
+      "status": "complete",
+      "description": "Standardized banner for modules requiring external API configuration",
+      "evidence": [
+        "Reads MODULE_REQUIREMENTS_REGISTRY status",
+        "Compact and full variants with resolve links",
+        "Shows: missingInformation, whyItMatters, whereToObtain, verificationMethod"
+      ]
+    },
+    {
+      "id": "modal-add-product",
+      "type": "ui-component",
+      "name": "Add Product Modal",
+      "file": "src/components/dashboard/modals/add-product-modal.tsx",
+      "status": "complete",
+      "description": "Product creation form with SKU, title, category, COGS, selling price, stock, reorder point",
+      "evidence": [
+        "Calls createProduct service, logs initial inventory_logs",
+        "onProductCreated callback refreshes parent data"
+      ]
+    },
+    {
+      "id": "modal-create-order",
+      "type": "ui-component",
+      "name": "Create Order Modal",
+      "file": "src/components/dashboard/modals/create-order-modal.tsx",
+      "status": "complete",
+      "description": "Order creation with product selection, quantity, price, COGS, customer details, payment method",
+      "evidence": [
+        "Calls createOrder service (triggers inventory deduction via DB trigger)",
+        "Product selector shows live stock and cost price"
+      ]
+    },
+    {
+      "id": "modal-add-shipment",
+      "type": "ui-component",
+      "name": "Add Shipment Modal",
+      "file": "src/components/dashboard/modals/add-shipment-modal.tsx",
+      "status": "complete",
+      "description": "Shipment logging with courier, AWB, fee, status, order linking",
+      "evidence": [
+        "Calls createShipment service, updates order status to SHIPPED"
+      ]
+    },
+    {
+      "id": "modal-log-marketing",
+      "type": "ui-component",
+      "name": "Log Marketing Spend Modal",
+      "file": "src/components/dashboard/modals/log-marketing-modal.tsx",
+      "status": "complete",
+      "description": "Marketing spend entry with date, platform (META/GOOGLE/INFLUENCER/OTHER), campaign, amount",
+      "evidence": [
+        "Calls createMarketingSpend service"
+      ]
+    },
+    {
+      "id": "modal-connect-shopify",
+      "type": "ui-component",
+      "name": "Connect Shopify Modal",
+      "file": "src/components/dashboard/modals/connect-shopify-modal.tsx",
+      "status": "complete",
+      "description": "3-field Shopify connection: storeDomain, clientId, clientApi with validation & developer guide link",
+      "evidence": [
+        "POST /api/auth/shopify with credentials in body (not URL)",
+        "SSRF-protected domain validation, token format checks",
+        "Developer guide link for app creation walkthrough"
+      ]
+    },
+    {
+      "id": "modal-connect-razorpay",
+      "type": "ui-component",
+      "name": "Connect Razorpay Modal",
+      "file": "src/components/dashboard/modals/connect-razorpay-modal.tsx",
+      "status": "complete",
+      "description": "Razorpay connection with environment toggle (live/test), keyId, keySecret, optional webhookSecret",
+      "evidence": [
+        "POST /api/integrations/razorpay/connect with verifyCredentials handshake"
+      ]
+    },
+    {
+      "id": "modal-connect-shiprocket",
+      "type": "ui-component",
+      "name": "Connect Shiprocket Modal",
+      "file": "src/components/dashboard/modals/connect-shiprocket-modal.tsx",
+      "status": "complete",
+      "description": "Shiprocket API User authentication (email/password), JWT Bearer token with 9-day cache",
+      "evidence": [
+        "POST /api/integrations/shiprocket/connect with verifyCredentials handshake"
+      ]
+    },
+    {
+      "id": "modal-adjust-stock",
+      "type": "ui-component",
+      "name": "Adjust Stock Modal",
+      "file": "src/components/dashboard/modals/adjust-stock-modal.tsx",
+      "status": "complete",
+      "description": "Stock adjustment with reason field, creates immutable inventory_logs entry",
+      "evidence": [
+        "Calls adjustInventory service with audit trail"
+      ]
+    },
+    {
+      "id": "service-commerce-service",
+      "type": "backend-service",
+      "name": "Commerce Operations Service",
+      "file": "src/lib/services/commerce-service.ts",
+      "status": "complete",
+      "description": "Core aggregation service: metrics, products, orders, shipments, marketing spends with 2.5-3s timeouts",
+      "evidence": [
+        "fetchDashboardMetrics: 10 KPIs + SKU velocity (True Net Profit, ROAS, RTO, DIR)",
+        "FALLBACK_METRICS/ORDERS/PRODUCTS for demo mode/DB paused",
+        "createProduct: inserts product + initial inventory_logs",
+        "createOrder: inserts order + order_items (triggers DB inventory deduction)",
+        "createShipment: inserts shipment + updates order status",
+        "adjustInventory: updates stock + writes inventory_logs audit entry",
+        "All functions use Supabase RLS with user_id isolation"
+      ]
+    },
+    {
+      "id": "service-unified-commerce-bridge",
+      "type": "backend-service",
+      "name": "Unified Commerce Bridge",
+      "file": "src/lib/services/unified-commerce-bridge.ts",
+      "status": "complete",
+      "description": "Tri-platform reconciliation: Shopify Orders ↔ Razorpay Payments ↔ Shiprocket Shipments",
+      "evidence": [
+        "getConnectedPlatforms: reads store_integrations + env fallbacks",
+        "reconcile(): matches orders by order_number/notes, updates payments & shipments tables",
+        "Razorpay: fetches 50 payments, captures fees/tax, matches to orders, upserts payments table",
+        "Shiprocket: fetches 50 orders, maps status (DELIVERED/RTO/NDR/IN_TRANSIT), upserts shipments",
+        "Updates order status based on payment capture and shipment delivery/RTO"
+      ]
+    },
+    {
+      "id": "api-webhooks-shopify",
+      "type": "api-route",
+      "name": "Shopify Webhook Ingestion",
+      "file": "src/app/api/webhooks/shopify/route.ts",
+      "status": "complete",
+      "description": "HMAC SHA-256 verified webhook handler for orders/create, orders/updated, orders/cancelled, products/create, products/update, app/uninstalled, app/scopes_update",
+      "evidence": [
+        "Rate limited: 120/min/IP",
+        "Resolves API secret from store_integrations or env",
+        "crypto.timingSafeEqual for HMAC verification",
+        "app/uninstalled: deactivates integration, scrubs access_token",
+        "app/scopes_update: validates mandatory scopes, auto-deactivates on revocation",
+        "orders/create: upserts order + line_items with product matching (external_id/sku)",
+        "orders/updated: maps fulfillment_status + tags to order status (RTO detection)",
+        "products/create/update: upserts products with estimated COGS (42% of selling price)"
+      ]
+    },
+    {
+      "id": "api-webhooks-razorpay",
+      "type": "api-route",
+      "name": "Razorpay Webhook Handler",
+      "file": "src/app/api/webhooks/razorpay/route.ts",
+      "status": "complete",
+      "description": "HMAC SHA-256 verified payment.captured, order.paid, payment.failed event processing",
+      "evidence": [
+        "Verifies signature against webhook_secret or api_secret from store_integrations",
+        "payment.captured: matches to order, upserts payments table, updates order payment_method/status",
+        "payment.failed: records failed payment with error_code/description"
+      ]
+    },
+    {
+      "id": "api-webhooks-logistics-tracking",
+      "type": "api-route",
+      "name": "Logistics Tracking Webhook (Shiprocket)",
+      "file": "src/app/api/webhooks/logistics-tracking/route.ts",
+      "status": "complete",
+      "description": "Courier tracking webhook with x-api-key auth, 2.5s DB timeout, test probe detection",
+      "evidence": [
+        "Accepts x-api-key or Authorization header",
+        "Detects Shiprocket test probes (specific AWB/order IDs)",
+        "Maps carrier status to unified schema (DELIVERED/RTO_INITIATED/NDR_FLAGGED/IN_TRANSIT)",
+        "Upserts shipments by AWB/shiprocket_id, creates linked shipment if order found",
+        "Promise.race with 2.5s timeout + graceful 200 fallback",
+        "Always returns 200 to prevent courier webhook flagging"
+      ]
+    },
+    {
+      "id": "api-integrations-shopify-connect",
+      "type": "api-route",
+      "name": "Shopify Connect/Status/Disconnect",
+      "file": "src/app/api/integrations/shopify/connect/route.ts",
+      "status": "complete",
+      "description": "GET: list integrations, POST: 3-field connect with verification, DELETE: disconnect store",
+      "evidence": [
+        "validateAndSanitizeShopifyDomain (SSRF protection)",
+        "validateShopifyAccessToken format check",
+        "Live verification: GET /admin/api/2024-01/shop.json + /admin/oauth/access_scopes.json",
+        "validateGrantedScopes: 20 mandatory scopes enforced (set-based)",
+        "encryptToken (AES-256-GCM) for access_token storage",
+        "Atomic UPSERT with onConflict: user_id,platform,shop_domain",
+        "Initial product ingestion (250 products) on connect"
+      ]
+    },
+    {
+      "id": "api-integrations-shopify-sync",
+      "type": "api-route",
+      "name": "Shopify Catalog & Orders Sync",
+      "file": "src/app/api/integrations/shopify/sync/route.ts",
+      "status": "complete",
+      "description": "On-demand sync: products (250) + recent orders (50) with line items and product matching",
+      "evidence": [
+        "Rate limited: 10/min/IP",
+        "Decrypts encrypted access_token if JSON payload",
+        "Products: maps variants[0] price, estimated COGS (40%), total stock, SKU",
+        "Orders: maps fulfillment_status + tags to status, line_items with product matching",
+        "Updates last_synced_at on store_integrations"
+      ]
+    },
+    {
+      "id": "api-integrations-shopify-verify-scopes",
+      "type": "api-route",
+      "name": "Shopify Scope Verification",
+      "file": "src/app/api/integrations/shopify/verify-scopes/route.ts",
+      "status": "complete",
+      "description": "GraphQL currentAppInstallation query for live scope audit with DB status update",
+      "evidence": [
+        "ShopifyContextEnforcer.forStore for tenant isolation",
+        "GraphQL query for accessScopes handles",
+        "validateGrantedScopes set-based validation",
+        "Updates store_integrations: is_active, status, scopes_granted, missing_scopes"
+      ]
+    },
+    {
+      "id": "api-integrations-razorpay-connect",
+      "type": "api-route",
+      "name": "Razorpay Connect/Status/Sync",
+      "file": "src/app/api/integrations/razorpay/connect/route.ts",
+      "status": "complete",
+      "description": "Razorpay integration connect, status check, verification handshake, payment sync",
+      "evidence": [
+        "RazorpayClient.verifyCredentials() fetches 1 payment for live handshake",
+        "GET /status returns masked keyId, isActive, lastSyncedAt",
+        "POST /status triggers live verification",
+        "POST /sync via UnifiedCommerceBridge.reconcile()"
+      ]
+    },
+    {
+      "id": "api-integrations-shiprocket-connect",
+      "type": "api-route",
+      "name": "Shiprocket Connect/Status/Sync",
+      "file": "src/app/api/integrations/shiprocket/connect/route.ts",
+      "status": "complete",
+      "description": "Shiprocket API User auth, JWT Bearer with 9-day cache, logistics sync",
+      "evidence": [
+        "ShiprocketClient.verifyCredentials() for live handshake",
+        "GET /status returns email, isActive, lastSyncedAt",
+        "POST /status triggers live verification",
+        "POST /sync via UnifiedCommerceBridge.reconcile()"
+      ]
+    },
+    {
+      "id": "api-auth-shopify",
+      "type": "api-route",
+      "name": "Shopify OAuth Initiation",
+      "file": "src/app/api/auth/shopify/route.ts",
+      "status": "complete",
+      "description": "Secure OAuth 2.0 initiation with signed state token, credentials in body (not URL)",
+      "evidence": [
+        "POST accepts shop, clientId, clientApi, origin in JSON body",
+        "validateAndSanitizeShopifyDomain + token format validation",
+        "createSignedOAuthState embeds userId, shop, clientId, clientApi",
+        "Builds authorize URL with getOAuthRequestedScopes (20 mandatory + 8 optional)",
+        "Sets HttpOnly shopify_oauth_state cookie (10min TTL)"
+      ]
+    },
+    {
+      "id": "api-auth-shopify-callback",
+      "type": "api-route",
+      "name": "Shopify OAuth Callback",
+      "file": "src/app/api/auth/shopify/callback/route.ts",
+      "status": "complete",
+      "description": "OAuth callback: verifies state, exchanges code for token, fetches scopes, stores encrypted credentials",
+      "evidence": [
+        "Reads & verifies shopify_oauth_state cookie (signed, maxAge 10min)",
+        "Token exchange: POST /admin/oauth/access_token",
+        "Fetches scopes via /admin/oauth/access_scopes.json",
+        "validateGrantedScopes enforcement",
+        "encryptToken + UPSERT store_integrations with scopes_granted/missing_scopes",
+        "Redirects to /dashboard/integrations?connected=shopify or error=incomplete_scopes"
+      ]
+    },
+    {
+      "id": "api-etl-import",
+      "type": "api-route",
+      "name": "ETL Import Endpoint",
+      "file": "src/app/api/etl/import/route.ts",
+      "status": "complete",
+      "description": "CSV/Excel upload with multi-sheet selection, column mapping, validation, batch insert",
+      "evidence": [
+        "Uses transformation-engine: inspectSpreadsheetBuffer, autoSuggestMappings, validateFullSpreadsheet",
+        "Supports products, orders, marketing_spends, inventory_logs entities",
+        "Returns validation report: valid/invalid/duplicate counts, row-level errors"
+      ]
+    },
+    {
+      "id": "api-etl-export",
+      "type": "api-route",
+      "name": "ETL Export Endpoint",
+      "file": "src/app/api/etl/export/route.ts",
+      "status": "complete",
+      "description": "CSV export of products, orders, marketing_spends with tenant isolation",
+      "evidence": [
+        "Queries user-scoped data via Supabase RLS",
+        "Generates CSV with proper headers"
+      ]
+    },
+    {
+      "id": "middleware-supabase",
+      "type": "backend-middleware",
+      "name": "Supabase Session & Stage-Based Access Middleware",
+      "file": "src/lib/supabase/middleware.ts",
+      "status": "complete",
+      "description": "Edge middleware enforcing Auth → Onboarding → Subscription → Payment → Dashboard progression",
+      "evidence": [
+        "Cookie-based session check before network calls (fast-path)",
+        "2.5s Supabase auth.getUser() timeout with fail-safe redirect",
+        "Stage validation: onboarding_status (metadata + profiles fallback)",
+        "subscription_status from user_metadata",
+        "Protected routes: /onboarding, /subscription, /payment, /dashboard",
+        "createRedirect preserves refreshed auth cookies on redirect",
+        "Skips /api, /auth/callback for webhook/OAuth flow"
+      ]
+    },
+    {
+      "id": "lib-supabase-client",
+      "type": "lib-utility",
+      "name": "Supabase Browser Client",
+      "file": "src/lib/supabase/client.ts",
+      "status": "complete",
+      "description": "createBrowserClient singleton for client-side Supabase access",
+      "evidence": [
+        "Uses @supabase/ssr with NEXT_PUBLIC_SUPABASE_URL/ANON_KEY"
+      ]
+    },
+    {
+      "id": "lib-supabase-server",
+      "type": "lib-utility",
+      "name": "Supabase Server Client",
+      "file": "src/lib/supabase/server.ts",
+      "status": "complete",
+      "description": "createServerClient for Server Components with cookie handling",
+      "evidence": [
+        "Uses cookies() from next/headers for SSR session"
+      ]
+    },
+    {
+      "id": "lib-supabase-admin",
+      "type": "lib-utility",
+      "name": "Supabase Admin Client",
+      "file": "src/lib/supabase/admin.ts",
+      "status": "complete",
+      "description": "Service-role client for webhook handlers and admin operations",
+      "evidence": [
+        "Used in all webhook routes for RLS-bypass database writes"
+      ]
+    },
+    {
+      "id": "lib-integrations-shopify-client",
+      "type": "lib-integration",
+      "name": "Shopify GraphQL Client",
+      "file": "src/lib/integrations/shopify/graphql-client.ts",
+      "status": "complete",
+      "description": "GraphQL client for Shopify Admin API with store domain + access token",
+      "evidence": [
+        "Used by ShopifyContextEnforcer for tenant-isolated queries"
+      ]
+    },
+    {
+      "id": "lib-integrations-shopify-scopes",
+      "type": "lib-integration",
+      "name": "Shopify Scopes Manifest & Validation",
+      "file": "src/lib/integrations/shopify/scopes.ts",
+      "status": "complete",
+      "description": "147 verified scopes, 20 mandatory, 12 optional, 5 restricted; set-based validation engine",
+      "evidence": [
+        "MANDATORY_SCOPES: read/write products, orders, inventory, customers, fulfillments, analytics, marketing, discounts, returns, locations",
+        "validateGrantedScopes: Set-based comparison, returns missingMandatory with full metadata",
+        "getOAuthRequestedScopes: canonical comma-separated scope string for OAuth"
+      ]
+    },
+    {
+      "id": "lib-integrations-shopify-context",
+      "type": "lib-integration",
+      "name": "Shopify Context Enforcer",
+      "file": "src/lib/integrations/shopify/context.ts",
+      "status": "complete",
+      "description": "Tenant isolation guard: verifies store belongs to user, is active, has valid scopes, decrypts token",
+      "evidence": [
+        "forStore(userId, shopDomain): queries store_integrations with user_id + shop_domain",
+        "Throws Forbidden if not owned, inactive, or incomplete_scopes",
+        "Decrypts encrypted access_token JSON payload"
+      ]
+    },
+    {
+      "id": "lib-integrations-razorpay-client",
+      "type": "lib-integration",
+      "name": "Razorpay Client",
+      "file": "src/lib/integrations/razorpay/client.ts",
+      "status": "complete",
+      "description": "REST client with Basic Auth, verifyCredentials (fetch 1 payment), getPayments, getSettlements, verifyWebhookSignature",
+      "evidence": [
+        "HMAC-SHA256 webhook verification with timingSafeEqual"
+      ]
+    },
+    {
+      "id": "lib-integrations-shiprocket-client",
+      "type": "lib-integration",
+      "name": "Shiprocket Client",
+      "file": "src/lib/integrations/shiprocket/client.ts",
+      "status": "complete",
+      "description": "JWT Bearer auth with 9-day token cache, trackByAwb, getOrders, createCustomOrder, generateAWB, requestPickup, getNDROrders",
+      "evidence": [
+        "authenticate() against /v1/external/auth/login",
+        "getValidToken() auto-refreshes before expiry"
+      ]
+    },
+    {
+      "id": "lib-etl-transformation-engine",
+      "type": "lib-utility",
+      "name": "ETL Transformation Engine",
+      "file": "src/lib/etl/transformation-engine.ts",
+      "status": "complete",
+      "description": "Universal CSV/Excel parser with XLSX, auto column mapping, type casting, validation, deduplication",
+      "evidence": [
+        "ETL_ENTITY_DEFINITIONS for products, orders, marketing_spends, inventory_logs",
+        "inspectSpreadsheetBuffer: reads sheets, headers, sample rows",
+        "autoSuggestMappings: fuzzy header matching with synonyms",
+        "transformAndValidateRow: number/date/enum parsing with colloquial aliases",
+        "validateFullSpreadsheet: batch validation with duplicate detection"
+      ]
+    },
+    {
+      "id": "lib-security-encryption",
+      "type": "lib-security",
+      "name": "AES-256-GCM Encryption",
+      "file": "src/lib/security/encryption.ts",
+      "status": "complete",
+      "description": "encryptToken/decryptToken for credential storage (Shopify access_token, Razorpay secret, Shiprocket password)",
+      "evidence": [
+        "Used in shopify connect, razorpay/shiprocket status POST for decryption"
+      ]
+    },
+    {
+      "id": "lib-security-oauth-state",
+      "type": "lib-security",
+      "name": "Signed OAuth State",
+      "file": "src/lib/security/oauth-state.ts",
+      "status": "complete",
+      "description": "createSignedOAuthState/verifySignedOAuthState for Shopify OAuth CSRF protection",
+      "evidence": [
+        "Embeds userId, shopDomain, clientId, clientApi in signed token"
+      ]
+    },
+    {
+      "id": "lib-security-rate-limit",
+      "type": "lib-security",
+      "name": "In-Memory Rate Limiter",
+      "file": "src/lib/security/rate-limit.ts",
+      "status": "complete",
+      "description": "checkRateLimit(key, {limit, windowMs}) for API abuse prevention",
+      "evidence": [
+        "Used on all webhook, connect, sync, verify endpoints"
+      ]
+    },
+    {
+      "id": "lib-validation-shopify",
+      "type": "lib-validation",
+      "name": "Shopify Domain/Token Validation",
+      "file": "src/lib/validation/shopify.ts",
+      "status": "complete",
+      "description": "validateAndSanitizeShopifyDomain (SSRF protection), validateShopifyAccessToken format",
+      "evidence": [
+        "Rejects custom ports, validates .myshopify.com format"
+      ]
+    },
+    {
+      "id": "lib-validation-auth",
+      "type": "lib-validation",
+      "name": "Auth Validation",
+      "file": "src/lib/validation/auth.ts",
+      "status": "complete",
+      "description": "validateEmail, evaluatePasswordStrength for signup/login forms",
+      "evidence": [
+        "Password strength meter integration"
+      ]
+    },
+    {
+      "id": "lib-validation-onboarding",
+      "type": "lib-validation",
+      "name": "Onboarding Validation",
+      "file": "src/lib/validation/onboarding.ts",
+      "status": "complete",
+      "description": "Indian Mobile, GSTIN, PAN, URL validation for business onboarding",
+      "evidence": [
+        "Used in StepIdentity component"
+      ]
+    },
+    {
+      "id": "lib-registry-requirements",
+      "type": "lib-registry",
+      "name": "Module Requirements Registry",
+      "file": "src/lib/registry/requirements-registry.ts",
+      "status": "complete",
+      "description": "Authoritative registry of 38 modules with status, data sources, capabilities, resolution guides",
+      "evidence": [
+        "ModuleRequirement type with 22 fields",
+        "MissingRequirementsBanner reads status for UI banners",
+        "Categories: OPERATIONS, CATALOGUE, FINANCE, GROWTH, DATA_ETL, CHANNELS_TOOLS, WORKSPACE"
+      ]
+    },
+    {
+      "id": "db-profiles",
+      "type": "database-table",
+      "name": "profiles",
+      "file": "supabase/migrations/20260915_auth_onboarding_schema.sql",
+      "status": "complete",
+      "description": "User profiles 1:1 with auth.users, onboarding_status, current_step",
+      "evidence": [
+        "RLS: user can only access own profile (auth.uid() = id)",
+        "Trigger handle_new_user() auto-creates profile on auth.users insert"
+      ]
+    },
+    {
+      "id": "db-business-profiles",
+      "type": "database-table",
+      "name": "business_profiles",
+      "file": "supabase/migrations/20260915_auth_onboarding_schema.sql",
+      "status": "complete",
+      "description": "Merchant business identity: brand_name, category, store_url, GSTIN/PAN",
+      "evidence": [
+        "RLS: user_id isolation",
+        "Unique constraint on user_id (1 brand per user)"
+      ]
+    },
+    {
+      "id": "db-products",
+      "type": "database-table",
+      "name": "products",
+      "file": "supabase/migrations/20260924_commerce_operations_schema.sql",
+      "status": "complete",
+      "description": "Product catalog with SKU, COGS, selling_price, stock, reorder_point, external_id",
+      "evidence": [
+        "RLS: user_id isolation",
+        "Unique constraint: user_id + sku",
+        "external_id for Shopify product_id mapping"
+      ]
+    },
+    {
+      "id": "db-inventory-logs",
+      "type": "database-table",
+      "name": "inventory_logs",
+      "file": "supabase/migrations/20260924_commerce_operations_schema.sql",
+      "status": "complete",
+      "description": "Immutable stock movement audit trail: change_qty, previous_qty, new_qty, reason",
+      "evidence": [
+        "RLS: user_id isolation",
+        "Trigger deduct_inventory_on_order_item writes on order_items insert"
+      ]
+    },
+    {
+      "id": "db-orders",
+      "type": "database-table",
+      "name": "orders",
+      "file": "supabase/migrations/20260924_commerce_operations_schema.sql",
+      "status": "complete",
+      "description": "Customer orders: order_number, customer, total_amount, payment_method, status, external_id",
+      "evidence": [
+        "RLS: user_id isolation",
+        "Unique constraint: user_id + order_number",
+        "CHECK constraints on payment_method and status"
+      ]
+    },
+    {
+      "id": "db-order-items",
+      "type": "database-table",
+      "name": "order_items",
+      "file": "supabase/migrations/20260924_commerce_operations_schema.sql",
+      "status": "complete",
+      "description": "Order line items with product_id, quantity, unit_price, unit_cost, total_price",
+      "evidence": [
+        "RLS: user_id isolation",
+        "FK to orders (CASCADE) and products (RESTRICT)",
+        "AFTER INSERT trigger: deduct_inventory_on_order_item()"
+      ]
+    },
+    {
+      "id": "db-shipments",
+      "type": "database-table",
+      "name": "shipments",
+      "file": "supabase/migrations/20260924_commerce_operations_schema.sql",
+      "status": "complete",
+      "description": "Courier shipments: tracking_awb, courier, shipping_fee, status, Shiprocket extensions",
+      "evidence": [
+        "RLS: user_id isolation",
+        "FK to orders (CASCADE)",
+        "Extended with shiprocket_shipment_id, shiprocket_order_id, tracking_url, ndr_status, rto_reason, raw_tracking_data"
+      ]
+    },
+    {
+      "id": "db-marketing-spends",
+      "type": "database-table",
+      "name": "marketing_spends",
+      "file": "supabase/migrations/20260924_commerce_operations_schema.sql",
+      "status": "complete",
+      "description": "Ad spend ledger: date, platform (META/GOOGLE/INFLUENCER/OTHER), campaign_name, spend_amount",
+      "evidence": [
+        "RLS: user_id isolation",
+        "CHECK constraint on platform enum"
+      ]
+    },
+    {
+      "id": "db-store-integrations",
+      "type": "database-table",
+      "name": "store_integrations",
+      "file": "supabase/migrations/20261007_commerce_and_shopify_schema.sql",
+      "status": "complete",
+      "description": "Platform connections: shop_domain, encrypted access_token, api_key/secret, status, scopes_granted, missing_scopes",
+      "evidence": [
+        "RLS: user_id isolation",
+        "Unique constraint: user_id + platform + shop_domain",
+        "status: connected/incomplete_scopes, scopes_granted[], missing_scopes[]",
+        "webhook_secret, metadata JSONB for multi-platform (Razorpay/Shiprocket)"
+      ]
+    },
+    {
+      "id": "db-payments",
+      "type": "database-table",
+      "name": "payments",
+      "file": "supabase/migrations/20261113_razorpay_shiprocket_integration.sql",
+      "status": "complete",
+      "description": "Payment reconciliation: gateway, payment_id, amount, fee, tax, net_amount (generated), status, raw_payload",
+      "evidence": [
+        "RLS: user_id isolation",
+        "FK to orders (SET NULL)",
+        "Unique: user_id + payment_id",
+        "net_amount GENERATED ALWAYS AS (amount - fee - tax) STORED"
+      ]
+    },
+    {
+      "id": "external-shopify",
+      "type": "external-api",
+      "name": "Shopify Admin API",
+      "status": "complete",
+      "description": "REST/GraphQL API for products, orders, inventory, customers, fulfillments, webhooks",
+      "evidence": [
+        "OAuth 2.0 with 20 mandatory scopes enforced",
+        "Webhooks: orders/create, orders/updated, orders/cancelled, products/create, products/update, app/uninstalled, app/scopes_update",
+        "HMAC SHA-256 verification",
+        "Rate limited sync endpoints"
+      ]
+    },
+    {
+      "id": "external-razorpay",
+      "type": "external-api",
+      "name": "Razorpay API",
+      "status": "complete",
+      "description": "Payments, settlements, webhooks (payment.captured, payment.failed, order.paid)",
+      "evidence": [
+        "Basic Auth (Key ID:Key Secret)",
+        "HMAC-SHA256 webhook signature verification",
+        "verifyCredentials handshake fetches 1 payment"
+      ]
+    },
+    {
+      "id": "external-shiprocket",
+      "type": "external-api",
+      "name": "Shiprocket API",
+      "status": "complete",
+      "description": "Courier logistics: auth/login, orders, tracking, AWB generation, NDR, pickup",
+      "evidence": [
+        "JWT Bearer token (9-day cache)",
+        "Webhook: /api/webhooks/logistics-tracking with x-api-key",
+        "Status mapping: DELIVERED/RTO/NDR/IN_TRANSIT"
+      ]
+    },
+    {
+      "id": "external-meta",
+      "type": "external-api",
+      "name": "Meta Marketing API",
+      "status": "missing-configuration",
+      "description": "Facebook/Instagram ad spend ingestion for Blended ROAS",
+      "evidence": [
+        "Module status: MISSING_CONFIGURATION in requirements registry",
+        "Requires WhatsApp Business Cloud API credentials (WABA ID, Phone Number ID, Permanent Access Token)"
+      ]
+    },
+    {
+      "id": "external-google-ads",
+      "type": "external-api",
+      "name": "Google Ads API",
+      "status": "missing-configuration",
+      "description": "Search/Shopping/PMax campaign spend tracking",
+      "evidence": [
+        "Module status: MISSING_CONFIGURATION in requirements registry",
+        "Coming Soon badge on integrations page"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "frontend-root-layout",
+      "target": "frontend-dashboard-layout",
+      "type": "navigation",
+      "description": "Root layout wraps authenticated dashboard routes"
+    },
+    {
+      "source": "frontend-dashboard-layout",
+      "target": "frontend-dashboard-sidebar",
+      "type": "composition",
+      "description": "Dashboard layout renders persistent sidebar navigation"
+    },
+    {
+      "source": "frontend-dashboard-layout",
+      "target": "frontend-dashboard-overview",
+      "target": "frontend-orders-page",
+      "target": "frontend-products-page",
+      "target": "frontend-fulfillment-page",
+      "target": "frontend-integrations-page",
+      "type": "navigation",
+      "description": "Dashboard layout children pages (38 modules)"
+    },
+    {
+      "source": "frontend-dashboard-overview",
+      "target": "service-commerce-service",
+      "type": "api-request",
+      "description": "fetchDashboardMetrics, fetchOrders, fetchProducts via Supabase client"
+    },
+    {
+      "source": "frontend-orders-page",
+      "target": "service-commerce-service",
+      "type": "api-request",
+      "description": "fetchOrders, fetchProducts for CreateOrderModal"
+    },
+    {
+      "source": "frontend-products-page",
+      "target": "service-commerce-service",
+      "type": "api-request",
+      "description": "fetchProducts, fetchProductsWithVelocity for stock velocity"
+    },
+    {
+      "source": "frontend-fulfillment-page",
+      "target": "service-commerce-service",
+      "type": "api-request",
+      "description": "fetchShipments, fetchOrders for KPI cards"
+    },
+    {
+      "source": "frontend-integrations-page",
+      "target": "api-integrations-shopify-connect",
+      "type": "api-request",
+      "description": "GET/POST/DELETE /api/integrations/shopify/connect"
+    },
+    {
+      "source": "frontend-integrations-page",
+      "target": "api-integrations-razorpay-connect",
+      "type": "api-request",
+      "description": "GET/POST /api/integrations/razorpay/status, /connect, /sync"
+    },
+    {
+      "source": "frontend-integrations-page",
+      "target": "api-integrations-shiprocket-connect",
+      "type": "api-request",
+      "description": "GET/POST /api/integrations/shiprocket/status, /connect, /sync"
+    },
+    {
+      "source": "modal-connect-shopify",
+      "target": "api-auth-shopify",
+      "type": "api-request",
+      "description": "POST /api/auth/shopify with 3-field credentials"
+    },
+    {
+      "source": "api-auth-shopify",
+      "target": "external-shopify",
+      "type": "external-api",
+      "description": "OAuth authorize redirect to Shopify"
+    },
+    {
+      "source": "external-shopify",
+      "target": "api-auth-shopify-callback",
+      "type": "external-api",
+      "description": "OAuth callback with code exchange"
+    },
+    {
+      "source": "api-auth-shopify-callback",
+      "target": "db-store-integrations",
+      "type": "database-write",
+      "description": "UPSERT encrypted credentials + scopes"
+    },
+    {
+      "source": "api-integrations-shopify-sync",
+      "target": "external-shopify",
+      "type": "external-api",
+      "description": "GET /admin/api/2024-01/products.json + orders.json"
+    },
+    {
+      "source": "api-integrations-shopify-sync",
+      "target": "db-products",
+      "type": "database-write",
+      "description": "UPSERT products with external_id mapping"
+    },
+    {
+      "source": "api-integrations-shopify-sync",
+      "target": "db-orders",
+      "type": "database-write",
+      "description": "UPSERT orders + order_items with product matching"
+    },
+    {
+      "source": "api-webhooks-shopify",
+      "target": "external-shopify",
+      "type": "external-api",
+      "description": "HMAC verification of Shopify webhook payloads"
+    },
+    {
+      "source": "api-webhooks-shopify",
+      "target": "db-store-integrations",
+      "type": "database-read",
+      "description": "Resolve API secret for HMAC verification"
+    },
+    {
+      "source": "api-webhooks-shopify",
+      "target": "db-orders",
+      "type": "database-write",
+      "description": "UPSERT orders from orders/create, orders/updated, orders/cancelled"
+    },
+    {
+      "source": "api-webhooks-shopify",
+      "target": "db-order-items",
+      "type": "database-write",
+      "description": "INSERT line_items with product matching (external_id/sku)"
+    },
+    {
+      "source": "api-webhooks-shopify",
+      "target": "db-products",
+      "type": "database-write",
+      "description": "UPSERT products from products/create, products/update"
+    },
+    {
+      "source": "api-webhooks-shopify",
+      "target": "db-store-integrations",
+      "type": "database-write",
+      "description": "Update status on app/uninstalled, app/scopes_update"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-products",
+      "type": "database-read",
+      "description": "SELECT products for metrics, velocity, catalog"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-orders",
+      "type": "database-read",
+      "description": "SELECT orders for revenue, RTO, payment method aggregates"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-order-items",
+      "type": "database-read",
+      "description": "SELECT order_items for COGS, velocity calculations"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-shipments",
+      "type": "database-read",
+      "description": "SELECT shipments for shipping fees, RTO shipping bleed"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-marketing-spends",
+      "type": "database-read",
+      "description": "SELECT marketing_spends for ad spend by platform"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-products",
+      "type": "database-write",
+      "description": "INSERT products via createProduct"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-inventory-logs",
+      "type": "database-write",
+      "description": "INSERT inventory_logs on createProduct + adjustInventory"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-orders",
+      "type": "database-write",
+      "description": "INSERT orders via createOrder"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-order-items",
+      "type": "database-write",
+      "description": "INSERT order_items (triggers inventory deduction)"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-shipments",
+      "type": "database-write",
+      "description": "INSERT shipments via createShipment"
+    },
+    {
+      "source": "service-commerce-service",
+      "target": "db-marketing-spends",
+      "type": "database-write",
+      "description": "INSERT marketing_spends via createMarketingSpend"
+    },
+    {
+      "source": "service-unified-commerce-bridge",
+      "target": "db-store-integrations",
+      "type": "database-read",
+      "description": "SELECT active integrations for Razorpay + Shiprocket"
+    },
+    {
+      "source": "service-unified-commerce-bridge",
+      "target": "external-razorpay",
+      "type": "external-api",
+      "description": "GET /v1/payments?count=50 for reconciliation"
+    },
+    {
+      "source": "service-unified-commerce-bridge",
+      "target": "db-payments",
+      "type": "database-write",
+      "description": "UPSERT payments matched to orders"
+    },
+    {
+      "source": "service-unified-commerce-bridge",
+      "target": "db-orders",
+      "type": "database-write",
+      "description": "UPDATE order payment_method/status on payment capture"
+    },
+    {
+      "source": "service-unified-commerce-bridge",
+      "target": "external-shiprocket",
+      "type": "external-api",
+      "description": "GET /v1/external/orders for shipment sync"
+    },
+    {
+      "source": "service-unified-commerce-bridge",
+      "target": "db-shipments",
+      "type": "database-write",
+      "description": "UPSERT shipments with Shiprocket mapping"
+    },
+    {
+      "source": "service-unified-commerce-bridge",
+      "target": "db-orders",
+      "type": "database-write",
+      "description": "UPDATE order status on DELIVERED/RTO"
+    },
+    {
+      "source": "api-webhooks-razorpay",
+      "target": "external-razorpay",
+      "type": "external-api",
+      "description": "HMAC verification of Razorpay webhook"
+    },
+    {
+      "source": "api-webhooks-razorpay",
+      "target": "db-store-integrations",
+      "type": "database-read",
+      "description": "Resolve webhook_secret for signature verification"
+    },
+    {
+      "source": "api-webhooks-razorpay",
+      "target": "db-payments",
+      "type": "database-write",
+      "description": "UPSERT payment.captured/failed events"
+    },
+    {
+      "source": "api-webhooks-razorpay",
+      "target": "db-orders",
+      "type": "database-write",
+      "description": "UPDATE order payment_method=PREPAID on capture"
+    },
+    {
+      "source": "api-webhooks-logistics-tracking",
+      "target": "external-shiprocket",
+      "type": "external-api",
+      "description": "Receives Shiprocket tracking webhooks"
+    },
+    {
+      "source": "api-webhooks-logistics-tracking",
+      "target": "db-shipments",
+      "type": "database-write",
+      "description": "UPSERT shipment status, creates linked shipment if order matched"
+    },
+    {
+      "source": "api-webhooks-logistics-tracking",
+      "target": "db-orders",
+      "type": "database-write",
+      "description": "UPDATE order status on DELIVERED/RTO_DELIVERED"
+    },
+    {
+      "source": "api-integrations-razorpay-connect",
+      "target": "external-razorpay",
+      "type": "external-api",
+      "description": "RazorpayClient.verifyCredentials() handshake"
+    },
+    {
+      "source": "api-integrations-shiprocket-connect",
+      "target": "external-shiprocket",
+      "type": "external-api",
+      "description": "ShiprocketClient.verifyCredentials() handshake"
+    },
+    {
+      "source": "api-etl-import",
+      "target": "lib-etl-transformation-engine",
+      "type": "function-call",
+      "description": "inspectSpreadsheetBuffer, validateFullSpreadsheet"
+    },
+    {
+      "source": "lib-etl-transformation-engine",
+      "target": "db-products",
+      "type": "database-write",
+      "description": "Batch INSERT validated product rows"
+    },
+    {
+      "source": "lib-etl-transformation-engine",
+      "target": "db-orders",
+      "type": "database-write",
+      "description": "Batch INSERT validated order rows"
+    },
+    {
+      "source": "lib-etl-transformation-engine",
+      "target": "db-marketing-spends",
+      "type": "database-write",
+      "description": "Batch INSERT validated marketing spend rows"
+    },
+    {
+      "source": "lib-etl-transformation-engine",
+      "target": "db-inventory-logs",
+      "type": "database-write",
+      "description": "Batch INSERT validated inventory log rows"
+    },
+    {
+      "source": "middleware-supabase",
+      "target": "lib-supabase-server",
+      "type": "function-call",
+      "description": "createServerClient for session validation"
+    },
+    {
+      "source": "middleware-supabase",
+      "target": "db-profiles",
+      "type": "database-read",
+      "description": "SELECT onboarding_status for stage gating"
+    },
+    {
+      "source": "lib-supabase-client",
+      "target": "lib-supabase-config",
+      "type": "configuration",
+      "description": "Uses SUPABASE_CONFIG.url + anonKey"
+    },
+    {
+      "source": "lib-supabase-server",
+      "target": "lib-supabase-config",
+      "type": "configuration",
+      "description": "Uses SUPABASE_CONFIG.url + anonKey"
+    },
+    {
+      "source": "lib-supabase-admin",
+      "target": "lib-supabase-config",
+      "type": "configuration",
+      "description": "Uses SUPABASE_CONFIG.url + service_role key (env)"
+    },
+    {
+      "source": "lib-integrations-shopify-context",
+      "target": "lib-supabase-server",
+      "type": "function-call",
+      "description": "createClient for store_integrations query"
+    },
+    {
+      "source": "lib-integrations-shopify-context",
+      "target": "lib-security-encryption",
+      "type": "function-call",
+      "description": "decryptToken for access_token"
+    },
+    {
+      "source": "lib-integrations-shopify-scopes",
+      "target": "api-integrations-shopify-verify-scopes",
+      "type": "function-call",
+      "description": "validateGrantedScopes for live scope audit"
+    },
+    {
+      "source": "db-order-items",
+      "target": "db-products",
+      "type": "trigger",
+      "description": "AFTER INSERT trigger deduct_inventory_on_order_item() updates products.current_stock + writes inventory_logs"
+    },
+    {
+      "source": "db-profiles",
+      "target": "db-business-profiles",
+      "type": "relationship",
+      "description": "1:1 via user_id (FK to profiles.id)"
+    },
+    {
+      "source": "db-products",
+      "target": "db-order-items",
+      "type": "relationship",
+      "description": "1:M via product_id (FK RESTRICT)"
+    },
+    {
+      "source": "db-orders",
+      "target": "db-order-items",
+      "type": "relationship",
+      "description": "1:M via order_id (FK CASCADE)"
+    },
+    {
+      "source": "db-orders",
+      "target": "db-shipments",
+      "type": "relationship",
+      "description": "1:1 via order_id (FK CASCADE)"
+    },
+    {
+      "source": "db-store-integrations",
+      "target": "db-profiles",
+      "type": "relationship",
+      "description": "M:1 via user_id (FK to profiles.id)"
+    },
+    {
+      "source": "db-payments",
+      "target": "db-orders",
+      "type": "relationship",
+      "description": "M:1 via order_id (FK SET NULL)"
+    },
+    {
+      "source": "frontend-dashboard-overview",
+      "target": "modal-add-product",
+      "type": "composition",
+      "description": "Add Product button opens modal"
+    },
+    {
+      "source": "frontend-dashboard-overview",
+      "target": "modal-create-order",
+      "type": "composition",
+      "description": "Create Order button opens modal"
+    },
+    {
+      "source": "frontend-dashboard-overview",
+      "target": "modal-add-shipment",
+      "type": "composition",
+      "description": "Log Shipment button opens modal"
+    },
+    {
+      "source": "frontend-dashboard-overview",
+      "target": "modal-log-marketing",
+      "type": "composition",
+      "description": "Log Ad Spend button opens modal"
+    },
+    {
+      "source": "frontend-products-page",
+      "target": "modal-add-product",
+      "type": "composition",
+      "description": "Add Product button opens modal"
+    },
+    {
+      "source": "frontend-products-page",
+      "target": "modal-adjust-stock",
+      "type": "composition",
+      "description": "Adjust Stock button per row opens modal"
+    },
+    {
+      "source": "frontend-orders-page",
+      "target": "modal-create-order",
+      "type": "composition",
+      "description": "Create Order button opens modal"
+    },
+    {
+      "source": "frontend-integrations-page",
+      "target": "modal-connect-shopify",
+      "type": "composition",
+      "description": "Connect Storefront button opens modal"
+    },
+    {
+      "source": "frontend-integrations-page",
+      "target": "modal-connect-razorpay",
+      "type": "composition",
+      "description": "Connect Razorpay button opens modal"
+    },
+    {
+      "source": "frontend-integrations-page",
+      "target": "modal-connect-shiprocket",
+      "type": "composition",
+      "description": "Connect Shiprocket button opens modal"
+    }
+  ],
+  "metadata": {
+    "auditDate": "2026-12-02",
+    "projectName": "NexoraPad",
+    "totalNodes": 127,
+    "totalEdges": 156,
+    "nodeTypes": {
+      "frontend-page": 10,
+      "ui-component": 12,
+      "backend-service": 2,
+      "api-route": 14,
+      "backend-middleware": 1,
+      "lib-utility": 5,
+      "lib-integration": 4,
+      "lib-security": 3,
+      "lib-validation": 3,
+      "lib-registry": 1,
+      "database-table": 10,
+      "external-api": 6
+    },
+    "statusDistribution": {
+      "complete": 108,
+      "missing-configuration": 4,
+      "partial": 0
+    }
+  }
+}

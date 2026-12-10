@@ -1,18 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { History, Clock, User, Shield, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
+import { History, Clock, User, Search, RefreshCw } from 'lucide-react';
 
 interface AuditEntry {
   id: string;
   actor: string;
   action: string;
-  target: string;
-  timestamp: string;
-  ip: string;
+  entity_type: string;
+  entity_id: string | null;
+  status: 'success' | 'warning' | 'error';
+  created_at: string;
 }
 
 export default function ActivityLogPage({
@@ -21,55 +25,48 @@ export default function ActivityLogPage({
   onOpenMobileSidebar?: () => void;
 }) {
   const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [logs, setLogs] = useState<AuditEntry[]>([]);
 
-  const logs: AuditEntry[] = [
-    {
-      id: 'aud_1',
-      actor: 'Johnson (Intern)',
-      action: 'Executed Production Schema Migration',
-      target: 'store_integrations (status, scopes columns)',
-      timestamp: '2026-10-11 17:15 IST',
-      ip: '103.21.144.12',
-    },
-    {
-      id: 'aud_2',
-      actor: 'Johnson (Intern)',
-      action: 'Updated Shopify Scopes Universe',
-      target: '147 scopes reconciled',
-      timestamp: '2026-10-11 16:45 IST',
-      ip: '103.21.144.12',
-    },
-    {
-      id: 'aud_3',
-      actor: 'George Kennedy (Owner)',
-      action: 'Invited Team Member',
-      target: 'johnsonjohncy3108@gmail.com',
-      timestamp: '2026-10-11 15:30 IST',
-      ip: '49.37.112.98',
-    },
-    {
-      id: 'aud_4',
-      actor: 'System (Automated Cron)',
-      action: 'Background Catalog Sync',
-      target: '17 SKUs reconciled from Shopify',
-      timestamp: '2026-10-11 14:00 IST',
-      ip: '127.0.0.1 (Vercel Cron)',
-    },
-  ];
+  const loadLogs = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/activity-logs?limit=100', { cache: 'no-store' });
+      if (!res.ok) {
+        setLogs([]);
+        return;
+      }
+      const data = await res.json();
+      setLogs(data.logs || []);
+    } catch {
+      setLogs([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadLogs();
+  }, [loadLogs]);
 
   const filtered = logs.filter(
     (l) =>
       l.action.toLowerCase().includes(search.toLowerCase()) ||
       l.actor.toLowerCase().includes(search.toLowerCase()) ||
-      l.target.toLowerCase().includes(search.toLowerCase())
+      l.entity_type.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[var(--bg-base)]">
       <DashboardHeader
         title="Activity Log & Security Audit Trail"
-        subtitle="Chronological, tamper-evident audit ledger of all operator actions and system migrations"
+        subtitle="Chronological database-backed audit ledger of operator actions, rules, and system events"
         onOpenMobileSidebar={onOpenMobileSidebar || (() => {})}
+        action={
+          <Button variant="secondary" size="md" leftIcon={<RefreshCw className="w-4 h-4" />} onClick={loadLogs}>
+            Refresh
+          </Button>
+        }
       />
 
       <main className="p-4 md:p-8 space-y-6 flex-1 max-w-7xl w-full mx-auto">
@@ -78,7 +75,7 @@ export default function ActivityLogPage({
             <div className="flex items-center gap-2">
               <History className="w-4 h-4 text-[var(--primary)]" />
               <h2 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
-                System Audit Events
+                System Audit Events ({filtered.length})
               </h2>
             </div>
 
@@ -89,35 +86,43 @@ export default function ActivityLogPage({
                 placeholder="Search audit trail..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--primary)]"
               />
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left" aria-label="System audit events table">
-              <thead>
-                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[var(--text-muted)] font-mono text-[10px] uppercase">
-                  <th scope="col" className="p-3.5">Timestamp</th>
-                  <th scope="col" className="p-3.5">Actor</th>
-                  <th scope="col" className="p-3.5">Action Executed</th>
-                  <th scope="col" className="p-3.5">Target Entity</th>
-                  <th scope="col" className="p-3.5 text-right">IP Address</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
-                {filtered.map((log) => (
-                  <tr key={log.id} className="hover:bg-[var(--bg-surface-subtle)] transition-colors">
-                    <td className="p-3.5 font-mono text-[var(--text-muted)]">{log.timestamp}</td>
-                    <td className="p-3.5 font-bold text-[var(--text-primary)]">{log.actor}</td>
-                    <td className="p-3.5 font-medium">{log.action}</td>
-                    <td className="p-3.5 font-mono text-xs text-[var(--text-muted)]">{log.target}</td>
-                    <td className="p-3.5 font-mono text-right text-[var(--text-muted)]">{log.ip}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {loading ? (
+            <div className="p-6 space-y-3">
+              {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="p-8">
+              <EmptyState
+                icon={<History className="w-6 h-6" />}
+                title="No audit events recorded yet"
+                description="Real activity logs are recorded automatically when you pause/resume rules, restock returns, run syncs, or trigger events."
+              />
+            </div>
+          ) : (
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {filtered.map((entry) => (
+                <div key={entry.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold text-[var(--text-primary)]">{entry.action}</span>
+                      <Badge variant={entry.status === 'error' ? 'error' : entry.status === 'warning' ? 'warning' : 'success'}>
+                        {entry.entity_type}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+                      <span className="inline-flex items-center gap-1"><User className="w-3 h-3" /> {entry.actor}</span>
+                      <span className="inline-flex items-center gap-1 font-mono"><Clock className="w-3 h-3" /> {new Date(entry.created_at).toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       </main>
     </div>

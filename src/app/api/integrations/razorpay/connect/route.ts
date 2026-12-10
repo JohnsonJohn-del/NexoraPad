@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { RazorpayClient } from '@/lib/integrations/razorpay/client';
+import { encryptSecretString } from '@/lib/security/encryption';
 
 export async function POST(request: Request) {
   try {
@@ -47,9 +48,9 @@ export async function POST(request: Request) {
           platform: 'razorpay',
           shop_domain: 'razorpay.com',
           api_key: keyId.trim(),
-          api_secret: keySecret.trim(),
+          api_secret: encryptSecretString(keySecret.trim()),
           access_token: keyId.trim(), // standard token identifier
-          webhook_secret: webhookSecret ? webhookSecret.trim() : null,
+          webhook_secret: webhookSecret ? encryptSecretString(webhookSecret.trim()) : null,
           metadata: {
             environment,
             verified_at: new Date().toISOString(),

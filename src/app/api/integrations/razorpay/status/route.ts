@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { RazorpayClient } from '@/lib/integrations/razorpay/client';
+import { decryptSecretString } from '@/lib/security/encryption';
 
 export async function GET() {
   try {
@@ -22,16 +23,6 @@ export async function GET() {
       .maybeSingle();
 
     if (error || !integration) {
-      if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
-        const envKey = process.env.RAZORPAY_KEY_ID;
-        return NextResponse.json({
-          configured: true,
-          isActive: true,
-          maskedKey: `${envKey.slice(0, 8)}••••••••${envKey.slice(-4)}`,
-          lastSyncedAt: null,
-          metadata: { source: 'env' },
-        });
-      }
       return NextResponse.json({
         configured: false,
         isActive: false,
@@ -77,12 +68,12 @@ export async function POST() {
       .eq('platform', 'razorpay')
       .maybeSingle();
 
-    const apiKey = integration?.api_key || process.env.RAZORPAY_KEY_ID;
-    const apiSecret = integration?.api_secret || process.env.RAZORPAY_KEY_SECRET;
+    const apiKey = integration?.api_key;
+    const apiSecret = decryptSecretString(integration?.api_secret);
 
     if (!apiKey || !apiSecret) {
       return NextResponse.json(
-        { error: 'Razorpay is not yet configured.' },
+        { error: 'Razorpay is not yet configured for this workspace.' },
         { status: 404 }
       );
     }

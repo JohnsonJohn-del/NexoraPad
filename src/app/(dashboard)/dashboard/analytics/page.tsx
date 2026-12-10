@@ -48,10 +48,18 @@ export default function AnalyticsPage({
     load();
   }, []);
 
-  const validOrders = orders.filter((o) => o.status !== 'CANCELLED');
-  const grossSales = metrics?.grossRevenue || 0;
+  const nowMs = Date.now();
+  const rangeDays = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : null;
+  const validOrders = orders.filter((o) => {
+    if (o.status === 'CANCELLED') return false;
+    if (!rangeDays) return true;
+    const orderMs = new Date(o.created_at).getTime();
+    return Number.isFinite(orderMs) && nowMs - orderMs <= rangeDays * 86400000;
+  });
+  const grossSales = validOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
   const netProfit = metrics?.trueNetProfit || 0;
   const blendedRoas = metrics?.blendedRoas || 0;
+  const periodLabel = timeRange === 'all' ? 'All Time' : `Trailing ${timeRange.toUpperCase()}`;
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[var(--bg-base)]">
@@ -129,7 +137,7 @@ export default function AnalyticsPage({
             <div className="flex items-center gap-2">
               <BarChart2 className="w-4 h-4 text-[var(--primary)]" />
               <h2 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
-                Gross Revenue vs. Net Bankable Profit (Trailing 30 Days)
+                Gross Revenue vs. Net Bankable Profit ({periodLabel})
               </h2>
             </div>
             <Badge variant="neutral">Verified PostgreSQL Records</Badge>

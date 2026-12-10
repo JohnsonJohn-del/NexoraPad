@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchOrders, fetchShipments } from '@/lib/services/commerce-service';
 import { Order, Shipment } from '@/types/commerce';
@@ -8,6 +8,7 @@ import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
 import {
   RotateCcw,
   ShieldCheck,
@@ -23,29 +24,51 @@ export default function ReturnsQcPage({
 }: {
   onOpenMobileSidebar?: () => void;
 }) {
+  const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
+  const [restockingId, setRestockingId] = useState<string | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [shipments, setShipments] = useState<Shipment[]>([]);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        setLoading(true);
-        const supabase = createClient();
-        const [ordersData, shipmentsData] = await Promise.all([
-          fetchOrders(supabase),
-          fetchShipments(supabase),
-        ]);
-        setOrders(ordersData);
-        setShipments(shipmentsData);
-      } catch (err) {
-        console.error('Failed to load returns data:', err);
-      } finally {
-        setLoading(false);
-      }
+  const load = useCallback(async () => {
+    try {
+      setLoading(true);
+      const supabase = createClient();
+      const [ordersData, shipmentsData] = await Promise.all([
+        fetchOrders(supabase),
+        fetchShipments(supabase),
+      ]);
+      setOrders(ordersData);
+      setShipments(shipmentsData);
+    } catch (err) {
+      console.error('Failed to load returns data:', err);
+    } finally {
+      setLoading(false);
     }
-    load();
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleRestock = async (orderId: string) => {
+    try {
+      setRestockingId(orderId);
+      const res = await fetch('/api/returns-qc/restock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Restock failed');
+      showToast(`Passed QC & restocked ${data.restockedUnits} unit(s)`, 'success');
+      await load();
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to restock order', 'error');
+    } finally {
+      setRestockingId(null);
+    }
+  };
 
   const rtoOrders = orders.filter((o) => o.status === 'RTO');
   const trappedRevenue = rtoOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
@@ -90,13 +113,13 @@ export default function ReturnsQcPage({
 
           <Card className="p-5 rounded-[var(--radius-card-outer)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
             <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold block mb-1">
-              QC Restock Recovery Rate
+              RTO Shipments Logged
             </span>
-            <div className="text-3xl font-bold font-mono text-emerald-500">
-              91.4%
+            <div className="text-3xl font-bold font-mono text-[var(--text-primary)]">
+              {shipments.filter((s) => s.status.startsWith('RTO')).length}
             </div>
             <p className="text-[11px] text-[var(--text-muted)] mt-1">
-              Returned products successfully restored to inventory
+              Tracked return shipments from courier partners
             </p>
           </Card>
         </div>
@@ -145,7 +168,9 @@ export default function ReturnsQcPage({
                         ₹{o.total_amount.toLocaleString('en-IN')}
                       </td>
                       <td className="p-3.5">
-                        <span className="text-amber-500 font-medium">Customer Refused at Doorstep</span>
+                        <span className="text-amber-500 font-medium">
+                          {shipments.find((s) => s.order_id === o.id)?.status || 'RTO Initiated'}
+                        </span>
                       </td>
                       <td className="p-3.5">
                         <Badge variant="warning" size="sm">
@@ -153,7 +178,13 @@ export default function ReturnsQcPage({
                         </Badge>
                       </td>
                       <td className="p-3.5 text-right">
-                        <Button variant="secondary" size="sm" className="text-[11px]">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="text-[11px]"
+                          isLoading={restockingId === o.id}
+                          onClick={() => handleRestock(o.id)}
+                        >
                           Pass QC & Restock
                         </Button>
                       </td>

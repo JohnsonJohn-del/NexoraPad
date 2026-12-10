@@ -112,6 +112,47 @@ export class RazorpayClient {
   }
 
   /**
+   * Lists Razorpay orders.
+   */
+  async getOrders(params: { count?: number; skip?: number } = {}): Promise<{
+    count: number;
+    items: Array<Record<string, unknown>>;
+  }> {
+    const query = new URLSearchParams();
+    if (params.count) query.set('count', params.count.toString());
+    if (params.skip) query.set('skip', params.skip.toString());
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    return this.request<{ count: number; items: Array<Record<string, unknown>> }>(`/orders${qs}`);
+  }
+
+  /**
+   * Lists Razorpay refunds.
+   */
+  async getRefunds(params: { count?: number; skip?: number } = {}): Promise<{
+    count: number;
+    items: Array<Record<string, unknown>>;
+  }> {
+    const query = new URLSearchParams();
+    if (params.count) query.set('count', params.count.toString());
+    if (params.skip) query.set('skip', params.skip.toString());
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    return this.request<{ count: number; items: Array<Record<string, unknown>> }>(`/refunds${qs}`);
+  }
+
+  /**
+   * Initiates a refund for a captured payment.
+   */
+  async createRefund(paymentId: string, amountPaise?: number, notes?: Record<string, string>) {
+    return this.request<Record<string, unknown>>(`/payments/${paymentId}/refund`, {
+      method: 'POST',
+      body: JSON.stringify({
+        ...(amountPaise ? { amount: amountPaise } : {}),
+        ...(notes ? { notes } : {}),
+      }),
+    });
+  }
+
+  /**
    * Verifies Razorpay Webhook signature using HMAC-SHA256.
    */
   static verifyWebhookSignature(

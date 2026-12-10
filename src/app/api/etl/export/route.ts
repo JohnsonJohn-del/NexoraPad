@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
 import * as XLSX from 'xlsx';
 
 export async function GET(req: Request) {
@@ -9,9 +8,16 @@ export async function GET(req: Request) {
     const entity = searchParams.get('entity') || 'products';
     const format = searchParams.get('format') || 'csv'; // 'csv' or 'xlsx'
 
+    if (!['products', 'orders', 'marketing_spends'].includes(entity)) {
+      return NextResponse.json({ error: 'Invalid export entity specified.' }, { status: 400 });
+    }
+
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    const client = user ? supabase : createAdminClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized export request.' }, { status: 401 });
+    }
+    const client = supabase;
 
     let data: Record<string, unknown>[] = [];
     let fileName = `export-${entity}-${new Date().toISOString().split('T')[0]}`;

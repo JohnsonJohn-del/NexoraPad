@@ -3,20 +3,14 @@ import postgres from 'postgres';
 
 export async function POST(request: Request) {
   try {
-    const url = new URL(request.url);
-    const passkey = url.searchParams.get('key') || '';
     const authHeader = request.headers.get('authorization') || '';
     const token = authHeader.replace(/^Bearer\s+/i, '').trim();
 
     const expectedSecret =
       process.env.CRON_SECRET ||
-      process.env.SHOPIFY_API_SECRET ||
       process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-    const isAuthorized =
-      (expectedSecret && token === expectedSecret) ||
-      passkey === 'nexora_schema_migrate_20261011' ||
-      token === 'nexora_schema_migrate_20261011';
+    const isAuthorized = Boolean(expectedSecret && token && token === expectedSecret);
 
     if (!isAuthorized) {
       return NextResponse.json({ error: 'Unauthorized admin request' }, { status: 401 });
